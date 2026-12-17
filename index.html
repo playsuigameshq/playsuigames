@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Sui Games — Coming Soon</title>
+<meta name="description" content="Play Sui Games is coming soon. Free browser games for the Sui meme community.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(1200px 600px at 50% -10%, #1b3a6b 0%, #0b1220 55%, #070b14 100%);
+    color:#eaf2ff; text-align:center; padding:24px;
+  }
+  .card { max-width:640px; width:100%; }
+  .badge {
+    display:inline-block; padding:6px 14px; border:1px solid #2e5aa8;
+    border-radius:999px; font-size:13px; letter-spacing:.12em;
+    text-transform:uppercase; color:#9fc2ff; margin-bottom:22px;
+  }
+  h1 { font-size:clamp(40px,9vw,72px); line-height:1.05; font-weight:800; }
+  h1 .sui { color:#4da3ff; }
+  p.sub { margin:18px auto 8px; font-size:clamp(16px,4vw,20px); color:#b9cdf2; max-width:480px; }
+  .count {
+    display:flex; gap:12px; justify-content:center; margin:36px 0 8px; flex-wrap:wrap;
+  }
+  .unit {
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    border-radius:16px; min-width:84px; padding:16px 10px;
+  }
+  .num { font-size:36px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .lab { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#8fb0e8; margin-top:4px; }
+  .date { color:#8fb0e8; font-size:14px; margin-top:14px; }
+  .links { margin-top:36px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  a.btn {
+    text-decoration:none; color:#07101f; background:#4da3ff; font-weight:700;
+    padding:13px 24px; border-radius:999px; font-size:15px;
+  }
+  a.btn.ghost { background:transparent; color:#cfe2ff; border:1px solid #2e5aa8; }
+  footer { margin-top:48px; font-size:13px; color:#6f8cbd; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">Coming Soon</div>
+    <h1>Play <span class="sui">Sui</span> Games</h1>
+    <p class="sub">Free browser games for the Sui meme community. No download, no wallet needed to start. Something fun is loading.</p>
+
+    <div class="count" aria-label="Countdown">
+      <div class="unit"><div class="num" id="d">10</div><div class="lab">Days</div></div>
+      <div class="unit"><div class="num" id="h">00</div><div class="lab">Hours</div></div>
+      <div class="unit"><div class="num" id="m">00</div><div class="lab">Minutes</div></div>
+      <div class="unit"><div class="num" id="s">00</div><div class="lab">Seconds</div></div>
+    </div>
+    <div class="date">Launching 27 December 2026</div>
+
+    <div class="links">
+      <a class="btn" href="https://mysticgames.tech">Play Mystic Games now</a>
+      <a class="btn ghost" href="https://x.com/starsdefi">Follow on X</a>
+    </div>
+
+    <footer>playsuigames.com</footer>
+  </main>
+
+<script>
+  // Launch: 27 December 2026, 00:00 Asia/Jakarta (UTC+7)
+  var target = new Date("2026-12-27T00:00:00+07:00").getTime();
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function tick(){
+    var diff = target - Date.now();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff % 86400000 / 3600000);
+    var m = Math.floor(diff % 3600000 / 60000);
+    var s = Math.floor(diff % 60000 / 1000);
+    document.getElementById("d").textContent = d;
+    document.getElementById("h").textContent = pad(h);
+    document.getElementById("m").textContent = pad(m);
+    document.getElementById("s").textContent = pad(s);
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
