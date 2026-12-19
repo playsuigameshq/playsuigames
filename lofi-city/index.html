@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Lofi City — Lofi the Yeti | Play Sui Games</title>
+<meta name="description" content="Lofi City: game open world 3D Lofi the Yeti. Jelajahi pulau tropis, kota neon, pantai dan gunung salju. Main langsung di browser, ringan di HP.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1220; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #game, #game canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* start screen */
+  #start { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(900px 500px at 50% 0%, rgba(255,110,170,.55), transparent 60%), linear-gradient(180deg, rgba(40,20,80,.72), rgba(8,12,28,.92)); transition: opacity .6s; }
+  #start.hide { opacity: 0; pointer-events: none; }
+  .card { max-width: 520px; width: 100%; text-align: center; }
+  .badge { display: inline-block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #ffd6e8; border: 1px solid rgba(255,214,232,.5); padding: 6px 12px; border-radius: 99px; }
+  h1 { font-size: clamp(44px, 12vw, 78px); line-height: .95; margin: 16px 0 6px; font-weight: 900; letter-spacing: -.02em;
+    background: linear-gradient(180deg, #fff 30%, #ffb3d1 60%, #ff8a3d); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #2a1450); }
+  .sub { color: #e8dcff; font-size: clamp(15px, 4vw, 18px); margin-bottom: 20px; }
+  .story { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.5; color: #f1eaff; text-align: left; margin-bottom: 18px; }
+  #play { font: inherit; font-weight: 900; font-size: 22px; letter-spacing: .08em; color: #2a1450; background: linear-gradient(180deg, #ffe27a, #ff9f43); border: 0; border-radius: 16px; padding: 16px 54px; cursor: pointer; box-shadow: 0 6px 0 #a8501a, 0 12px 30px rgba(255,150,60,.35); }
+  #play:disabled { filter: grayscale(.6); opacity: .8; cursor: wait; }
+  .load { height: 6px; background: rgba(255,255,255,.15); border-radius: 9px; margin: 16px auto 0; max-width: 280px; overflow: hidden; }
+  #loadbar { height: 100%; width: 5%; background: linear-gradient(90deg, #4da3ff, #ff7eb6); transition: width .3s; }
+  .keys { margin-top: 14px; font-size: 12px; color: #c9b8ff; opacity: .9; }
+  .back { position: absolute; top: 14px; left: 14px; color: #ffd6e8; text-decoration: none; font-size: 14px; opacity: .85; }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  #hud.show { opacity: 1; }
+  .pill { position: absolute; background: rgba(12,10,30,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 8px 12px; font-weight: 800; }
+  #tapes { top: max(12px, env(safe-area-inset-top)); left: 12px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+  #clockBox { top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 15px; font-variant-numeric: tabular-nums; }
+  #minimap { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; width: 150px; height: 150px; border-radius: 50%; border: 3px solid rgba(255,255,255,.8); box-shadow: 0 4px 20px rgba(0,0,0,.4); background: #1b3a5a; }
+  #fps { position: absolute; right: 14px; top: 168px; font-size: 11px; opacity: .6; }
+  #toast { position: absolute; top: 70px; left: 50%; transform: translate(-50%, -10px); max-width: min(90vw, 520px); text-align: center; background: rgba(255,240,250,.92); color: #2a1450; font-weight: 800; padding: 10px 16px; border-radius: 14px; opacity: 0; transition: all .35s; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #dialog { position: absolute; left: 50%; bottom: 26px; transform: translate(-50%, 20px); width: min(92vw, 560px); background: rgba(255,255,255,.95); color: #1b1530; border-radius: 18px; padding: 14px 18px 16px; opacity: 0; transition: all .3s; box-shadow: 0 10px 30px rgba(0,0,0,.35); border: 3px solid #2a1450; }
+  #dialog.show { opacity: 1; transform: translate(-50%, 0); }
+  #dlgName { display: inline-block; background: #ff7eb6; color: #fff; font-weight: 900; font-size: 13px; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px; }
+  #dlgText { font-size: 17px; line-height: 1.4; min-height: 24px; }
+  #prompt { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); background: rgba(12,10,30,.65); padding: 8px 14px; border-radius: 12px; font-weight: 800; opacity: 0; transition: opacity .2s; }
+  #prompt.show { opacity: 1; }
+  kbd { background: #fff; color: #2a1450; border-radius: 6px; padding: 1px 7px; font-weight: 900; }
+  #btnMute { pointer-events: auto; position: absolute; top: 172px; right: 52px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(12,10,30,.55); color: #fff; font-size: 18px; }
+
+  /* mobile controls */
+  #mobile { display: none; }
+  #mobile.show { display: block; }
+  #stick { position: fixed; z-index: 6; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); display: none; pointer-events: none; }
+  #knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.75); }
+  .mbtn { position: fixed; z-index: 6; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); background: rgba(12,10,30,.45); color: #fff; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  #btnJump { right: 22px; bottom: max(28px, env(safe-area-inset-bottom)); width: 78px; height: 78px; font-size: 26px; }
+  #btnRun { right: 112px; bottom: max(36px, env(safe-area-inset-bottom)); width: 62px; height: 62px; font-size: 22px; }
+  #btnRun.on { background: rgba(255,126,182,.75); }
+  #btnTalk { right: 40px; bottom: 124px; width: 66px; height: 66px; font-size: 24px; display: none; background: rgba(255,126,182,.8); }
+  #btnTalk.show { display: flex; }
+  .hint { position: fixed; left: 18px; bottom: 18px; z-index: 6; font-size: 12px; opacity: .55; pointer-events: none; }
+  @media (max-width: 600px) { #minimap { width: 112px; height: 112px; } #fps { top: 128px; } #btnMute { top: 128px; right: 40px; } #dialog { bottom: 120px; } }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="start">
+  <a class="back" href="/">← Play Sui Games</a>
+  <div class="card">
+    <span class="badge">Lofi the Yeti • Open World</span>
+    <h1>LOFI CITY</h1>
+    <p class="sub">Kota ini terlalu berisik. Saatnya diturunin volumenya.</p>
+    <div class="story">
+      📼 <b>Snow Tape</b> pusaka Nenek dicuri <b>LOUDCORP</b>. Lofi turun gunung ke Lofi City: pulau tropis dengan kota neon, pantai, dermaga, dan gunung salju.<br>
+      Jelajahi kotanya, ngobrol sama warga, dan <b>kumpulkan semua kaset lofi</b> yang tersebar.
+    </div>
+    <button id="play" disabled>MEMUAT…</button>
+    <div class="load"><div id="loadbar"></div></div>
+    <div class="keys">🎧 Pakai headphone biar makin chill • PC: WASD, Shift, Spasi, E, drag mouse • HP: joystick + tombol</div>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="tapes" class="pill">📼 <span id="count">0/0</span></div>
+  <div id="clockBox" class="pill">🕒 <span id="clock">14:00</span></div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <button id="btnMute">🔊</button>
+  <div id="fps"></div>
+  <div id="toast"></div>
+  <div id="prompt"><kbd>E</kbd> Ngobrol</div>
+  <div id="dialog"><div id="dlgName">Warga</div><div id="dlgText"></div></div>
+</div>
+
+<div id="mobile">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btnTalk" class="mbtn">💬</div>
+  <div id="btnRun" class="mbtn">🏃</div>
+  <div id="btnJump" class="mbtn">⤒</div>
+  <div class="hint">Sentuh kiri = jalan • geser kanan = kamera</div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
