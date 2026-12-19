@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Try the Look — Lofi the Yeti | Play Sui Games</title>
 <meta name="description" content="Interactive look book for official Lofi the Yeti merch. Browse the looks, tap one to explore every piece.">
-<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preload" as="image" href="assets/looks/look1.webp">
 <style>
   :root{--accent:#cfe0ff;--ink:#0d0f14;--muted:#7a8091;--line:#eceef3;--ease:cubic-bezier(.22,.8,.24,1)}
@@ -21,7 +21,8 @@
 
   header{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--line)}
   .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:17px}
-  .logo-img{width:36px;height:36px;display:block}
+  .logo-img{width:40px;height:40px;display:block;image-rendering:auto}
+  .strip img{width:26px;height:26px;display:block}
   nav{display:flex;align-items:center;gap:26px;font-size:13px;font-weight:600}
   nav a{text-decoration:none;opacity:.75}
   nav a:hover{opacity:1}
@@ -172,12 +173,12 @@
 </style>
 </head>
 <body>
-<div class="strip"><span>Lofi the Yeti</span><span>·</span><span id="stripTxt">Official merch look book</span></div>
+<div class="strip"><img src="assets/yeti-logo.webp" alt="" width="26" height="26"><span>Lofi the Yeti</span><span>·</span><span id="stripTxt">Official merch look book</span></div>
 
 <div class="shell">
   <header>
     <a class="logo" href="../">
-      <img class="logo-img" src="assets/yeti-logo.webp" alt="" width="36" height="36">
+      <img class="logo-img" src="../psg-logo.png" alt="" width="40" height="40">
       Play Sui Games
     </a>
     <nav>
