@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Try the Look — Lofi the Yeti | Play Sui Games</title>
 <meta name="description" content="Interactive look book for official Lofi the Yeti merch. Browse the looks, tap one to explore every piece.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" as="image" href="assets/looks/look1.webp">
 <style>
   :root{--accent:#cfe0ff;--ink:#0d0f14;--muted:#7a8091;--line:#eceef3;--ease:cubic-bezier(.22,.8,.24,1)}
@@ -20,7 +21,7 @@
 
   header{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--line)}
   .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:17px}
-  .logo i{width:28px;height:28px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+  .logo-img{width:32px;height:32px;border-radius:9px;display:block}
   nav{display:flex;align-items:center;gap:26px;font-size:13px;font-weight:600}
   nav a{text-decoration:none;opacity:.75}
   nav a:hover{opacity:1}
@@ -176,7 +177,7 @@
 <div class="shell">
   <header>
     <a class="logo" href="../">
-      <i><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z" fill="#4da3ff"/></svg></i>
+      <img class="logo-img" src="assets/yeti-logo.webp" alt="" width="32" height="32">
       Play Sui Games
     </a>
     <nav>
