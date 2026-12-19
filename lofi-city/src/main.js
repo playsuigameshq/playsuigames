@@ -513,7 +513,7 @@ function updatePlayer(dt, t) {
     if (g2 < swimLevel - 0.05 && p.pos.y < swimLevel) { p.pos.y = swimLevel; p.vel.y = 0; }
   }
   input.jump = false;
-  if (p.swimming && !p.wasInWater) { audio.splash(); toast('Byur! Lofi berenang 🌊', 2); }
+  if (p.swimming && !p.wasInWater) { audio.splash(); toast('Splash! Lofi is swimming 🌊', 2); }
   p.wasInWater = p.swimming;
 
   // animation
@@ -548,8 +548,8 @@ function updatePlayer(dt, t) {
       c.taken = true; c.group.visible = false; collected++;
       audio.collect(); audio.setProgress(collected, world.cassettes.length);
       $('count').textContent = `${collected}/${world.cassettes.length}`;
-      if (collected === world.cassettes.length) toast('📻 Semua kaset terkumpul! Lofi FM ON AIR. Kota jadi santai lagi.', 8);
-      else toast(`📼 Kaset ditemukan di ${c.name}! (${collected}/${world.cassettes.length})`, 3.5);
+      if (collected === world.cassettes.length) toast('📻 All cassettes collected! Lofi FM is ON AIR. The city can finally chill.', 8);
+      else toast(`📼 Cassette found at ${c.name}! (${collected}/${world.cassettes.length})`, 3.5);
     }
   }
 }
@@ -641,9 +641,9 @@ const bar = $('loadbar');
 let npcReady = false;
 loadPlayer().then(() => {
   bar.style.width = '35%';
-  $('play').disabled = false; $('play').textContent = 'MAIN';
+  $('play').disabled = false; $('play').textContent = 'PLAY';
   loadNPCs((f) => (bar.style.width = 35 + f * 65 + '%')).then(() => { npcReady = true; bar.style.width = '100%'; });
-}).catch((e) => { $('play').textContent = 'Gagal memuat 😢'; console.error(e); });
+}).catch((e) => { $('play').textContent = 'Failed to load 😢'; console.error(e); });
 frame();
 
 $('play').addEventListener('click', () => {
@@ -658,8 +658,8 @@ $('play').addEventListener('click', () => {
   }
   running = true;
   clock.getDelta();
-  setTimeout(() => toast('Snow Tape dicuri LOUDCORP! Kumpulkan semua kaset lofi di Lofi City 📼', 6), 600);
-  setTimeout(() => toast(MOBILE ? 'Joystick kiri untuk jalan, geser kanan untuk kamera' : 'WASD jalan • Shift lari • Spasi lompat • E ngobrol • drag mouse = kamera', 6), 7000);
+  setTimeout(() => toast('LOUDCORP stole the Snow Tape! Collect every lofi cassette in Lofi City 📼', 6), 600);
+  setTimeout(() => toast(MOBILE ? 'Left joystick to move, drag right side for camera' : 'WASD move • Shift run • Space jump • E talk • drag mouse = camera', 6), 7000);
 });
 
 window.__game = { world, player, npcs, cars, camera, renderer, setTod: (v) => (tod = v), get tod() { return tod; } };

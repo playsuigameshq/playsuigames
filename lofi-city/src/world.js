@@ -937,18 +937,18 @@ export function createWorld(scene, opts) {
   // ---------------- Cassettes (collectibles) ----------------
   const spots = [];
   const sandSpot = (cond) => scatter(1, (x, z) => { const h = heightAt(x, z); return h > 1.1 && h < 2.2 && cityMask(x, z) < 0.05 && cond(x, z); }, 20000)[0];
-  if (plaza) spots.push({ x: plaza.cx + 6, z: plaza.cz + 6, name: 'Taman Air Mancur' });
-  spots.push({ x: pierX1 - 3, z: PZ, name: 'Ujung Dermaga' });
-  spots.push({ x: FW.x + 9, z: FW.z + 3, name: 'Bianglala Big Chill' });
-  spots.push({ x: ISLET.x, z: ISLET.z, name: 'Pulau Karang' });
-  spots.push({ x: CAB.x - 4, z: CAB.z + 5, name: 'Kabin Nenek' });
-  const westBeach = sandSpot((x) => x < -150); if (westBeach) spots.push({ ...westBeach, name: 'Pantai Barat' });
-  const swBeach = sandSpot((x, z) => x > 60 && z > 120); if (swBeach) spots.push({ ...swBeach, name: 'Pantai Payung' });
-  const forest = trees[Math.floor(trees.length * 0.37)]; if (forest) spots.push({ x: forest.x + 2.5, z: forest.z, name: 'Hutan Bukit' });
-  const hillTree = trees.find((t) => t.x > 80 && heightAt(t.x, t.z) > 10); if (hillTree) spots.push({ x: hillTree.x + 2, z: hillTree.z + 2, name: 'Bukit Timur' });
-  const park2 = parkBlocks.find((b) => b.i === 1 && b.j === 3); if (park2) spots.push({ x: park2.cx, z: park2.cz, name: 'Taman Selatan' });
-  const alley = blocks.find((b) => !b.park && b.i === 0 && b.j === 0); if (alley) spots.push({ x: alley.x0 + 1.5, z: alley.z0 + 1.5, name: 'Gang Bassline' });
-  const midMountain = pines.find((p) => heightAt(p.x, p.z) > 35 && heightAt(p.x, p.z) < 45); if (midMountain) spots.push({ x: midMountain.x + 2.5, z: midMountain.z, name: 'Jalur Gunung' });
+  if (plaza) spots.push({ x: plaza.cx + 6, z: plaza.cz + 6, name: 'Fountain Plaza' });
+  spots.push({ x: pierX1 - 3, z: PZ, name: 'the Pier End' });
+  spots.push({ x: FW.x + 9, z: FW.z + 3, name: 'the Big Chill Ferris Wheel' });
+  spots.push({ x: ISLET.x, z: ISLET.z, name: 'Coral Islet' });
+  spots.push({ x: CAB.x - 4, z: CAB.z + 5, name: "Grandma's Cabin" });
+  const westBeach = sandSpot((x) => x < -150); if (westBeach) spots.push({ ...westBeach, name: 'West Beach' });
+  const swBeach = sandSpot((x, z) => x > 60 && z > 120); if (swBeach) spots.push({ ...swBeach, name: 'Umbrella Beach' });
+  const forest = trees[Math.floor(trees.length * 0.37)]; if (forest) spots.push({ x: forest.x + 2.5, z: forest.z, name: 'the Hill Forest' });
+  const hillTree = trees.find((t) => t.x > 80 && heightAt(t.x, t.z) > 10); if (hillTree) spots.push({ x: hillTree.x + 2, z: hillTree.z + 2, name: 'the East Hills' });
+  const park2 = parkBlocks.find((b) => b.i === 1 && b.j === 3); if (park2) spots.push({ x: park2.cx, z: park2.cz, name: 'South Park' });
+  const alley = blocks.find((b) => !b.park && b.i === 0 && b.j === 0); if (alley) spots.push({ x: alley.x0 + 1.5, z: alley.z0 + 1.5, name: 'Bassline Alley' });
+  const midMountain = pines.find((p) => heightAt(p.x, p.z) > 35 && heightAt(p.x, p.z) < 45); if (midMountain) spots.push({ x: midMountain.x + 2.5, z: midMountain.z, name: 'the Mountain Trail' });
 
   const cassetteTex = canvasTex(128, 80, (ctx) => {
     ctx.fillStyle = '#1b1b24'; ctx.fillRect(0, 0, 128, 80);

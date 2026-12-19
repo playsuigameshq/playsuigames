@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>Lofi City — Lofi the Yeti | Play Sui Games</title>
-<meta name="description" content="Lofi City: game open world 3D Lofi the Yeti. Jelajahi pulau tropis, kota neon, pantai dan gunung salju. Main langsung di browser, ringan di HP.">
+<meta name="description" content="Lofi City: a 3D open-world game starring Lofi the Yeti. Explore a tropical island with a neon city, beaches and a snowy mountain. Play in your browser, light enough for phones.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -71,14 +71,14 @@
   <div class="card">
     <span class="badge">Lofi the Yeti • Open World</span>
     <h1>LOFI CITY</h1>
-    <p class="sub">Kota ini terlalu berisik. Saatnya diturunin volumenya.</p>
+    <p class="sub">This city is way too loud. Time to turn the volume down.</p>
     <div class="story">
-      📼 <b>Snow Tape</b> pusaka Nenek dicuri <b>LOUDCORP</b>. Lofi turun gunung ke Lofi City: pulau tropis dengan kota neon, pantai, dermaga, dan gunung salju.<br>
-      Jelajahi kotanya, ngobrol sama warga, dan <b>kumpulkan semua kaset lofi</b> yang tersebar.
+      📼 Grandma's <b>Snow Tape</b> was stolen by <b>LOUDCORP</b>. Lofi comes down the mountain to Lofi City: a tropical island with a neon city, beaches, a pier and a snowy peak.<br>
+      Explore the city, chat with the locals, and <b>collect every lofi cassette</b> scattered around.
     </div>
-    <button id="play" disabled>MEMUAT…</button>
+    <button id="play" disabled>LOADING…</button>
     <div class="load"><div id="loadbar"></div></div>
-    <div class="keys">🎧 Pakai headphone biar makin chill • PC: WASD, Shift, Spasi, E, drag mouse • HP: joystick + tombol</div>
+    <div class="keys">🎧 Headphones recommended • PC: WASD, Shift, Space, E, drag mouse • Phone: joystick + buttons</div>
   </div>
 </div>
 
@@ -89,8 +89,8 @@
   <button id="btnMute">🔊</button>
   <div id="fps"></div>
   <div id="toast"></div>
-  <div id="prompt"><kbd>E</kbd> Ngobrol</div>
-  <div id="dialog"><div id="dlgName">Warga</div><div id="dlgText"></div></div>
+  <div id="prompt"><kbd>E</kbd> Talk</div>
+  <div id="dialog"><div id="dlgName">Local</div><div id="dlgText"></div></div>
 </div>
 
 <div id="mobile">
@@ -98,7 +98,7 @@
   <div id="btnTalk" class="mbtn">💬</div>
   <div id="btnRun" class="mbtn">🏃</div>
   <div id="btnJump" class="mbtn">⤒</div>
-  <div class="hint">Sentuh kiri = jalan • geser kanan = kamera</div>
+  <div class="hint">Touch left = move • drag right = camera</div>
 </div>
 
 <script src="game.js"></script>
