@@ -163,6 +163,7 @@
     .fig{height:66%;bottom:14%}
     .ctrl{padding:14px 18px;gap:14px}
     .lookname{display:none}
+    .hint{display:none}
     aside{border-left:0;border-top:1px solid var(--line)}
     .list{overflow:visible}
   }
@@ -245,7 +246,7 @@
 
 <script>
 /* Products pulled from shop.lofitheyeti.com (name, price, sizes, variant ids) */
-const PRODUCTS = {"classic-hoodie":{"title":"Lofi Classic Oversized Hoodie","handle":"heavyweight-pure-cotton-handcrafted-monkey-wash-drop-shoulder-oversized-hoodie","price":75.0,"img":"assets/products/classic-hoodie.webp","variants":[[50291847364921,"S",true],[50291847397689,"M",true],[50291847430457,"L",true],[50291847463225,"XL",true],[50291847495993,"2XL",true]],"limited":false},"yeti-beanie":{"title":"Lofi Yeti Mode Beanie","handle":"lofi-yeti-mode-beanie","price":36.0,"img":"assets/products/yeti-beanie.webp","variants":[[51465801433401,"",true]],"limited":false},"slides":{"title":"Men's slides","handle":"men-s-slides","price":60.0,"img":"assets/products/slides.webp","variants":[[52050435965241,"6.5",true],[52050435998009,"7",true],[52050436030777,"8",true],[52050436063545,"8.5",true],[52050436096313,"9.5",true],[52050436129081,"10",true],[52050436161849,"11",true],[52050436194617,"11.5",true],[52050436227385,"12.5",true]],"limited":false},"cropped-hoodie":{"title":"Yeti Cropped Hoodie","handle":"essential-cropped-hoodie","price":65.0,"img":"assets/products/cropped-hoodie.webp","variants":[[52050248073529,"S",true],[52050248106297,"M",true],[52050248139065,"L",true],[52050248171833,"XL",true]],"limited":false},"mesh-shorts":{"title":"Yeti Mesh Shorts","handle":"yeti-mesh-shorts","price":35.0,"img":"assets/products/mesh-shorts.webp","variants":[[53628599599417,"S",true],[53628599632185,"M",true],[53628599664953,"L",true],[53628599697721,"XL",true],[53628599730489,"2XL",true],[53628599763257,"3XL",true]],"limited":false},"sherpa-bag":{"title":"Lofi Sherpa Crossbody Bag","handle":"lofi-sherpa-bag","price":29.95,"img":"assets/products/sherpa-bag.webp","variants":[[50624806388025,"",true]],"limited":false},"soccer-jersey":{"title":"Lofi League Soccer Jersey","handle":"lofi-league-soccer-jersey","price":90.0,"img":"assets/products/soccer-jersey.webp","variants":[[52050485739833,"S",true],[52050485772601,"M",true],[52050485805369,"L",true],[52050485838137,"XL",true],[52050485870905,"XXL",true]],"limited":true},"rope-cap":{"title":"Lofi Classic Rope Cap","handle":"lofi-classic-rope-cap","price":39.0,"img":"assets/products/rope-cap.webp","variants":[[52050439602489,"",true]],"limited":false}};
+const PRODUCTS = {"classic-hoodie":{"title":"Lofi Classic Oversized Hoodie","handle":"heavyweight-pure-cotton-handcrafted-monkey-wash-drop-shoulder-oversized-hoodie","price":75.0,"img":"assets/products/classic-hoodie.webp","variants":[[50291847364921,"S",true],[50291847397689,"M",true],[50291847430457,"L",true],[50291847463225,"XL",true],[50291847495993,"2XL",true]],"limited":false},"yeti-beanie":{"title":"Lofi Yeti Mode Beanie","handle":"lofi-yeti-mode-beanie","price":36.0,"img":"assets/products/yeti-beanie.webp","variants":[[51465801433401,"",true]],"limited":false},"slides":{"title":"Men's slides","handle":"men-s-slides","price":60.0,"img":"assets/products/slides.webp","variants":[[52050435965241,"6.5",true],[52050435998009,"7",true],[52050436030777,"8",true],[52050436063545,"8.5",true],[52050436096313,"9.5",true],[52050436129081,"10",true],[52050436161849,"11",true],[52050436194617,"11.5",true],[52050436227385,"12.5",true]],"limited":false},"cropped-hoodie":{"title":"Yeti Cropped Hoodie","handle":"essential-cropped-hoodie","price":65.0,"img":"assets/products/cropped-hoodie.webp","variants":[[52050248073529,"S",true],[52050248106297,"M",true],[52050248139065,"L",true],[52050248171833,"XL",true]],"limited":false},"mesh-shorts":{"title":"Yeti Mesh Shorts","handle":"yeti-mesh-shorts","price":35.0,"img":"assets/products/mesh-shorts.webp","variants":[[53628599599417,"S",true],[53628599632185,"M",true],[53628599664953,"L",true],[53628599697721,"XL",true],[53628599730489,"2XL",true],[53628599763257,"3XL",true]],"limited":false},"sherpa-bag":{"title":"Lofi Sherpa Crossbody Bag","handle":"lofi-sherpa-bag","price":29.95,"img":"assets/products/sherpa-bag.webp","variants":[[50624806388025,"",true]],"limited":false},"soccer-jersey":{"title":"Lofi League Soccer Jersey","handle":"lofi-league-soccer-jersey","price":90.0,"img":"assets/products/soccer-jersey.webp","variants":[[52050485739833,"S",true],[52050485772601,"M",true],[52050485805369,"L",true],[52050485838137,"XL",true],[52050485870905,"XXL",true]],"limited":true},"rope-cap":{"title":"Lofi Classic Rope Cap","handle":"lofi-classic-rope-cap","price":39.0,"img":"assets/products/rope-cap.webp","variants":[[52050439602489,"",true]],"limited":false},"fleece-jacket":{"title":"Lofi Full-Zip Fleece Jacket","handle":"lofi-fleece-full-zip-jacket","price":130.0,"img":"assets/products/fleece-jacket.webp","variants":[[50625729364281,"S",true],[50625729397049,"M",true],[50625729429817,"L",true],[50625729462585,"XL",true],[50625779794233,"2XL",true]],"limited":false},"five-panel-cap":{"title":"Lofi Five Panel Cap","handle":"five-panel-cap","price":37.5,"img":"assets/products/five-panel-cap.webp","variants":[[50291863748921,"",true]],"limited":false},"collegiate-sweatshirt":{"title":"Lofi Collegiate Sweatshirt","handle":"contrast-striped-lapel-collar-sweatshirt","price":75.0,"img":"assets/products/collegiate-sweatshirt.webp","variants":[[51468008751417,"S",true],[51468008784185,"M",true],[51468008816953,"L",true],[51468008849721,"XL",true]],"limited":false}};
 const SHOP = "https://shop.lofitheyeti.com";
 
 /* Looks: hotspot x/y are % of the photo */
@@ -264,6 +265,15 @@ const LOOKS = [
             {k:"soccer-jersey",cat:"Jersey",x:64,y:27},
             {k:"mesh-shorts",cat:"Shorts",x:60,y:58},
             {k:"slides",cat:"Footwear",x:66,y:94} ] },
+  { name:"Fleece Season", img:"assets/looks/look4.webp", accent:"#ece3d3",
+    items:[ {k:"five-panel-cap",cat:"Headwear",x:50,y:3},
+            {k:"fleece-jacket",cat:"Jacket",x:58,y:33},
+            {k:"slides",cat:"Footwear",x:61,y:94} ] },
+  { name:"Collegiate", img:"assets/looks/look5.webp", accent:"#c9cfe0",
+    items:[ {k:"five-panel-cap",cat:"Headwear",x:48,y:3},
+            {k:"collegiate-sweatshirt",cat:"Sweatshirt",x:68,y:24},
+            {k:"sherpa-bag",cat:"Bag",x:44,y:38},
+            {k:"slides",cat:"Footwear",x:71,y:93} ] },
 ];
 
 /* ================= STATE ================= */
