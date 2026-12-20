@@ -54,8 +54,12 @@
   body.mobile #touch { display:block; }
   .tbtn { pointer-events:auto; position:fixed; border-radius:50%; border:2px solid rgba(255,255,255,.35); background:rgba(12,24,40,.42); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); touch-action:none; }
   .tbtn.on { background:rgba(255,122,26,.65); border-color:#fff; }
-  #btnLeft { left:18px; bottom:calc(26px + env(safe-area-inset-bottom)); width:86px; height:86px; font-size:30px; }
-  #btnRight { left:120px; bottom:calc(26px + env(safe-area-inset-bottom)); width:86px; height:86px; font-size:30px; }
+  #steerZone { pointer-events:auto; position:fixed; left:0; top:90px; bottom:0; width:50vw; touch-action:none; }
+  #steerHint { position:absolute; left:24px; bottom:calc(40px + env(safe-area-inset-bottom)); font-size:13px; font-weight:700; letter-spacing:.05em; color:rgba(255,255,255,.75); background:rgba(12,24,40,.35); padding:8px 14px; border-radius:99px; transition:opacity .3s; }
+  #steerZone.active #steerHint { opacity:0; }
+  #steerBase { position:absolute; width:130px; height:130px; margin:-65px 0 0 -65px; border-radius:50%; border:2px solid rgba(255,255,255,.35); background:rgba(12,24,40,.25); display:none; }
+  #steerZone.active #steerBase { display:block; }
+  #steerKnob { position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:rgba(255,122,26,.75); border:2px solid #fff; }
   #btnPedal { right:18px; bottom:calc(26px + env(safe-area-inset-bottom)); width:96px; height:96px; font-size:14px; }
   #btnBrake { right:128px; bottom:calc(20px + env(safe-area-inset-bottom)); width:72px; height:72px; font-size:12px; }
   #btnJump { right:40px; bottom:calc(136px + env(safe-area-inset-bottom)); width:64px; height:64px; font-size:12px; }
@@ -87,7 +91,7 @@
   <div id="loadwrap"><div id="loadbar"></div></div>
   <div id="loadtxt"></div>
   <div id="bestTxt"></div>
-  <div class="keys">🎧 Sound on • PC: A/D steer · W pedal · S brake · Space jump · R reset • Phone: on-screen buttons</div>
+  <div class="keys">🎧 Sound on • PC: A/D steer · W pedal · S brake · Space jump · R reset • Phone: swipe left side to steer, buttons on the right</div>
 </div>
 
 <div id="hud" class="hidden">
@@ -97,8 +101,7 @@
   <div id="progress"></div>
   <button id="btnMute">🔊</button>
   <div id="touch">
-    <div class="tbtn" id="btnLeft">◀</div>
-    <div class="tbtn" id="btnRight">▶</div>
+    <div id="steerZone"><div id="steerHint">◀ swipe to steer ▶</div><div id="steerBase"><div id="steerKnob"></div></div></div>
     <div class="tbtn" id="btnBrake">BRAKE</div>
     <div class="tbtn" id="btnPedal">PEDAL</div>
     <div class="tbtn" id="btnJump">JUMP</div>

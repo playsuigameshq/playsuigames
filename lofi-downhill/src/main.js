@@ -109,22 +109,44 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 let jumpQueued = false;
-const touch = { left: false, right: false, pedal: false, brake: false };
+const touch = { pedal: false, brake: false };
 function holdBtn(id, key) {
   const el = $(id); if (!el) return;
   const on = (e) => { e.preventDefault(); touch[key] = true; el.classList.add('on'); audio.start(); };
   const off = (e) => { e.preventDefault(); touch[key] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
 }
-holdBtn('btnLeft', 'left'); holdBtn('btnRight', 'right'); holdBtn('btnPedal', 'pedal'); holdBtn('btnBrake', 'brake');
+holdBtn('btnPedal', 'pedal'); holdBtn('btnBrake', 'brake');
+// swipe steering: drag left/right anywhere on the left half of the screen
+const steerTouch = { id: null, x0: 0, v: 0 };
+{
+  const zone = $('steerZone'), base = $('steerBase'), knob = $('steerKnob');
+  const R = 60;
+  zone.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); audio.start();
+    if (steerTouch.id !== null) return;
+    steerTouch.id = e.pointerId; steerTouch.x0 = e.clientX; steerTouch.v = 0;
+    try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    base.style.left = e.clientX + 'px'; base.style.top = (e.clientY - zone.getBoundingClientRect().top) + 'px';
+    knob.style.transform = 'translateX(0px)'; zone.classList.add('active');
+  });
+  zone.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== steerTouch.id) return;
+    const dx = clamp(e.clientX - steerTouch.x0, -R, R);
+    steerTouch.v = -dx / R;                       // + = left
+    knob.style.transform = `translateX(${dx}px)`;
+  });
+  const end = (e) => { if (e.pointerId !== steerTouch.id) return; steerTouch.id = null; steerTouch.v = 0; zone.classList.remove('active'); };
+  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+}
 $('btnJump').addEventListener('pointerdown', (e) => { e.preventDefault(); jumpQueued = true; });
 $('btnMute').addEventListener('click', toggleMute);
 function toggleMute() { audio.setMuted(!audio.muted); $('btnMute').textContent = audio.muted ? '🔇' : '🔊'; }
 let steerSmooth = 0;
 function readPlayerInput(dt) {
-  const L = keys.has('KeyA') || keys.has('ArrowLeft') || touch.left;
-  const R = keys.has('KeyD') || keys.has('ArrowRight') || touch.right;
-  const target = (L ? 1 : 0) - (R ? 1 : 0);      // + = left
+  const L = keys.has('KeyA') || keys.has('ArrowLeft') ;
+  const R = keys.has('KeyD') || keys.has('ArrowRight') ;
+  const target = clamp((L ? 1 : 0) - (R ? 1 : 0) + steerTouch.v, -1, 1);      // + = left
   steerSmooth = lerp(steerSmooth, target, 1 - Math.exp(-dt * (target === 0 ? 10 : 6)));
   const c = player.ctrl;
   c.steer = steerSmooth;

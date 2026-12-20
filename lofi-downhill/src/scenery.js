@@ -41,8 +41,8 @@ export function createSky(scene, quality) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), mat);
   sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
-  const hemi = new THREE.HemisphereLight(0xc4d8f2, 0x6d5c48, 0.85); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe2bd, 3.1);
+  const hemi = new THREE.HemisphereLight(0xc4d8f2, 0x8a7a66, 1.75); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffe2bd, 2.6);
   sun.castShadow = true;
   const SM = quality === 'high' ? 2048 : 1024;
   sun.shadow.mapSize.set(SM, SM);
