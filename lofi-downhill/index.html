@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lofi Downhill | Play Sui Games</title>
+<meta name="description" content="Lofi Downhill: race Lofi the Yeti down a semi-snowy rocky mountain against five rivals. Realistic 3D, free in your browser, works on phones.">
+<link rel="icon" href="../favicon.png">
+<style>
+  :root { --ink:#0d1a2b; --glass:rgba(12,24,40,.55); --line:rgba(255,255,255,.16); --acc:#ff7a1a; --acc2:#29c5f6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#9fb8cf; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none; }
+  #game { position:fixed; inset:0; }
+  .hidden { display:none !important; }
+  /* start screen */
+  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;
+    background:linear-gradient(180deg, rgba(8,18,32,.25), rgba(8,18,32,.7)); z-index:20; }
+  #start .tag { font-size:12px; letter-spacing:.24em; padding:6px 14px; border:1px solid var(--line); border-radius:99px; background:rgba(255,255,255,.08); }
+  #start h1 { margin:.35em 0 .1em; font-size:clamp(44px,9vw,92px); line-height:.95; font-weight:900; letter-spacing:-.02em;
+    background:linear-gradient(180deg,#fff, #cfe6ff 55%, #7fb7ff); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 8px 30px rgba(0,0,0,.25); }
+  #start h1 span { display:block; font-size:.42em; letter-spacing:.32em; color:var(--acc); -webkit-text-fill-color:var(--acc); }
+  #start .sub { max-width:560px; font-size:15px; line-height:1.55; opacity:.92; background:var(--glass); border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin:14px 0 20px; backdrop-filter:blur(8px); }
+  #play { font:800 20px system-ui; letter-spacing:.12em; padding:16px 54px; border-radius:16px; border:0; color:#1a1206; cursor:pointer;
+    background:linear-gradient(180deg,#ffb15c,#ff7a1a); box-shadow:0 6px 0 #b94f05, 0 14px 30px rgba(0,0,0,.3); }
+  #play:disabled { filter:grayscale(.6) brightness(.85); cursor:wait; }
+  #loadwrap { width:260px; height:6px; border-radius:6px; background:rgba(255,255,255,.18); margin-top:18px; overflow:hidden; }
+  #loadbar { height:100%; width:0; background:linear-gradient(90deg,var(--acc2),#fff); transition:width .2s; }
+  #loadtxt, #bestTxt { font-size:12px; opacity:.8; margin-top:8px; min-height:1em; }
+  #start .keys { font-size:12px; opacity:.75; margin-top:14px; }
+  #back { position:fixed; top:14px; left:16px; z-index:30; color:#fff; text-decoration:none; font-size:13px; opacity:.85; }
+  /* HUD */
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:10; }
+  .panel { position:absolute; background:var(--glass); border:1px solid var(--line); border-radius:14px; backdrop-filter:blur(6px); padding:8px 14px; }
+  #posBox { top:12px; left:12px; display:flex; align-items:baseline; gap:2px; }
+  #pos { font-size:44px; font-weight:900; line-height:1; }
+  #posOf { font-size:18px; opacity:.75; font-weight:700; }
+  #timeBox { top:12px; left:50%; transform:translateX(-50%); text-align:center; }
+  #time { font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #cpTxt { font-size:11px; opacity:.75; letter-spacing:.1em; }
+  #speedBox { top:12px; right:12px; text-align:right; }
+  #speed { font-size:34px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1; }
+  #speedBox small { font-size:11px; opacity:.7; letter-spacing:.1em; }
+  #btnMute { pointer-events:auto; position:absolute; top:78px; right:12px; width:40px; height:40px; border-radius:12px; border:1px solid var(--line); background:var(--glass); color:#fff; font-size:18px; }
+  #progress { position:absolute; left:50%; transform:translateX(-50%); top:78px; width:min(460px,60vw); height:6px; border-radius:6px; background:rgba(255,255,255,.25); }
+  #progress .dot { position:absolute; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:#ffd8a8; border:2px solid rgba(0,0,0,.35); transition:left .1s linear; }
+  #progress .dot.me { width:16px; height:16px; margin:-8px 0 0 -8px; background:var(--acc2); border:2px solid #fff; z-index:2; }
+  #toast { position:fixed; top:30%; left:50%; transform:translate(-50%,-50%) scale(.9); font-size:22px; font-weight:800; padding:10px 22px; border-radius:14px; background:var(--glass); border:1px solid var(--line);
+    opacity:0; transition:opacity .15s, transform .15s; pointer-events:none; z-index:15; white-space:nowrap; }
+  #toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  #toast.big { font-size:64px; background:none; border:0; text-shadow:0 4px 20px rgba(0,0,0,.45); }
+  #fps { position:fixed; bottom:6px; left:8px; font-size:11px; opacity:.7; z-index:12; }
+  /* touch controls */
+  #touch { display:none; }
+  body.mobile #touch { display:block; }
+  .tbtn { pointer-events:auto; position:fixed; border-radius:50%; border:2px solid rgba(255,255,255,.35); background:rgba(12,24,40,.42); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); touch-action:none; }
+  .tbtn.on { background:rgba(255,122,26,.65); border-color:#fff; }
+  #btnLeft { left:18px; bottom:calc(26px + env(safe-area-inset-bottom)); width:86px; height:86px; font-size:30px; }
+  #btnRight { left:120px; bottom:calc(26px + env(safe-area-inset-bottom)); width:86px; height:86px; font-size:30px; }
+  #btnPedal { right:18px; bottom:calc(26px + env(safe-area-inset-bottom)); width:96px; height:96px; font-size:14px; }
+  #btnBrake { right:128px; bottom:calc(20px + env(safe-area-inset-bottom)); width:72px; height:72px; font-size:12px; }
+  #btnJump { right:40px; bottom:calc(136px + env(safe-area-inset-bottom)); width:64px; height:64px; font-size:12px; }
+  /* results */
+  #results { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:25; background:rgba(8,18,32,.45); }
+  #results .card { background:rgba(12,24,40,.85); border:1px solid var(--line); border-radius:20px; padding:22px 26px; min-width:300px; text-align:center; }
+  #results h2 { margin:0 0 10px; font-size:26px; letter-spacing:.06em; }
+  #results table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin-bottom:10px; }
+  #results td { padding:7px 10px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left; }
+  #results td:last-child { text-align:right; }
+  #results tr.me td { color:var(--acc2); font-weight:800; }
+  #results button { margin-top:12px; font:800 16px system-ui; letter-spacing:.1em; padding:12px 34px; border-radius:12px; border:0; background:linear-gradient(180deg,#ffb15c,#ff7a1a); color:#1a1206; cursor:pointer; }
+  #resBest { font-size:12px; opacity:.75; }
+  @media (max-width:640px) { #pos { font-size:34px; } #time { font-size:19px; } #speed { font-size:26px; } #progress { top:70px; } }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<a id="back" href="/">← Play Sui Games</a>
+
+<div id="start">
+  <div class="tag">LOFI THE YETI • DOWNHILL RACE</div>
+  <h1>LOFI<span>DOWNHILL</span></h1>
+  <div class="sub">
+    The annual <b>Yeti Peak Downhill</b> is on. Five rivals are lined up at the top of a semi-snowy, rocky mountain.
+    Ride Lofi down <b>1.6 km</b> of packed snow, rock gardens, berms, drops and jumps, hit every checkpoint and be the first through the finish arch.
+  </div>
+  <button id="play" disabled>LOADING…</button>
+  <div id="loadwrap"><div id="loadbar"></div></div>
+  <div id="loadtxt"></div>
+  <div id="bestTxt"></div>
+  <div class="keys">🎧 Sound on • PC: A/D steer · W pedal · S brake · Space jump · R reset • Phone: on-screen buttons</div>
+</div>
+
+<div id="hud" class="hidden">
+  <div class="panel" id="posBox"><span id="pos">1</span><span id="posOf">/6</span></div>
+  <div class="panel" id="timeBox"><div id="time">0:00.00</div><div id="cpTxt">CP 0/5</div></div>
+  <div class="panel" id="speedBox"><div id="speed">0</div><small>KM/H</small></div>
+  <div id="progress"></div>
+  <button id="btnMute">🔊</button>
+  <div id="touch">
+    <div class="tbtn" id="btnLeft">◀</div>
+    <div class="tbtn" id="btnRight">▶</div>
+    <div class="tbtn" id="btnBrake">BRAKE</div>
+    <div class="tbtn" id="btnPedal">PEDAL</div>
+    <div class="tbtn" id="btnJump">JUMP</div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="fps"></div>
+
+<div id="results" class="hidden">
+  <div class="card">
+    <h2>🏁 RESULTS</h2>
+    <table id="resTable"></table>
+    <div id="resBest"></div>
+    <button id="again">RACE AGAIN</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

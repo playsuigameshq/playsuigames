@@ -1,0 +1,354 @@
+// Lofi Downhill: race Lofi the Yeti down a semi-snowy rocky mountain against NPC riders.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildTrack, HALF_W } from './track.js';
+import { makeTerrainTextures, makeTerrainMaterial, buildTerrain } from './terrain.js';
+import { createSky, buildScenery, createParticles } from './scenery.js';
+import { createBike } from './bike.js';
+import { ROSTER, prepareRider } from './riders.js';
+import { Rider, colliderGrid, driveAI, separate } from './physics.js';
+import { AudioEngine } from './audio.js';
+import { clamp, lerp, smoothstep } from './noise.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const QUALITY = params.get('q') || (MOBILE ? 'low' : 'high');
+const HI = QUALITY === 'high';
+document.body.classList.toggle('mobile', MOBILE);
+
+// ---------------- renderer / scene ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: !MOBILE, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
+let pixelRatio = Math.min(devicePixelRatio, HI ? 2 : 1.5);
+renderer.setPixelRatio(pixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = HI ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+$('game').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(64, innerWidth / innerHeight, 0.15, 6000);
+const audio = new AudioEngine();
+
+const sky = createSky(scene, QUALITY);
+const track = buildTrack();
+const tex = makeTerrainTextures(HI ? 512 : 256);
+const terrainMat = makeTerrainMaterial(tex, QUALITY);
+let scenery, particles, colliders;
+const riders = [];      // { sim: Rider, def, root, tilt, bike, mixer, acts, tag }
+let player = null;
+
+// ---------------- loading ----------------
+const setLoad = (f, label) => { $('loadbar').style.width = `${Math.round(f * 100)}%`; if (label) $('loadtxt').textContent = label; };
+async function load() {
+  setLoad(0.02, 'Shaping the mountain…');
+  await buildTerrain(track, scene, terrainMat, { quality: QUALITY, onProgress: (f) => setLoad(0.05 + f * 0.55) });
+  setLoad(0.62, 'Growing pines and placing rocks…');
+  await new Promise((r) => setTimeout(r, 0));
+  scenery = buildScenery(scene, track, tex, QUALITY);
+  colliders = colliderGrid(scenery.colliders);
+  particles = createParticles(scene, QUALITY);
+  setLoad(0.72, 'Loading riders…');
+  const loader = new GLTFLoader();
+  let n = 0;
+  await Promise.all(ROSTER.map((def, i) => new Promise((res, rej) => loader.load(def.url, (g) => {
+    const clips = prepareRider(g, def);
+    const root = new THREE.Group(), tilt = new THREE.Group();
+    tilt.rotation.order = 'YXZ';
+    root.add(tilt);
+    const bike = createBike({ palette: def.palette, quality: QUALITY });
+    tilt.add(bike.group, g.scene);
+    scene.add(root);
+    const mixer = new THREE.AnimationMixer(g.scene);
+    const acts = {};
+    for (const k of ['Ride', 'Pedal', 'Crouch', 'Air']) { acts[k] = mixer.clipAction(clips[k]); acts[k].play(); acts[k].setEffectiveWeight(k === 'Ride' ? 1 : 0); }
+    const sim = new Rider(track, colliders, { name: def.name, isPlayer: !!def.player, skill: def.player ? 1 : [0.95, 0.9, 1.0, 0.93, 0.88][i - 1], line: [0, -1.6, 1.4, -0.6, 0.8, -1.2][i] });
+    const tag = def.player ? null : nameTag(def.name);
+    if (tag) root.add(tag);
+    riders[i] = { sim, def, root, tilt, bike, mixer, acts, tag, w: { Ride: 1, Pedal: 0, Crouch: 0, Air: 0 }, rideT: Math.random() * 2 };
+    if (def.player) player = sim;
+    setLoad(0.72 + (++n / ROSTER.length) * 0.26);
+    res();
+  }, undefined, rej))));
+  setLoad(1, 'Ready');
+  resetRace();
+}
+function nameTag(text) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = 'rgba(10,20,35,0.55)'; x.beginPath(); x.roundRect(28, 8, 200, 48, 24); x.fill();
+  x.fillStyle = '#fff'; x.font = 'bold 30px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 33);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }));
+  s.scale.set(1.3, 0.33, 1); s.position.y = 2.25; s.renderOrder = 5;
+  return s;
+}
+
+// ---------------- race state ----------------
+let state = 'menu', raceTime = 0, countdown = 0, lastCount = 4, results = [];
+const GRID = [[0, 1.4], [0, -1.4], [-3.2, 1.4], [-3.2, -1.4], [-6.4, 1.4], [-6.4, -1.4]];
+const ORDER = [2, 0, 1, 4, 3, 5];     // Lofi starts on row 2, left
+function resetRace() {
+  riders.forEach((r, i) => {
+    const [ds, u] = GRID[ORDER[i]];
+    r.sim.place(track.start + ds, u);
+    r.sim.frozen = true; r.sim.finished = false; r.sim.nextCp = 0; r.sim.cpTimes = []; r.sim.crashT = 0;
+    r.sim.lastGoodS = track.start + ds; r.sim.crank = 0;
+  });
+  raceTime = 0; results = [];
+  camState.init = false;
+}
+function startCountdown() { state = 'countdown'; countdown = 3.999; lastCount = 4; $('results').classList.add('hidden'); }
+
+// ---------------- input ----------------
+const keys = new Set();
+addEventListener('keydown', (e) => {
+  keys.add(e.code);
+  if (e.code === 'Space') { e.preventDefault(); jumpQueued = true; }
+  if (e.code === 'KeyM') toggleMute();
+  if (e.code === 'KeyR' && state === 'race' && player && player.crashT <= 0) player.respawn();
+  if (e.code === 'Enter' && state === 'results') { resetRace(); startCountdown(); }
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+let jumpQueued = false;
+const touch = { left: false, right: false, pedal: false, brake: false };
+function holdBtn(id, key) {
+  const el = $(id); if (!el) return;
+  const on = (e) => { e.preventDefault(); touch[key] = true; el.classList.add('on'); audio.start(); };
+  const off = (e) => { e.preventDefault(); touch[key] = false; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+}
+holdBtn('btnLeft', 'left'); holdBtn('btnRight', 'right'); holdBtn('btnPedal', 'pedal'); holdBtn('btnBrake', 'brake');
+$('btnJump').addEventListener('pointerdown', (e) => { e.preventDefault(); jumpQueued = true; });
+$('btnMute').addEventListener('click', toggleMute);
+function toggleMute() { audio.setMuted(!audio.muted); $('btnMute').textContent = audio.muted ? '🔇' : '🔊'; }
+let steerSmooth = 0;
+function readPlayerInput(dt) {
+  const L = keys.has('KeyA') || keys.has('ArrowLeft') || touch.left;
+  const R = keys.has('KeyD') || keys.has('ArrowRight') || touch.right;
+  const target = (L ? 1 : 0) - (R ? 1 : 0);      // + = left
+  steerSmooth = lerp(steerSmooth, target, 1 - Math.exp(-dt * (target === 0 ? 10 : 6)));
+  const c = player.ctrl;
+  c.steer = steerSmooth;
+  c.pedal = keys.has('KeyW') || keys.has('ArrowUp') || touch.pedal ? 1 : 0;
+  c.brake = keys.has('KeyS') || keys.has('ArrowDown') || touch.brake ? 1 : 0;
+  if (jumpQueued) { if (player.grounded) c.jump = true; jumpQueued = false; }
+}
+
+// ---------------- camera ----------------
+const camState = { init: false, pos: new THREE.Vector3(), look: new THREE.Vector3(), shake: 0, fov: 64 };
+function updateCamera(dt) {
+  const r = riders[0].sim;
+  const fwd = new THREE.Vector3(Math.sin(r.heading), 0, Math.cos(r.heading));
+  const v = r.speed;
+  const dist = 3.7 + Math.min(1.5, v * 0.07), height = 1.75 + Math.min(0.6, v * 0.03);
+  const target = r.pos.clone().addScaledVector(fwd, -dist); target.y = r.pos.y + height;
+  const look = r.pos.clone().addScaledVector(fwd, 3 + v * 0.18); look.y = r.pos.y + 1.0;
+  if (state === 'menu') {   // slow orbit on the start line
+    const a = performance.now() * 0.00012;
+    target.set(r.pos.x + Math.sin(a) * 9, r.pos.y + 3.2, r.pos.z + Math.cos(a) * 9);
+    look.copy(r.pos); look.y += 1;
+  }
+  if (!camState.init) { camState.pos.copy(target); camState.look.copy(look); camState.init = true; }
+  const k = 1 - Math.exp(-dt * (state === 'menu' ? 1.5 : 9));
+  camState.pos.lerp(target, k); camState.look.lerp(look, 1 - Math.exp(-dt * 8));
+  const gy = track.heightAt(camState.pos.x, camState.pos.z) + 0.9;
+  if (camState.pos.y < gy) camState.pos.y = gy;
+  camState.shake = Math.max(0, camState.shake - dt * 2.5);
+  const sh = camState.shake * 0.12 + (r.rough && r.grounded ? Math.min(1, v / 12) * 0.03 : 0);
+  camera.position.copy(camState.pos).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
+  camera.lookAt(camState.look);
+  camState.fov = lerp(camState.fov, 62 + Math.min(18, v * 0.75), 1 - Math.exp(-dt * 2));
+  camera.fov = camState.fov; camera.updateProjectionMatrix();
+}
+
+// ---------------- rider visuals ----------------
+const surfColor = { snow: new THREE.Color(0.95, 0.97, 1.0), dirt: new THREE.Color(0.45, 0.35, 0.25), rock: new THREE.Color(0.55, 0.53, 0.5), grass: new THREE.Color(0.4, 0.45, 0.25) };
+function updateVisual(r, dt) {
+  const s = r.sim;
+  r.root.position.copy(s.pos);
+  const t = r.tilt;
+  if (s.crashT > 0) {
+    t.rotation.x += s.crashSpin.x * dt * (s.crashT / 1.8); t.rotation.z += s.crashSpin.z * dt * (s.crashT / 1.8);
+    t.rotation.y = s.heading;
+  } else {
+    t.rotation.y = s.heading;
+    t.rotation.x = lerp(t.rotation.x, s.pitch, 1 - Math.exp(-dt * 12));
+    t.rotation.z = lerp(t.rotation.z, -s.lean, 1 - Math.exp(-dt * 10));
+  }
+  // animation weights
+  const w = r.w, k = 1 - Math.exp(-dt * 8);
+  const air = !s.grounded && s.airT > 0.12 && s.crashT <= 0 ? 1 : 0;
+  const pedal = s.pedaling && !air ? 1 : 0;
+  const crouch = air ? 0 : clamp(Math.max(s.compress, s.braking ? 0.55 : 0), 0, 1) * (1 - pedal);
+  w.Air = lerp(w.Air, air, k); w.Pedal = lerp(w.Pedal, pedal, k); w.Crouch = lerp(w.Crouch, crouch, k);
+  w.Ride = Math.max(0, 1 - w.Air - w.Pedal - w.Crouch);
+  for (const n in w) r.acts[n].setEffectiveWeight(w[n]);
+  r.rideT += dt;
+  r.acts.Ride.time = r.rideT % r.acts.Ride.getClip().duration;
+  r.acts.Pedal.time = s.crank * r.acts.Pedal.getClip().duration;
+  r.acts.Crouch.time = 0; r.acts.Air.time = 0;
+  r.mixer.update(0);
+  r.bike.update(dt, s.grounded ? s.speed : s.speed * 0.9, s.crank);
+  // spray
+  const near = r.sim.pos.distanceToSquared(camera.position) < 60 * 60;
+  if (near && s.grounded && s.speed > 5 && s.crashT <= 0 && Math.random() < (HI ? 0.9 : 0.5)) {
+    const back = -0.5, hx = s.pos.x + Math.sin(s.heading) * back, hz = s.pos.z + Math.cos(s.heading) * back;
+    const n = s.braking ? 4 : s.surface === 'snow' ? 2 : 1;
+    particles.emit(hx, s.pos.y + 0.08, hz, -Math.sin(s.heading) * s.speed * 0.25, 0.6, -Math.cos(s.heading) * s.speed * 0.25, surfColor[s.surface] || surfColor.dirt, n, 0.6);
+  }
+  // never let another rider block the chase camera
+  if (!r.def.player) {
+    const cp = camera.position, pp = player.pos;
+    const ax = pp.x - cp.x, ay = pp.y + 0.9 - cp.y, az = pp.z - cp.z, L = Math.hypot(ax, ay, az) || 1;
+    const bx = s.pos.x - cp.x, by = s.pos.y + 0.9 - cp.y, bz = s.pos.z - cp.z;
+    const along = (bx * ax + by * ay + bz * az) / L;
+    const off = Math.hypot(bx - ax / L * along, by - ay / L * along, bz - az / L * along);
+    const blocking = along > 0 && along < L + 0.3 && off < 1.0;
+    r.root.visible = !blocking && Math.hypot(bx, by, bz) > 2.4;
+  }
+  if (r.tag) r.tag.visible = state !== 'menu' && r.root.visible && s.pos.distanceToSquared(camera.position) > 49 && s.pos.distanceToSquared(player.pos) < 70 * 70;
+}
+
+// ---------------- HUD ----------------
+const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
+let toastT = 0;
+function toast(msg, secs = 1.6, big = false) { const el = $('toast'); el.textContent = msg; el.classList.toggle('big', big); el.classList.add('show'); toastT = secs; }
+function standings() {
+  return riders.map((r) => r.sim).slice().sort((a, b) => {
+    if (a.finished && b.finished) return a.finishTime - b.finishTime;
+    if (a.finished) return -1; if (b.finished) return 1;
+    return b.lastGoodS - a.lastGoodS;
+  });
+}
+const dots = [];
+function buildProgressDots() {
+  const bar = $('progress');
+  riders.forEach((r, i) => { const d = document.createElement('div'); d.className = 'dot' + (r.def.player ? ' me' : ''); d.title = r.def.name; bar.appendChild(d); dots[i] = d; });
+}
+let lastPos = 0;
+function updateHUD(dt) {
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
+  if (!player) return;
+  const order = standings();
+  const pos = order.indexOf(player) + 1;
+  $('pos').textContent = pos; $('posOf').textContent = `/${riders.length}`;
+  if (state === 'race' && lastPos && pos < lastPos) audio.whoosh(0.4);
+  lastPos = pos;
+  $('time').textContent = fmt(state === 'race' || state === 'results' ? (player.finished ? player.finishTime : raceTime) : 0);
+  $('speed').textContent = Math.round(player.speed * 3.6);
+  const frac = (s) => clamp((s - track.start) / (track.finish - track.start), 0, 1);
+  riders.forEach((r, i) => { dots[i].style.left = `${frac(r.sim.lastGoodS) * 100}%`; });
+  $('cpTxt').textContent = `CP ${Math.min(player.nextCp, track.checkpoints.length)}/${track.checkpoints.length}`;
+}
+
+// ---------------- events from sims ----------------
+function handleEvents(r) {
+  for (const e of r.sim.events) {
+    const isP = r.sim === player;
+    if (e === 'crash') { if (isP) { audio.crash(); toast('CRASH! 💥', 1.4, true); camState.shake = 1; } }
+    else if (e === 'oob') { if (isP) toast('Back on the trail!', 1.4); }
+    else if (e === 'jump') { if (isP) audio.jump(); }
+    else if (e === 'finish') {
+      results.push({ name: r.def.name, time: r.sim.finishTime, player: isP });
+      if (isP) finishPlayer();
+    } else if (e.type === 'land') { if (isP) { audio.land(e.vn); camState.shake = Math.min(1, e.vn / 9); if (e.air > 0.6) toast(`Air ${e.air.toFixed(1)}s ✨`, 1.2); } }
+    else if (e.type === 'cp') {
+      if (isP) {
+        audio.chime();
+        // split versus the leader at this checkpoint
+        const leaderTimes = riders.map((x) => x.sim.cpTimes[e.index]).filter((x) => x !== undefined);
+        const best = Math.min(...leaderTimes);
+        const diff = raceTime - best;
+        toast(`Checkpoint ${e.index + 1}  ${diff <= 0.001 ? 'P1!' : '+' + diff.toFixed(2) + 's'}`, 2);
+        audio.setLayers(Math.min(3, 1 + Math.floor((e.index + 1) / 2)));
+      }
+    }
+  }
+}
+function finishPlayer() {
+  const order = standings(); const pos = order.indexOf(player) + 1;
+  audio.fanfare(pos === 1);
+  toast(pos === 1 ? 'YOU WIN! 🏆' : `Finished P${pos}`, 3, true);
+  const best = parseFloat(localStorage.getItem('lofiDownhillBest') || '0');
+  if (!best || player.finishTime < best) { localStorage.setItem('lofiDownhillBest', player.finishTime.toFixed(2)); }
+  setTimeout(showResults, 3500);
+}
+function showResults() {
+  state = 'results';
+  // riders still on course get an estimated time
+  const order = standings();
+  const rows = order.map((s, i) => {
+    const t = s.finished ? s.finishTime : raceTime + (track.finish - s.lastGoodS) / Math.max(8, s.speed);
+    return `<tr class="${s === player ? 'me' : ''}"><td>${i + 1}</td><td>${s.name}</td><td>${s.finished ? fmt(t) : '~' + fmt(t)}</td></tr>`;
+  }).join('');
+  $('resTable').innerHTML = rows;
+  const best = parseFloat(localStorage.getItem('lofiDownhillBest') || '0');
+  $('resBest').textContent = best ? `Your best: ${fmt(best)}` : '';
+  $('results').classList.remove('hidden');
+}
+
+// ---------------- adaptive quality ----------------
+let fpsAcc = 0, fpsN = 0, fpsT = 0;
+function adapt(dt) {
+  fpsAcc += dt; fpsN++; fpsT += dt;
+  if (fpsT < 2) return;
+  const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT = 0;
+  if (params.has('fps')) $('fps').textContent = `${fps.toFixed(0)} fps • ${renderer.info.render.calls} calls • ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
+  if (fps < 40 && pixelRatio > 0.7) { pixelRatio = Math.max(0.7, pixelRatio - 0.15); renderer.setPixelRatio(pixelRatio); }
+  else if (fps > 57 && pixelRatio < Math.min(devicePixelRatio, HI ? 2 : 1.5)) { pixelRatio = Math.min(devicePixelRatio, pixelRatio + 0.1); renderer.setPixelRatio(pixelRatio); }
+}
+
+// ---------------- main loop ----------------
+let last = performance.now(), T = 0;
+function frame(dtIn, render = true) {
+  const dt = Math.min(0.05, dtIn);
+  T += dt;
+  if (player) {
+    if (state === 'countdown') {
+      countdown -= dt;
+      const c = Math.ceil(countdown);
+      if (c !== lastCount && c > 0) { lastCount = c; toast(String(c), 0.9, true); audio.beep(660, 0.2); }
+      if (countdown <= 0) { state = 'race'; toast('GO!', 1, true); audio.beep(1320, 0.45, 0.3); riders.forEach((r) => (r.sim.frozen = false)); }
+    }
+    if (state === 'race' || state === 'results') {
+      raceTime += state === 'race' ? dt : 0;
+      readPlayerInput(dt);
+      for (const r of riders) if (!r.def.player || params.has('auto')) driveAI(r.sim, dt, r.def.player ? null : player, raceTime);
+      // fixed sub-steps for stable physics
+      const sub = Math.ceil(dt / 0.012), h = dt / sub;
+      for (let k = 0; k < sub; k++) { for (const r of riders) r.sim.step(h, raceTime); separate(riders.map((r) => r.sim)); for (const r of riders) handleEvents(r); }
+      // end the race for everyone when all finished or 25 s after the player
+      if (state === 'race' && player.finished && riders.every((r) => r.sim.finished)) { /* results shown by timer */ }
+    } else for (const r of riders) r.sim.step(dt, 0);
+    if (!render) { updateCamera(dt); return; }
+    for (const r of riders) updateVisual(r, dt);
+    updateCamera(dt);
+    sky.follow(camera.position);
+    scenery.update(dt, T);
+    const snowAmt = smoothstep(150, 230, camera.position.y);
+    particles.update(dt, camera.position, snowAmt);
+    audio.update(dt, { speed: player.speed, grounded: player.grounded, crashed: player.crashT > 0, surface: player.surface, pedaling: player.pedaling, braking: player.braking, elev: player.pos.y, rough: player.rough });
+    updateHUD(dt);
+  }
+  renderer.render(scene, camera);
+  adapt(dt);
+}
+window.__game = { track, riders, get player() { return player; }, camera, renderer, scene, get state() { return state; }, step: (dt) => frame(dt), sim: (dt, n) => { for (let i = 0; i < n; i++) frame(dt, false); }, start: () => { $('start').classList.add('hidden'); startCountdown(); } };
+if (!params.has('manual')) renderer.setAnimationLoop((t) => { frame((t - last) / 1000); last = t; });
+
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// ---------------- UI wiring ----------------
+$('play').addEventListener('click', () => {
+  audio.start();
+  $('start').classList.add('hidden'); $('hud').classList.remove('hidden');
+  if (MOBILE) { try { document.documentElement.requestFullscreen?.(); } catch (e) {} }
+  startCountdown();
+  toast(MOBILE ? '◀ ▶ steer • PEDAL • BRAKE • JUMP' : 'A/D steer • W pedal • S brake • Space jump', 3);
+});
+$('again').addEventListener('click', () => { resetRace(); startCountdown(); });
+load().then(() => {
+  buildProgressDots();
+  const best = parseFloat(localStorage.getItem('lofiDownhillBest') || '0');
+  if (best) $('bestTxt').textContent = `Best time: ${fmt(best)}`;
+  $('play').disabled = false; $('play').textContent = 'RACE';
+}).catch((e) => { console.error(e); $('play').textContent = 'Failed to load 😢'; });
