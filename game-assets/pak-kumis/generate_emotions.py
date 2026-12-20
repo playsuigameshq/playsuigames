@@ -116,7 +116,7 @@ class Pen:
             self.d.text(self._p(xy), s, font=f, fill=col, anchor="mm",
                         stroke_width=int(stroke * S), stroke_fill=stroke_col)
             return
-        tmp = Image.new("RGBA", (int(size * S * 3), int(size * S * 2)), (0, 0, 0, 0))
+        tmp = Image.new("RGBA", (int(size * S * (len(s) * 0.8 + 1.5)), int(size * S * 2)), (0, 0, 0, 0))
         ImageDraw.Draw(tmp).text((tmp.width / 2, tmp.height / 2), s, font=f,
                                  fill=col, anchor="mm",
                                  stroke_width=int(stroke * S), stroke_fill=stroke_col)
@@ -512,18 +512,18 @@ def render(base, blank, interior, fn, key):
     return out
 
 
-def contact_sheet(items, cols=4, cell=(420, 470)):
+def contact_sheet(items, cols=4, cell=(420, 470), title="Pak Kumis — Emotion Sheet", crop_box=(470, 0, 990, 520)):
     rows = math.ceil(len(items) / cols)
     sheet = Image.new("RGBA", (cols * cell[0], rows * cell[1] + 70), (246, 241, 230, 255))
     d = ImageDraw.Draw(sheet)
-    title = ImageFont.truetype(FONT, 34)
+    tfont = ImageFont.truetype(FONT, 34)
     lab = ImageFont.truetype(FONT, 26)
-    d.text((sheet.width / 2, 36), "Pak Kumis — Emotion Sheet", font=title, fill=INK, anchor="mm")
+    d.text((sheet.width / 2, 36), title, font=tfont, fill=INK, anchor="mm")
     for i, (label, im) in enumerate(items):
         x, y = (i % cols) * cell[0], (i // cols) * cell[1] + 70
         d.rounded_rectangle((x + 10, y + 6, x + cell[0] - 10, y + cell[1] - 10), 18, fill=(255, 255, 255, 255),
                             outline=(210, 200, 180, 255), width=3)
-        crop = im.crop((470, 0, 990, 520))  # head + fx area
+        crop = im.crop(crop_box)  # head + fx area
         crop.thumbnail((cell[0] - 40, cell[1] - 70), Image.LANCZOS)
         sheet.alpha_composite(crop, (x + (cell[0] - crop.width) // 2, y + 14))
         d.text((x + cell[0] / 2, y + cell[1] - 34), label, font=lab, fill=INK, anchor="mm")
