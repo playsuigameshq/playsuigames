@@ -1,0 +1,814 @@
+{
+ "fps": 30,
+ "duration": 133.5,
+ "scenes": [
+  {
+   "id": "opening",
+   "start": 0.0,
+   "end": 10.2
+  },
+  {
+   "id": "demangan",
+   "start": 10.2,
+   "end": 29.8
+  },
+  {
+   "id": "makam",
+   "start": 29.8,
+   "end": 48.2
+  },
+  {
+   "id": "keliling",
+   "start": 48.2,
+   "end": 59.8
+  },
+  {
+   "id": "kampung_mati",
+   "start": 59.8,
+   "end": 70.4
+  },
+  {
+   "id": "ketukan",
+   "start": 70.4,
+   "end": 95.0
+  },
+  {
+   "id": "pembongkaran",
+   "start": 95.0,
+   "end": 107.4
+  },
+  {
+   "id": "penutup",
+   "start": 107.4,
+   "end": 133.5
+  }
+ ],
+ "voice": [
+  {
+   "kind": "voice",
+   "file": "lines/p01.mp3",
+   "t": 0.8,
+   "dur": 3.866,
+   "gain": 0.13,
+   "fx": "far"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n01.mp3",
+   "t": 5.0,
+   "dur": 4.598,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n02.mp3",
+   "t": 10.6,
+   "dur": 11.389,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n03.mp3",
+   "t": 22.4,
+   "dur": 6.687,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n04.mp3",
+   "t": 30.3,
+   "dur": 9.091,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n05.mp3",
+   "t": 39.9,
+   "dur": 2.691,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n06.mp3",
+   "t": 43.8,
+   "dur": 3.631,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/p01.mp3",
+   "t": 49.4,
+   "dur": 2.864,
+   "gain": 0.45,
+   "fx": "shout"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n07.mp3",
+   "t": 52.6,
+   "dur": 6.531,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n08.mp3",
+   "t": 60.2,
+   "dur": 9.404,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n09.mp3",
+   "t": 70.8,
+   "dur": 11.807,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/k01.mp3",
+   "t": 87.2,
+   "dur": 2.508,
+   "gain": 0.95,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/p01.mp3",
+   "t": 91.4,
+   "dur": 3.866,
+   "gain": 1.0,
+   "fx": "close"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n10.mp3",
+   "t": 95.6,
+   "dur": 10.031,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n11.mp3",
+   "t": 107.8,
+   "dur": 7.236,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n12.mp3",
+   "t": 115.6,
+   "dur": 7.314,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n13.mp3",
+   "t": 124.0,
+   "dur": 1.411,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/p01.mp3",
+   "t": 126.6,
+   "dur": 3.866,
+   "gain": 0.35,
+   "fx": "ghost"
+  }
+ ],
+ "sfx": [
+  {
+   "name": "hop",
+   "t": 48.6,
+   "gain": 0.25
+  },
+  {
+   "name": "hop",
+   "t": 49.55,
+   "gain": 0.28
+  },
+  {
+   "name": "hop",
+   "t": 50.5,
+   "gain": 0.31
+  },
+  {
+   "name": "hop",
+   "t": 51.45,
+   "gain": 0.33999999999999997
+  },
+  {
+   "name": "hop",
+   "t": 52.4,
+   "gain": 0.37
+  },
+  {
+   "name": "hop",
+   "t": 53.35,
+   "gain": 0.4
+  },
+  {
+   "name": "hop",
+   "t": 54.3,
+   "gain": 0.43
+  },
+  {
+   "name": "hop",
+   "t": 55.25,
+   "gain": 0.45999999999999996
+  },
+  {
+   "name": "hop",
+   "t": 56.2,
+   "gain": 0.49
+  },
+  {
+   "name": "hop",
+   "t": 57.15,
+   "gain": 0.52
+  },
+  {
+   "name": "hop",
+   "t": 58.1,
+   "gain": 0.55
+  },
+  {
+   "name": "stinger_low",
+   "t": 39.6,
+   "gain": 0.5
+  },
+  {
+   "name": "slam",
+   "t": 63.0,
+   "gain": 0.9
+  },
+  {
+   "name": "latch",
+   "t": 63.6,
+   "gain": 0.6
+  },
+  {
+   "name": "slam",
+   "t": 65.4,
+   "gain": 0.6
+  },
+  {
+   "name": "latch",
+   "t": 66.0,
+   "gain": 0.4
+  },
+  {
+   "name": "switch",
+   "t": 66.6,
+   "gain": 0.5
+  },
+  {
+   "name": "switch",
+   "t": 67.4,
+   "gain": 0.5
+  },
+  {
+   "name": "switch",
+   "t": 68.2,
+   "gain": 0.5
+  },
+  {
+   "name": "switch",
+   "t": 69.0,
+   "gain": 0.5
+  },
+  {
+   "name": "knock",
+   "t": 84.6,
+   "gain": 1.0
+  },
+  {
+   "name": "knock",
+   "t": 85.15,
+   "gain": 1.0
+  },
+  {
+   "name": "knock",
+   "t": 85.7,
+   "gain": 1.0
+  },
+  {
+   "name": "stinger",
+   "t": 92.45,
+   "gain": 0.7
+  },
+  {
+   "name": "dig",
+   "t": 97.0,
+   "gain": 0.5
+  },
+  {
+   "name": "dig",
+   "t": 98.6,
+   "gain": 0.5
+  },
+  {
+   "name": "dig",
+   "t": 100.1,
+   "gain": 0.5
+  },
+  {
+   "name": "dig",
+   "t": 101.7,
+   "gain": 0.5
+  },
+  {
+   "name": "stinger_low",
+   "t": 104.2,
+   "gain": 0.35
+  },
+  {
+   "name": "flicker",
+   "t": 126.0,
+   "gain": 0.5
+  },
+  {
+   "name": "flicker",
+   "t": 127.4,
+   "gain": 0.5
+  },
+  {
+   "name": "boom",
+   "t": 129.4,
+   "gain": 0.3
+  }
+ ],
+ "beds": [
+  {
+   "name": "night",
+   "start": 0.0,
+   "end": 95.0,
+   "gain": 0.55,
+   "fade": 2.0
+  },
+  {
+   "name": "drone",
+   "start": 0.0,
+   "end": 29.8,
+   "gain": 0.35,
+   "fade": 3.0
+  },
+  {
+   "name": "drone",
+   "start": 29.8,
+   "end": 59.8,
+   "gain": 0.5,
+   "fade": 2.0
+  },
+  {
+   "name": "drone_tense",
+   "start": 70.4,
+   "end": 93.6,
+   "gain": 0.55,
+   "fade": 4.0
+  },
+  {
+   "name": "day_wind",
+   "start": 95.0,
+   "end": 107.4,
+   "gain": 0.5,
+   "fade": 1.0
+  },
+  {
+   "name": "night",
+   "start": 107.4,
+   "end": 129.0,
+   "gain": 0.45,
+   "fade": 2.0
+  },
+  {
+   "name": "drone",
+   "start": 115.0,
+   "end": 129.0,
+   "gain": 0.3,
+   "fade": 4.0
+  }
+ ],
+ "titles": [
+  {
+   "text": "Demangan, Yogyakarta",
+   "sub": "awal 2000-an",
+   "start": 11.0,
+   "end": 17.0,
+   "style": "place"
+  },
+  {
+   "text": "pocong njaluk diuculi",
+   "sub": "pocong yang minta dilepaskan",
+   "start": 22.6,
+   "end": 29.4,
+   "style": "quote"
+  },
+  {
+   "text": "CONG CULI",
+   "sub": "pocong njaluk diuculi",
+   "start": 129.8,
+   "end": 133.5,
+   "style": "end"
+  }
+ ],
+ "captions": [
+  {
+   "text": "Culi... culi...",
+   "start": 1.0,
+   "end": 4.6,
+   "who": "pocong"
+  },
+  {
+   "text": "Kalau kamu dengar suara",
+   "start": 5.08,
+   "end": 6.5,
+   "who": "narator"
+  },
+  {
+   "text": "itu tengah malam...",
+   "start": 6.52,
+   "end": 7.87,
+   "who": "narator"
+  },
+  {
+   "text": "jangan jawab.",
+   "start": 8.52,
+   "end": 9.71,
+   "who": "narator"
+  },
+  {
+   "text": "Awal tahun dua ribuan.",
+   "start": 10.68,
+   "end": 12.87,
+   "who": "narator"
+  },
+  {
+   "text": "Demangan,",
+   "start": 13.0,
+   "end": 13.91,
+   "who": "narator"
+  },
+  {
+   "text": "kampung di antara Jalan",
+   "start": 13.96,
+   "end": 15.14,
+   "who": "narator"
+  },
+  {
+   "text": "Gejayan dan Jalan Solo.",
+   "start": 15.16,
+   "end": 16.99,
+   "who": "narator"
+  },
+  {
+   "text": "Warganya diteror satu sosok.",
+   "start": 17.16,
+   "end": 19.27,
+   "who": "narator"
+  },
+  {
+   "text": "Mereka menyebutnya...",
+   "start": 19.4,
+   "end": 20.91,
+   "who": "narator"
+  },
+  {
+   "text": "Cong Culi.",
+   "start": 21.206,
+   "end": 22.19,
+   "who": "narator"
+  },
+  {
+   "text": "Dari bahasa Jawa:",
+   "start": 22.56,
+   "end": 24.15,
+   "who": "narator"
+  },
+  {
+   "text": "pocong njaluk diuculi.",
+   "start": 24.56,
+   "end": 26.99,
+   "who": "narator"
+  },
+  {
+   "text": "Pocong yang minta dilepaskan.",
+   "start": 27.328,
+   "end": 29.27,
+   "who": "narator"
+  },
+  {
+   "text": "Konon,",
+   "start": 30.38,
+   "end": 31.33,
+   "who": "narator"
+  },
+  {
+   "text": "semuanya berawal dari makam",
+   "start": 31.42,
+   "end": 33.199999999999996,
+   "who": "narator"
+  },
+  {
+   "text": "Bethesda.",
+   "start": 33.22,
+   "end": 34.25,
+   "who": "narator"
+  },
+  {
+   "text": "Seorang warga dimakamkan di",
+   "start": 34.46,
+   "end": 36.0,
+   "who": "narator"
+  },
+  {
+   "text": "sana.",
+   "start": 36.02,
+   "end": 36.839999999999996,
+   "who": "narator"
+  },
+  {
+   "text": "Tapi petugas makam lupa",
+   "start": 36.86,
+   "end": 38.519999999999996,
+   "who": "narator"
+  },
+  {
+   "text": "satu hal...",
+   "start": 38.54,
+   "end": 39.57,
+   "who": "narator"
+  },
+  {
+   "text": "...melepas",
+   "start": 39.98,
+   "end": 40.559999999999995,
+   "who": "narator"
+  },
+  {
+   "text": "tali pocong di kepalanya.",
+   "start": 40.58,
+   "end": 42.69,
+   "who": "narator"
+  },
+  {
+   "text": "Dan arwahnya...",
+   "start": 44.166,
+   "end": 45.71,
+   "who": "narator"
+  },
+  {
+   "text": "nggak pernah tenang.",
+   "start": 45.88,
+   "end": 47.55,
+   "who": "narator"
+  },
+  {
+   "text": "CULI! CULI!",
+   "start": 49.5,
+   "end": 52.3,
+   "who": "pocong"
+  },
+  {
+   "text": "Setiap malam,",
+   "start": 52.76,
+   "end": 54.11,
+   "who": "narator"
+  },
+  {
+   "text": "dia keliling kampung.",
+   "start": 54.2,
+   "end": 55.95,
+   "who": "narator"
+  },
+  {
+   "text": "Berteriak...",
+   "start": 56.12,
+   "end": 57.419999999999995,
+   "who": "narator"
+  },
+  {
+   "text": "meminta hal yang sama.",
+   "start": 57.44,
+   "end": 59.31,
+   "who": "narator"
+  },
+  {
+   "text": "Sejak itu,",
+   "start": 60.36,
+   "end": 61.47,
+   "who": "narator"
+  },
+  {
+   "text": "selepas Isya,",
+   "start": 61.8,
+   "end": 62.99,
+   "who": "narator"
+  },
+  {
+   "text": "Demangan berubah sepi.",
+   "start": 63.24,
+   "end": 64.67,
+   "who": "narator"
+  },
+  {
+   "text": "Nggak ada yang berani",
+   "start": 65.16,
+   "end": 66.02000000000001,
+   "who": "narator"
+  },
+  {
+   "text": "keluar.",
+   "start": 66.04,
+   "end": 66.91,
+   "who": "narator"
+  },
+  {
+   "text": "Semua pintu...",
+   "start": 67.08,
+   "end": 68.54,
+   "who": "narator"
+  },
+  {
+   "text": "ditutup rapat.",
+   "start": 68.56,
+   "end": 69.79,
+   "who": "narator"
+  },
+  {
+   "text": "Tapi dia nggak berhenti",
+   "start": 70.8,
+   "end": 72.22,
+   "who": "narator"
+  },
+  {
+   "text": "di teriakan.",
+   "start": 72.24,
+   "end": 73.35,
+   "who": "narator"
+  },
+  {
+   "text": "Tengah malam,",
+   "start": 73.44,
+   "end": 74.5,
+   "who": "narator"
+  },
+  {
+   "text": "dia mulai mengetuk pintu.",
+   "start": 74.52,
+   "end": 76.07,
+   "who": "narator"
+  },
+  {
+   "text": "Satu demi satu.",
+   "start": 76.4,
+   "end": 78.03,
+   "who": "narator"
+  },
+  {
+   "text": "Paling sering rumah pendatang...",
+   "start": 78.08,
+   "end": 80.18,
+   "who": "narator"
+  },
+  {
+   "text": "dan penjual makanan yang",
+   "start": 80.2,
+   "end": 81.42,
+   "who": "narator"
+  },
+  {
+   "text": "buka sampai larut.",
+   "start": 81.44,
+   "end": 82.79,
+   "who": "narator"
+  },
+  {
+   "text": "Siapa...",
+   "start": 87.656,
+   "end": 88.62,
+   "who": "kumis"
+  },
+  {
+   "text": "di luar...?",
+   "start": 88.64,
+   "end": 89.83,
+   "who": "kumis"
+  },
+  {
+   "text": "Culi...",
+   "start": 91.6,
+   "end": 93.5,
+   "who": "pocong"
+  },
+  {
+   "text": "Keresahan warga memuncak.",
+   "start": 95.671,
+   "end": 97.99,
+   "who": "narator"
+  },
+  {
+   "text": "Mereka mengambil keputusan nekat:",
+   "start": 98.16,
+   "end": 100.19,
+   "who": "narator"
+  },
+  {
+   "text": "membongkar kembali makam yang",
+   "start": 100.24,
+   "end": 101.9,
+   "who": "narator"
+  },
+  {
+   "text": "dicurigai...",
+   "start": 101.92,
+   "end": 102.94,
+   "who": "narator"
+  },
+  {
+   "text": "dan melepas ikatan di",
+   "start": 102.96,
+   "end": 104.38000000000001,
+   "who": "narator"
+  },
+  {
+   "text": "kepala jenazahnya.",
+   "start": 104.4,
+   "end": 105.83,
+   "who": "narator"
+  },
+  {
+   "text": "Setelah talinya dilepas,",
+   "start": 108.088,
+   "end": 109.99,
+   "who": "narator"
+  },
+  {
+   "text": "teror itu mereda.",
+   "start": 110.04,
+   "end": 111.55,
+   "who": "narator"
+  },
+  {
+   "text": "Teriakan culi...",
+   "start": 111.72,
+   "end": 113.26,
+   "who": "narator"
+  },
+  {
+   "text": "nggak pernah terdengar lagi.",
+   "start": 113.28,
+   "end": 115.23,
+   "who": "narator"
+  },
+  {
+   "text": "Tapi warga asli Demangan",
+   "start": 115.6,
+   "end": 117.26,
+   "who": "narator"
+  },
+  {
+   "text": "masih ingat.",
+   "start": 117.28,
+   "end": 118.31,
+   "who": "narator"
+  },
+  {
+   "text": "Karena pocong itu cuma",
+   "start": 118.4,
+   "end": 119.78,
+   "who": "narator"
+  },
+  {
+   "text": "minta satu hal...",
+   "start": 119.8,
+   "end": 121.42,
+   "who": "narator"
+  },
+  {
+   "text": "yang dilupakan manusia.",
+   "start": 121.44,
+   "end": 123.11,
+   "who": "narator"
+  },
+  {
+   "text": "Dilepaskan.",
+   "start": 124.16,
+   "end": 125.51,
+   "who": "narator"
+  }
+ ]
+}

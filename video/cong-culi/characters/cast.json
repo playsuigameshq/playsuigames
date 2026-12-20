@@ -1,0 +1,30 @@
+{
+ "kumis_netral": {
+  "w": 415,
+  "h": 1108
+ },
+ "kumis_takut": {
+  "w": 415,
+  "h": 1108
+ },
+ "daster_netral": {
+  "w": 457,
+  "h": 1069
+ },
+ "daster_takut": {
+  "w": 457,
+  "h": 1069
+ },
+ "petugas": {
+  "w": 618,
+  "h": 1113
+ },
+ "warga_peci": {
+  "w": 415,
+  "h": 1108
+ },
+ "warga_hijau": {
+  "w": 457,
+  "h": 1069
+ }
+}

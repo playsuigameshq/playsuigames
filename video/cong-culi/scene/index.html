@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cong Culi — scene</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000;
+           transform-origin: 0 0; font-family: "Inter", "DejaVu Sans", sans-serif; }
+  #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #vignette { background: radial-gradient(ellipse 75% 60% at 50% 48%, rgba(0,0,0,0) 45%, rgba(0,0,0,.78) 100%); }
+  #grain { width: 1080px; height: 1920px; opacity: .10; mix-blend-mode: screen; image-rendering: pixelated; }
+  #fade { background: #000; opacity: 1; }
+  #flash { background: #fff; opacity: 0; mix-blend-mode: overlay; }
+  #caption { top: auto; bottom: 470px; height: auto; text-align: center; padding: 0 70px; }
+  #caption span { display: inline-block; font-weight: 800; font-size: 62px; line-height: 1.15; color: #fff;
+    letter-spacing: .5px; paint-order: stroke fill; -webkit-text-stroke: 12px #000;
+    text-shadow: 0 6px 18px rgba(0,0,0,.8); }
+  #caption.pocong span { color: #e8e2d0; font-family: "DejaVu Serif", serif; font-style: italic; font-weight: 700;
+    font-size: 70px; letter-spacing: 6px; -webkit-text-stroke: 10px #160404; text-shadow: 0 0 22px rgba(180,0,0,.75); }
+  #caption.kumis span { color: #ffe9a8; }
+  #title { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #title .t { color: #efe7d6; font-family: "DejaVu Serif", serif; font-size: 84px; letter-spacing: 4px;
+    text-shadow: 0 0 30px rgba(0,0,0,.9), 0 4px 10px #000; }
+  #title .s { color: #b9ad97; font-family: "DejaVu Serif", serif; font-style: italic; font-size: 46px; margin-top: 18px;
+    text-shadow: 0 0 20px #000; }
+  #title.place { justify-content: flex-start; padding-top: 330px; }
+  #title.quote .t { font-style: italic; font-size: 76px; color: #e9dcc0; }
+  #title.end .t { font-size: 118px; letter-spacing: 12px; white-space: nowrap; color: #e8e0cc; text-shadow: 0 0 40px rgba(160,0,0,.55), 0 0 6px #000; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="vignette" class="layer"></div>
+  <canvas id="grain" class="layer" width="270" height="480"></canvas>
+  <div id="fade" class="layer"></div>
+  <div id="flash" class="layer"></div>
+  <div id="title" class="layer"><div class="t"></div><div class="s"></div></div>
+  <div id="caption" class="layer"><span></span></div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
