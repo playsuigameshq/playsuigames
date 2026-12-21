@@ -35,7 +35,7 @@ def label(text, x, y, z, group="lab-g"):
 box(0, 0, 8, 2.7, -0.08, -0.02, "#cfc8bb")                      # teras / parkir
 box(0, 2.7, 8, 14.7, -0.15, 0.0, FLOOR, tex="tile")             # pelat lantai
 box(1.15, 11.75, 2.55, 13.55, 0.0, 0.005, TILE_WC, tex="tile")  # lantai WC Toko 1
-box(4.05, 13.05, 5.55, 14.55, 0.0, 0.005, TILE_WC, tex="tile")  # lantai WC Toko 2
+box(4.05, 11.75, 5.45, 13.55, 0.0, 0.005, TILE_WC, tex="tile")  # lantai WC Toko 2
 
 WINDOW_SILL = {(3.2, 14.55, 3.75, 14.7): 1.2, (4.3, 14.55, 4.9, 14.7): 1.5, (6.6, 14.55, 7.6, 14.7): 1.05}
 ROLL_HEAD, DOOR_HEAD, WIN_HEAD = 3.0, 2.1, 2.3
@@ -117,8 +117,8 @@ WHITE = "#fbfbfa"
 def toilet(x, y, back):           # x,y = tengah dinding belakang
     if back == "N":
         box(x - 0.2, y - 0.2, x + 0.2, y, 0, 0.8, WHITE); box(x - 0.18, y - 0.65, x + 0.18, y - 0.2, 0, 0.42, WHITE)
-toilet(1.85, 13.55, "N"); toilet(4.6, 14.55, "N")
-for b in [(2.1, 12.35, 2.55, 12.8), (4.05, 13.1, 4.5, 13.6)]:
+toilet(1.85, 13.55, "N"); toilet(4.75, 13.55, "N")
+for b in [(2.1, 12.35, 2.55, 12.8), (5.0, 12.35, 5.45, 12.8)]:
     box(*b, 0.75, 0.85, WHITE); box(b[0] + 0.15, b[1] + 0.15, b[2] - 0.15, b[3] - 0.15, 0, 0.75, "#ddd")
 box(6.3, 13.95, 7.85, 14.55, 0, 0.82, "#efe6d6"); box(6.3, 13.92, 7.85, 14.55, 0.82, 0.86, "#3a3a3a")
 box(7.1, 14.05, 7.6, 14.43, 0.86, 0.87, "#c9ccd0")
@@ -127,11 +127,12 @@ for cx in (6.55, 6.85):
 box(5.65, 13.95, 6.25, 14.55, 0, 0.85, WHITE)
 # rak sederhana di gudang
 box(3.55, 11.85, 3.93, 13.5, 0, 1.9, "#b08a62")
+box(4.05, 14.15, 5.45, 14.55, 0, 1.9, "#b08a62")
 
 # ---------- label ----------
 for name, sub, (x, y) in D["ROOMS"]:
     label(name, x, 1.2, y)
-label("WC", 1.85, 1.2, 12.6); label("WC", 4.8, 1.2, 13.6)
+label("WC", 1.85, 1.2, 12.6); label("WC", 4.6, 1.2, 12.6)
 label("TERAS / PARKIR", 4, 0.6, 1.35)
 label("RUMAH TANGGA", 2.4, top + 1.3, 12.6, group="lab-r")
 label("DAK BETON", 6.0, top + 0.4, 8.0, group="lab-r")
