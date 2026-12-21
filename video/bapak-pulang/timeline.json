@@ -1,0 +1,599 @@
+{
+ "fps": 30,
+ "duration": 111.0,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "end": 13.2
+  },
+  {
+   "id": "kampung",
+   "start": 13.2,
+   "end": 29.6
+  },
+  {
+   "id": "ronda",
+   "start": 29.6,
+   "end": 51.2
+  },
+  {
+   "id": "ikut",
+   "start": 51.2,
+   "end": 68.0
+  },
+  {
+   "id": "pintu",
+   "start": 68.0,
+   "end": 84.0
+  },
+  {
+   "id": "twist",
+   "start": 84.0,
+   "end": 102.6
+  },
+  {
+   "id": "penutup",
+   "start": 102.6,
+   "end": 111.0
+  }
+ ],
+ "voice": [
+  {
+   "kind": "voice",
+   "file": "lines/k01.mp3",
+   "t": 1.7,
+   "dur": 3.553,
+   "gain": 0.95,
+   "fx": "door"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n01.mp3",
+   "t": 5.5,
+   "dur": 6.922,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n02.mp3",
+   "t": 14.0,
+   "dur": 10.998,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n03.mp3",
+   "t": 26.4,
+   "dur": 1.724,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n04.mp3",
+   "t": 30.4,
+   "dur": 5.956,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/k02.mp3",
+   "t": 36.8,
+   "dur": 4.676,
+   "gain": 0.95,
+   "fx": "outside"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/k03.mp3",
+   "t": 42.7,
+   "dur": 2.508,
+   "gain": 1.0,
+   "fx": "outside"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n05.mp3",
+   "t": 45.6,
+   "dur": 5.068,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n06.mp3",
+   "t": 52.0,
+   "dur": 7.001,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/k04.mp3",
+   "t": 59.4,
+   "dur": 2.926,
+   "gain": 1.0,
+   "fx": "outside"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/k05.mp3",
+   "t": 68.5,
+   "dur": 3.709,
+   "gain": 1.0,
+   "fx": "outside"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/s01.mp3",
+   "t": 73.0,
+   "dur": 7.706,
+   "gain": 0.95,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/k06.mp3",
+   "t": 81.0,
+   "dur": 2.586,
+   "gain": 0.95,
+   "fx": "outside"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n07.mp3",
+   "t": 86.6,
+   "dur": 9.796,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/n08.mp3",
+   "t": 97.0,
+   "dur": 4.911,
+   "gain": 1.0,
+   "fx": "dry"
+  },
+  {
+   "kind": "voice",
+   "file": "lines/k07.mp3",
+   "t": 107.0,
+   "dur": 2.847,
+   "gain": 1.0,
+   "fx": "whisper"
+  }
+ ],
+ "sfx": [
+  {
+   "name": "knock",
+   "t": 0.25,
+   "gain": 1.0
+  },
+  {
+   "name": "knock",
+   "t": 0.8,
+   "gain": 1.0
+  },
+  {
+   "name": "knock",
+   "t": 1.35,
+   "gain": 1.0
+  },
+  {
+   "name": "knock",
+   "t": 9.6,
+   "gain": 0.9
+  },
+  {
+   "name": "knock",
+   "t": 10.15,
+   "gain": 0.9
+  },
+  {
+   "name": "knock",
+   "t": 12.35,
+   "gain": 1.1
+  },
+  {
+   "name": "hop",
+   "t": 16.0,
+   "gain": 0.22
+  },
+  {
+   "name": "hop",
+   "t": 16.95,
+   "gain": 0.24
+  },
+  {
+   "name": "hop",
+   "t": 17.9,
+   "gain": 0.26
+  },
+  {
+   "name": "hop",
+   "t": 18.85,
+   "gain": 0.28
+  },
+  {
+   "name": "hop",
+   "t": 19.8,
+   "gain": 0.3
+  },
+  {
+   "name": "hop",
+   "t": 20.75,
+   "gain": 0.32
+  },
+  {
+   "name": "hop",
+   "t": 21.7,
+   "gain": 0.33999999999999997
+  },
+  {
+   "name": "hop",
+   "t": 22.65,
+   "gain": 0.36
+  },
+  {
+   "name": "hop",
+   "t": 23.6,
+   "gain": 0.38
+  },
+  {
+   "name": "stinger_low",
+   "t": 25.8,
+   "gain": 0.45
+  },
+  {
+   "name": "hop",
+   "t": 51.6,
+   "gain": 0.3
+  },
+  {
+   "name": "hop",
+   "t": 52.55,
+   "gain": 0.3
+  },
+  {
+   "name": "hop",
+   "t": 53.5,
+   "gain": 0.3
+  },
+  {
+   "name": "hop",
+   "t": 54.45,
+   "gain": 0.3
+  },
+  {
+   "name": "hop",
+   "t": 55.4,
+   "gain": 0.3
+  },
+  {
+   "name": "hop",
+   "t": 56.35,
+   "gain": 0.3
+  },
+  {
+   "name": "stinger_low",
+   "t": 57.3,
+   "gain": 0.5
+  },
+  {
+   "name": "flicker",
+   "t": 58.3,
+   "gain": 0.6
+  },
+  {
+   "name": "hop",
+   "t": 62.9,
+   "gain": 0.35
+  },
+  {
+   "name": "hop",
+   "t": 63.4,
+   "gain": 0.38999999999999996
+  },
+  {
+   "name": "hop",
+   "t": 63.9,
+   "gain": 0.43
+  },
+  {
+   "name": "hop",
+   "t": 64.4,
+   "gain": 0.47
+  },
+  {
+   "name": "hop",
+   "t": 64.9,
+   "gain": 0.51
+  },
+  {
+   "name": "hop",
+   "t": 65.4,
+   "gain": 0.55
+  },
+  {
+   "name": "hop",
+   "t": 65.9,
+   "gain": 0.59
+  },
+  {
+   "name": "hop",
+   "t": 66.4,
+   "gain": 0.63
+  },
+  {
+   "name": "hop",
+   "t": 66.9,
+   "gain": 0.6699999999999999
+  },
+  {
+   "name": "flicker",
+   "t": 63.6,
+   "gain": 0.4
+  },
+  {
+   "name": "flicker",
+   "t": 64.9,
+   "gain": 0.4
+  },
+  {
+   "name": "flicker",
+   "t": 66.2,
+   "gain": 0.4
+  },
+  {
+   "name": "bang",
+   "t": 68.1,
+   "gain": 0.9
+  },
+  {
+   "name": "bang",
+   "t": 68.55,
+   "gain": 0.9
+  },
+  {
+   "name": "bang",
+   "t": 69.0,
+   "gain": 0.9
+  },
+  {
+   "name": "bang",
+   "t": 72.25,
+   "gain": 0.9
+  },
+  {
+   "name": "stinger",
+   "t": 85.3,
+   "gain": 0.75
+  },
+  {
+   "name": "stinger_low",
+   "t": 96.4,
+   "gain": 0.5
+  },
+  {
+   "name": "knock",
+   "t": 105.2,
+   "gain": 1.25
+  },
+  {
+   "name": "knock",
+   "t": 105.75,
+   "gain": 1.25
+  },
+  {
+   "name": "knock",
+   "t": 106.3,
+   "gain": 1.25
+  },
+  {
+   "name": "boom",
+   "t": 110.0,
+   "gain": 0.3
+  },
+  {
+   "name": "heartbeat",
+   "t": 53.0,
+   "gain": 0.25
+  },
+  {
+   "name": "heartbeat",
+   "t": 53.85,
+   "gain": 0.262
+  },
+  {
+   "name": "heartbeat",
+   "t": 54.7,
+   "gain": 0.274
+  },
+  {
+   "name": "heartbeat",
+   "t": 55.55,
+   "gain": 0.28600000000000003
+  },
+  {
+   "name": "heartbeat",
+   "t": 56.4,
+   "gain": 0.298
+  },
+  {
+   "name": "heartbeat",
+   "t": 57.25,
+   "gain": 0.31
+  },
+  {
+   "name": "heartbeat",
+   "t": 58.1,
+   "gain": 0.322
+  },
+  {
+   "name": "heartbeat",
+   "t": 58.95,
+   "gain": 0.334
+  },
+  {
+   "name": "heartbeat",
+   "t": 59.8,
+   "gain": 0.346
+  },
+  {
+   "name": "heartbeat",
+   "t": 60.65,
+   "gain": 0.358
+  },
+  {
+   "name": "heartbeat",
+   "t": 61.5,
+   "gain": 0.37
+  },
+  {
+   "name": "heartbeat",
+   "t": 62.8,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 63.3,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 63.8,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 64.3,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 64.8,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 65.3,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 65.8,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 66.3,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 66.8,
+   "gain": 0.45
+  },
+  {
+   "name": "heartbeat",
+   "t": 67.3,
+   "gain": 0.45
+  }
+ ],
+ "beds": [
+  {
+   "name": "room",
+   "start": 0.0,
+   "end": 13.0,
+   "gain": 0.5,
+   "fade": 1.0
+  },
+  {
+   "name": "drone",
+   "start": 0.0,
+   "end": 13.0,
+   "gain": 0.3,
+   "fade": 1.0
+  },
+  {
+   "name": "night",
+   "start": 13.2,
+   "end": 72.6,
+   "gain": 0.55,
+   "fade": 1.5
+  },
+  {
+   "name": "drone",
+   "start": 13.2,
+   "end": 51.2,
+   "gain": 0.35,
+   "fade": 3.0
+  },
+  {
+   "name": "drone_tense",
+   "start": 51.2,
+   "end": 68.0,
+   "gain": 0.55,
+   "fade": 2.0
+  },
+  {
+   "name": "room",
+   "start": 72.6,
+   "end": 80.8,
+   "gain": 0.45,
+   "fade": 0.3
+  },
+  {
+   "name": "night",
+   "start": 80.8,
+   "end": 104.0,
+   "gain": 0.5,
+   "fade": 0.5
+  },
+  {
+   "name": "drone",
+   "start": 84.0,
+   "end": 104.2,
+   "gain": 0.45,
+   "fade": 2.0
+  }
+ ],
+ "ducks": [
+  {
+   "start": 12.6,
+   "end": 13.3,
+   "level": 0.1
+  },
+  {
+   "start": 104.1,
+   "end": 105.1,
+   "level": 0.05
+  }
+ ],
+ "walk_hops": [
+  51.6,
+  52.550000000000004,
+  53.5,
+  54.45,
+  55.4,
+  56.35
+ ],
+ "run_hops": [
+  62.9,
+  63.4,
+  63.9,
+  64.4,
+  64.9,
+  65.4,
+  65.9,
+  66.4,
+  66.9
+ ],
+ "titles": [],
+ "captions": []
+}
