@@ -279,6 +279,9 @@ def main():
     # silence everything for the black cut after the door glimpse (93.6 -> 94.6), except reverb tails
     i0, i1 = int(93.7 * SR), int(94.8 * SR)
     mix[i0:i1] *= np.linspace(1, 0.15, i1 - i0)[:, None]
+    # fade the tail out over the last 1.5 s
+    k = int(1.5 * SR)
+    mix[-k:] *= np.linspace(1, 0, k)[:, None]
     # master: gentle soft-clip then normalise to -1 dBFS
     mix = np.tanh(mix * 0.9)
     mix = mix / np.max(np.abs(mix)) * 10 ** (-1 / 20)

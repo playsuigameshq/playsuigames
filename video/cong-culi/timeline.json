@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "duration": 133.5,
+ "duration": 131.5,
  "scenes": [
   {
    "id": "opening",
@@ -40,7 +40,7 @@
   {
    "id": "penutup",
    "start": 107.4,
-   "end": 133.5
+   "end": 131.5
   }
  ],
  "voice": [

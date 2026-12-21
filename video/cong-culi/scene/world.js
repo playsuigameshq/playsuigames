@@ -113,10 +113,10 @@ function streetLamp(scene, x, z, side, lights) {
   const shade = new THREE.Mesh(new THREE.ConeGeometry(.22, .18, 12, 1, true), mat); shade.position.set(x - side * 1.0, 4.42, z); scene.add(shade);
   const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd28a });
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), bulbMat); bulb.position.set(x - side * 1.0, 4.32, z); scene.add(bulb);
-  const light = new THREE.PointLight(0xffb866, 22, 16, 1.7); light.position.set(x - side * 1.0, 4.2, z); scene.add(light);
+  const light = new THREE.PointLight(0xffb866, 34, 20, 1.7); light.position.set(x - side * 1.0, 4.2, z); scene.add(light);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: 0xffc777, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 }));
   halo.scale.set(2.4, 2.4, 1); halo.position.copy(bulb.position); scene.add(halo);
-  const lamp = { light, bulbMat, halo, base: 22, set(v) { light.intensity = this.base * v; bulbMat.color.setRGB(1 * Math.max(.08, v), .82 * Math.max(.06, v), .54 * Math.max(.05, v)); halo.material.opacity = .55 * v; } };
+  const lamp = { light, bulbMat, halo, base: 34, set(v) { light.intensity = this.base * v; bulbMat.color.setRGB(1 * Math.max(.08, v), .82 * Math.max(.06, v), .54 * Math.max(.05, v)); halo.material.opacity = .55 * v; } };
   lights.push(lamp);
   return lamp;
 }

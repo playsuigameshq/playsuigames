@@ -6,6 +6,8 @@ import { buildWorld } from './world.js';
 const { prog, win, lerp, lerpV, smooth, clamp, noise1, flicker } = L;
 const params = new URLSearchParams(location.search);
 const SCALE = parseFloat(params.get('scale') || '1');
+// on-screen text (captions/titles) is off by default; ?text=1 brings it back
+const SHOW_TEXT = params.get('text') === '1';
 
 const W = 1080, H = 1920;
 const stage = document.getElementById('stage');
@@ -20,7 +22,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
-const NIGHT = new THREE.Color(0x070b12), DAY = new THREE.Color(0x7d848a);
+const NIGHT = new THREE.Color(0x15213a), DAY = new THREE.Color(0x7d848a);
 scene.background = NIGHT.clone();
 scene.fog = new THREE.FogExp2(NIGHT.clone(), .045);
 const camera = new THREE.PerspectiveCamera(50, W / H, .05, 220);
@@ -56,6 +58,7 @@ function grain(frame) {
   gctx.putImageData(gimg, 0, 0);
 }
 function overlays(t) {
+  if (!SHOW_TEXT) { el.cap.style.opacity = 0; el.title.style.opacity = 0; return; }
   const c = timeline.captions.find((c) => t >= c.start && t < c.end);
   if (c) {
     el.cap.style.opacity = 1; el.capSpan.textContent = c.text; el.cap.className = 'layer ' + c.who;
@@ -77,10 +80,11 @@ function cam(pos, look, fov = 50, shake = 0, t = 0, roll = 0) {
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 function setNight(density = .045, exposure = 1, moon = 1) {
-  scene.background.copy(NIGHT); scene.fog.color.copy(NIGHT); scene.fog.density = density;
-  hemi.color.set(0x3a4a70); hemi.groundColor.set(0x1a140e); hemi.intensity = .8 * moon;
-  moonLight.color.set(0x8aa0d0); moonLight.intensity = 1.1 * moon;
-  renderer.toneMappingExposure = exposure;
+  // clear moonlit night: lighter fog, stronger moon/sky fill, brighter exposure
+  scene.background.copy(NIGHT); scene.fog.color.copy(NIGHT); scene.fog.density = density * .55;
+  hemi.color.set(0x7088c0); hemi.groundColor.set(0x2a2218); hemi.intensity = 1.5 * moon;
+  moonLight.color.set(0xa8bce6); moonLight.intensity = 2.0 * moon;
+  renderer.toneMappingExposure = exposure + .45;
   world.moon.visible = world.stars.visible = true;
 }
 function setDay() {
@@ -312,7 +316,7 @@ window.renderFrame = async (t) => {
   el.fade.style.opacity = fadeLevel(t);
   el.flash.style.opacity = t > 92.42 && t < 92.7 ? (1 - prog(t, 92.42, 92.7)) * .8 : 0;
   overlays(t);
-  grain(frameNo++);
+  frameNo++;
 };
 window.timeline = timeline; window.__w = { world, camera, A };
 window.ready = true;

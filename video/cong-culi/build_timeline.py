@@ -55,7 +55,7 @@ SCENES = [
     ("kampung_mati", 59.8, 70.4),
     ("ketukan", 70.4, 95.0),
     ("pembongkaran", 95.0, 107.4),
-    ("penutup", 107.4, 133.5),
+    ("penutup", 107.4, 131.5),
 ]
 
 # SFX one-shots: (sfx, t, gain)
