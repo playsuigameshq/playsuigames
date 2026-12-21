@@ -24,24 +24,24 @@ PART = [(3.95, 2.85, 4.05, 14.55),
         (0.15, 8.65, 3.95, 8.75), (4.05, 8.65, 7.85, 8.75),
         (1.05, 11.65, 3.95, 11.75), (4.05, 11.65, 7.85, 11.75),
         (1.7, 13.35, 1.8, 14.55), (1.7, 13.25, 3.95, 13.35),
-        (6.25, 12.95, 6.35, 14.55), (6.35, 12.95, 7.85, 13.05)]          # WC Toko 2          # dinding WC
+        (5.55, 12.95, 5.65, 14.55), (4.05, 12.95, 5.55, 13.05)]          # WC Toko 2          # dinding WC
 # bukaan dinding (dipotong dari dinding): rolling door, pintu, jendela
 GAPS = [(0.5, 2.7, 3.6, 2.85), (4.4, 2.7, 7.5, 2.85),
         (2.75, 8.65, 3.65, 8.75), (4.35, 8.65, 5.25, 8.75),
         (2.75, 11.65, 3.55, 11.75), (4.35, 11.65, 5.15, 11.75),
         (3.0, 13.25, 3.7, 13.35),
-        (3.2, 14.55, 3.75, 14.7), (4.6, 14.55, 5.9, 14.7), (6.85, 14.55, 7.45, 14.7),
-        (6.25, 13.15, 6.35, 13.85)]
+        (3.2, 14.55, 3.75, 14.7), (4.3, 14.55, 4.9, 14.7), (6.6, 14.55, 7.6, 14.7),
+        (5.55, 13.15, 5.65, 13.85)]
 # pintu ayun: engsel (x, y), lebar, sudut awal, sudut akhir (derajat)
 DOORS = [((3.65, 8.75), 0.9, 90, 180), ((4.35, 8.75), 0.9, 0, 90),
          ((3.55, 11.75), 0.8, 90, 180), ((4.35, 11.75), 0.8, 0, 90),
-         ((3.7, 13.35), 0.7, 90, 180), ((6.35, 13.85), 0.7, 270, 360, 0)]
-WINDOWS = [(3.2, 14.55, 3.75, 14.7), (4.6, 14.55, 5.9, 14.7), (6.85, 14.55, 7.45, 14.7)]
+         ((3.7, 13.35), 0.7, 90, 180), ((5.55, 13.85), 0.7, 180, 270, 180)]
+WINDOWS = [(3.2, 14.55, 3.75, 14.7), (4.3, 14.55, 4.9, 14.7), (6.6, 14.55, 7.6, 14.7)]
 ROLLING = [(0.5, 2.7, 3.6, 2.85), (4.4, 2.7, 7.5, 2.85)]
 
 ROOMS = [("TOKO 1", "4 x 6 m", (1.95, 5.9)), ("TOKO 2", "4 x 6 m", (5.95, 5.9)),
          ("BELAKANG 1", "4 x 3 m", (2.2, 10.3)), ("BELAKANG 1", "4 x 3 m", (5.95, 10.3)),
-         ("BELAKANG 2", "tangga L + WC", (2.45, 12.65)), ("BELAKANG 2", "dapur + cuci + WC", (5.25, 13.05))]
+         ("BELAKANG 2", "tangga L + WC", (2.45, 12.65)), ("BELAKANG 2", "WC + cuci + dapur", (6.75, 12.7))]
 
 
 def cut(rect, gaps):
@@ -118,18 +118,18 @@ def draw_plan(ax, level):
         ax.add_patch(FancyArrowPatch((2.6, 14.1), (3.0, 14.1), arrowstyle="-|>", mutation_scale=9, color="#c0392b"))
         ax.text(0.6, 11.25, "NAIK", ha="center", fontsize=7, color="#c0392b", weight="bold")
         ax.text(2.55, 13.75, "WC", ha="center", va="center", fontsize=8, weight="bold")
-        ax.add_patch(Rectangle((6.35, 13.05), 1.5, 1.5, fc="#dfeef5", ec="none", zorder=0.5))
-        ax.text(6.8, 14.2, "WC", ha="center", va="center", fontsize=8, weight="bold")
-        ax.add_patch(Rectangle((7.2, 14.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
-        ax.add_patch(Rectangle((7.4, 13.1), 0.45, 0.5, fc="white", ec="k", lw=0.6))
+        ax.add_patch(Rectangle((4.05, 13.05), 1.5, 1.5, fc="#dfeef5", ec="none", zorder=0.5))
+        ax.text(4.45, 13.75, "WC", ha="center", va="center", fontsize=8, weight="bold")
+        ax.add_patch(Rectangle((4.4, 14.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
+        ax.add_patch(Rectangle((4.05, 13.1), 0.45, 0.5, fc="white", ec="k", lw=0.6))
         # dapur Toko 2: meja dapur 0,6 m sepanjang dinding belakang + mesin cuci
-        ax.add_patch(Rectangle((4.05, 13.95), 1.55, 0.6, fc="#ece6da", ec="k", lw=0.7))
-        ax.add_patch(Rectangle((4.95, 14.05), 0.5, 0.38, fc="white", ec="k", lw=0.6))      # bak cuci
-        for cx in (4.3, 4.6):
+        ax.add_patch(Rectangle((6.3, 13.95), 1.55, 0.6, fc="#ece6da", ec="k", lw=0.7))
+        ax.add_patch(Rectangle((7.1, 14.05), 0.5, 0.38, fc="white", ec="k", lw=0.6))      # bak cuci
+        for cx in (6.55, 6.85):
             ax.add_patch(plt.Circle((cx, 14.25), 0.1, fill=False, lw=0.6))                  # kompor
         ax.add_patch(Rectangle((5.65, 13.95), 0.6, 0.6, fc="white", ec="k", lw=0.7))        # mesin cuci
         ax.add_patch(plt.Circle((5.95, 14.25), 0.2, fill=False, lw=0.6))
-        ax.text(4.8, 13.75, "meja dapur", ha="center", fontsize=6, color="#555")
+        ax.text(7.05, 13.75, "meja dapur", ha="center", fontsize=6, color="#555")
         ax.text(5.95, 13.75, "m. cuci", ha="center", fontsize=6, color="#555")
         # kloset + wastafel
         ax.add_patch(Rectangle((3.25, 14.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
@@ -213,7 +213,7 @@ def notes(ax):
            "  sampai bordes di atas WC. Naik dari ruang tengah lewat bukaan.\n"
            f"• Optrede ±{RISE*100:.1f} cm, antrede 25-27 cm.\n"
            "• WC Toko 1: 2,15 x 1,2 m di bawah tanjakan 2; tinggi bebas 2,0-3,5 m.\n"
-           "• WC Toko 2: 1,5 x 1,5 m di pojok kanan belakang; sisa ruang jadi\n"
+           "• WC Toko 2: 1,5 x 1,5 m di pojok kiri belakang; sisa ruang jadi\n"
            "  dapur kecil (meja 1,55 m, kompor, bak cuci) + mesin cuci.\n"
            "• Atap seluruhnya dak beton datar; rumah tangga di atas tangga\n"
            "  dengan pintu ke dak. Dak dipakai Toko 1.\n"
@@ -253,9 +253,9 @@ msp.add_lwpolyline([(0.15, 11.75), (1.05, 11.75), (1.05, 13.65), (3.95, 13.65), 
                    dxfattribs={"layer": "A-FLOR-STRS"})
 for name, sub, (x, y) in ROOMS:
     msp.add_text(name, height=0.2, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((x, y), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
-for r in [(4.05, 13.95, 5.6, 14.55), (5.65, 13.95, 6.25, 14.55)]:
+for r in [(6.3, 13.95, 7.85, 14.55), (5.65, 13.95, 6.25, 14.55)]:
     msp.add_lwpolyline([(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])], close=True, dxfattribs={"layer": "A-FURN"})
-msp.add_text("WC", height=0.15, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((7.1, 13.55), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+msp.add_text("WC", height=0.15, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((4.45, 13.75), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 msp.add_text("WC", height=0.15, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((2.85, 13.75), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 doc.saveas(OUT / "denah-lantai-dasar_1to1_meter.dxf")
 print("ok", sorted(p.name for p in OUT.iterdir()))
