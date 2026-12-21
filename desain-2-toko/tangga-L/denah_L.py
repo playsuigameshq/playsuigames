@@ -24,6 +24,7 @@ PART = [(3.95, 2.85, 4.05, 14.55),
         (0.15, 8.65, 3.95, 8.75), (4.05, 8.65, 7.85, 8.75),
         (1.05, 11.65, 3.95, 11.75), (4.05, 11.65, 7.85, 11.75),
         (1.7, 13.35, 1.8, 14.55), (1.7, 13.25, 3.95, 13.35),
+        (2.55, 11.75, 2.65, 13.25),                                   # dinding lorong WC
         (5.55, 12.95, 5.65, 14.55), (4.05, 12.95, 5.55, 13.05)]          # WC Toko 2          # dinding WC
 # bukaan dinding (dipotong dari dinding): rolling door, pintu, jendela
 GAPS = [(0.5, 2.7, 3.6, 2.85), (4.4, 2.7, 7.5, 2.85),
@@ -41,7 +42,7 @@ ROLLING = [(0.5, 2.7, 3.6, 2.85), (4.4, 2.7, 7.5, 2.85)]
 
 ROOMS = [("TOKO 1", "4 x 6 m", (1.95, 5.9)), ("TOKO 2", "4 x 6 m", (5.95, 5.9)),
          ("BELAKANG 1", "4 x 3 m", (2.2, 10.3)), ("BELAKANG 1", "4 x 3 m", (5.95, 10.3)),
-         ("BELAKANG 2", "tangga L + WC", (2.45, 12.65)), ("BELAKANG 2", "WC + cuci + dapur", (5.6, 12.45))]
+         ("LORONG", "", (3.3, 13.0)), ("BELAKANG 2", "WC + cuci + dapur", (5.6, 12.45))]
 
 
 def cut(rect, gaps):
@@ -117,6 +118,7 @@ def draw_plan(ax, level):
         ax.plot([1.05, 2.95], [14.1, 14.1], c="#c0392b", lw=0.9, ls="--")
         ax.add_patch(FancyArrowPatch((2.6, 14.1), (3.0, 14.1), arrowstyle="-|>", mutation_scale=9, color="#c0392b"))
         ax.text(0.6, 11.25, "NAIK", ha="center", fontsize=7, color="#c0392b", weight="bold")
+        ax.text(1.8, 12.5, "gudang", ha="center", va="center", fontsize=7, color="#555")
         ax.text(2.55, 13.75, "WC", ha="center", va="center", fontsize=8, weight="bold")
         ax.add_patch(Rectangle((4.05, 13.05), 1.5, 1.5, fc="#dfeef5", ec="none", zorder=0.5))
         ax.text(4.45, 13.75, "WC", ha="center", va="center", fontsize=8, weight="bold")
@@ -213,6 +215,7 @@ def notes(ax):
            "  sampai bordes di atas WC. Naik dari ruang tengah lewat bukaan.\n"
            f"• Optrede ±{RISE*100:.1f} cm, antrede 25-27 cm.\n"
            "• WC Toko 1: 2,15 x 1,2 m di bawah tanjakan 2; tinggi bebas 2,0-3,5 m.\n"
+           "  Masuk dari Belakang 1 lewat lorong 1,3 m; sisanya gudang kecil.\n"
            "• WC Toko 2: 1,5 x 1,5 m di pojok kiri belakang; sisa ruang jadi\n"
            "  dapur kecil (meja 1,55 m, kompor, bak cuci) + mesin cuci.\n"
            "• Atap seluruhnya dak beton datar; rumah tangga di atas tangga\n"
