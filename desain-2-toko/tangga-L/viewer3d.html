@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D - 1 Bangunan 2 Toko</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe8ee; font-family: system-ui, sans-serif; }
+  #ui { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 5; }
+  #ui button { border: 0; border-radius: 8px; padding: 8px 12px; background: #ffffffdd; font-size: 14px; cursor: pointer; box-shadow: 0 1px 3px #0003; }
+  #ui button.on { background: #2b6cb0; color: #fff; }
+  #title { position: absolute; bottom: 10px; left: 12px; font-size: 13px; color: #333; background: #ffffffcc; padding: 6px 10px; border-radius: 6px; z-index: 5; }
+  .lab { font-size: 12px; font-weight: 700; color: #222; background: #ffffffcc; padding: 2px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+  body.still #ui, body.still #title { display: none; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <button data-v="depan" class="on">Depan</button>
+  <button data-v="belakang">Belakang</button>
+  <button data-v="dalam">Lihat dalam (dak dibuka)</button>
+  <button data-v="tangga">Tangga + WC</button>
+  <button data-v="dak">Dak</button>
+  <button id="lab">Label</button>
+</div>
+<div id="title">1 Bangunan 2 Toko &middot; tangga L + 2 WC &middot; atap dak beton &middot; konsep, bukan gambar kerja</div>
+<script>/*THREE*/</script>
+<script>
+const D = /*DATA*/;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#dfe8ee");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.body.appendChild(renderer.domElement);
+const labelR = new THREE.CSS2DRenderer();
+labelR.setSize(innerWidth, innerHeight);
+Object.assign(labelR.domElement.style, { position: "absolute", top: 0, left: 0, pointerEvents: "none" });
+document.body.appendChild(labelR.domElement);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 500);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+scene.add(new THREE.HemisphereLight("#eef4ff", "#7d8466", 0.55));
+const sun = new THREE.DirectionalLight("#fff3e0", 1.05);
+sun.position.set(-12, 22, 16);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
+sun.target.position.set(4, 0, -8);
+scene.add(sun, sun.target);
+
+function tex(kind, color) {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"); g.fillStyle = color; g.fillRect(0, 0, 128, 128);
+  if (kind === "tile") { g.strokeStyle = "#0000001a"; g.lineWidth = 2; g.strokeRect(1, 1, 126, 126); }
+  else { for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? "#0000000c" : "#ffffff10"; g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+const groups = {};
+function grp(name) { if (!groups[name]) { groups[name] = new THREE.Group(); scene.add(groups[name]); } return groups[name]; }
+function mat(o, w, d) {
+  const m = new THREE.MeshStandardMaterial({ color: o.c, roughness: 0.85, side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
+  if (o.glass) { m.transparent = true; m.opacity = 0.45; m.roughness = 0.1; }
+  if (o.tex) { m.map = tex(o.tex, o.c); m.color.set("#ffffff"); m.map.repeat.set(o.tex === "tile" ? w / 0.6 : w / 2, o.tex === "tile" ? d / 0.6 : d / 2); }
+  return m;
+}
+for (const b of D.boxes) {
+  const [x0, y0, x1, y1] = b.r, [h0, h1] = b.h, w = x1 - x0, d = y1 - y0, h = h1 - h0;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(b, w, d));
+  m.position.set((x0 + x1) / 2, (h0 + h1) / 2, -(y0 + y1) / 2);
+  m.castShadow = !b.glass; m.receiveShadow = true;
+  grp(b.g).add(m);
+}
+for (const p of D.prisms) {
+  const s = new THREE.Shape(p.p.map(([x, y]) => new THREE.Vector2(x, y)));
+  for (const hole of p.holes) s.holes.push(new THREE.Path(hole.map(([x, y]) => new THREE.Vector2(x, y))));
+  const geo = new THREE.ExtrudeGeometry(s, { depth: p.h[1] - p.h[0], bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, p.h[0], 0);
+  const m = new THREE.Mesh(geo, mat(p, 1, 1));
+  if (p.tex) { m.material.map.repeat.set(0.5, 0.5); }
+  m.castShadow = true; m.receiveShadow = true;
+  grp(p.g).add(m);
+}
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: "#7da454", roughness: 1 }));
+grass.rotation.x = -Math.PI / 2; grass.position.set(4, -0.09, -7); grass.receiveShadow = true; scene.add(grass);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(80, 6), new THREE.MeshStandardMaterial({ color: "#6d6f73", roughness: 1 }));
+road.rotation.x = -Math.PI / 2; road.position.set(4, -0.085, 4); road.receiveShadow = true; scene.add(road);
+
+for (const l of D.labels) {
+  const el = document.createElement("div"); el.className = "lab"; el.textContent = l.t;
+  const o = new THREE.CSS2DObject(el); o.position.set(l.x, l.y, -l.z); grp(l.g).add(o);
+}
+
+const V = {
+  depan:    { pos: [-6, 9, 13],  tgt: [4, 2, -7],    roof: true,  labG: false, labR: false },
+  belakang: { pos: [14, 10, -26], tgt: [4, 2, -8],   roof: true,  labG: false, labR: false },
+  dalam:    { pos: [-4, 16, 6],  tgt: [4, 0, -9],  roof: false, labG: true,  labR: false },
+  tangga:   { pos: [3.2, 13, -9.3], tgt: [2.0, 0, -13.0], clip: 3.45, roof: false, labG: true, labR: false },
+  dak:      { pos: [-7, 13, 4],  tgt: [3.5, 3.6, -9], roof: true,  labG: false, labR: true },
+};
+let labelsOn = true, cur = "depan";
+function setView(name) {
+  const v = V[name]; cur = name;
+  camera.position.set(...v.pos); controls.target.set(...v.tgt); controls.update();
+  grp("roof").visible = v.roof; grp("rt").visible = v.roof;
+  renderer.clippingPlanes = v.roof ? [] : [new THREE.Plane(new THREE.Vector3(0, -1, 0), v.clip || 2.7)];
+  sun.castShadow = v.roof;
+  const show = (g, on) => grp(g).traverse(o => { if (o.isCSS2DObject) { o.visible = on; o.element.style.display = on ? "" : "none"; } });
+  show("lab-g", labelsOn && v.labG); show("lab-r", labelsOn && v.labR);
+  document.querySelectorAll("#ui button[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === name));
+}
+document.querySelectorAll("#ui button[data-v]").forEach(b => b.onclick = () => setView(b.dataset.v));
+document.getElementById("lab").onclick = () => { labelsOn = !labelsOn; setView(cur); };
+const hash = location.hash.replace("#", "");
+if (hash.endsWith("-still")) document.body.classList.add("still");
+setView(V[hash.replace("-still", "")] ? hash.replace("-still", "") : "depan");
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight);
+});
+(function loop() { controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); requestAnimationFrame(loop); })();
+window.setView = setView; window.__ready = true;
+</script>
+</body>
+</html>
