@@ -41,7 +41,7 @@ ROLLING = [(0.5, 2.7, 3.6, 2.85), (4.4, 2.7, 7.5, 2.85)]
 
 ROOMS = [("TOKO 1", "4 x 6 m", (1.95, 5.9)), ("TOKO 2", "4 x 6 m", (5.95, 5.9)),
          ("BELAKANG 1", "4 x 3 m", (2.2, 10.3)), ("BELAKANG 1", "4 x 3 m", (5.95, 10.3)),
-         ("BELAKANG 2", "tangga L + WC", (2.45, 12.65)), ("BELAKANG 2", "4 x 3 m + WC", (5.1, 13.4))]
+         ("BELAKANG 2", "tangga L + WC", (2.45, 12.65)), ("BELAKANG 2", "dapur + cuci + WC", (5.25, 13.05))]
 
 
 def cut(rect, gaps):
@@ -122,6 +122,15 @@ def draw_plan(ax, level):
         ax.text(6.8, 14.2, "WC", ha="center", va="center", fontsize=8, weight="bold")
         ax.add_patch(Rectangle((7.2, 14.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
         ax.add_patch(Rectangle((7.4, 13.1), 0.45, 0.5, fc="white", ec="k", lw=0.6))
+        # dapur Toko 2: meja dapur 0,6 m sepanjang dinding belakang + mesin cuci
+        ax.add_patch(Rectangle((4.05, 13.95), 1.55, 0.6, fc="#ece6da", ec="k", lw=0.7))
+        ax.add_patch(Rectangle((4.95, 14.05), 0.5, 0.38, fc="white", ec="k", lw=0.6))      # bak cuci
+        for cx in (4.3, 4.6):
+            ax.add_patch(plt.Circle((cx, 14.25), 0.1, fill=False, lw=0.6))                  # kompor
+        ax.add_patch(Rectangle((5.65, 13.95), 0.6, 0.6, fc="white", ec="k", lw=0.7))        # mesin cuci
+        ax.add_patch(plt.Circle((5.95, 14.25), 0.2, fill=False, lw=0.6))
+        ax.text(4.8, 13.75, "meja dapur", ha="center", fontsize=6, color="#555")
+        ax.text(5.95, 13.75, "m. cuci", ha="center", fontsize=6, color="#555")
         # kloset + wastafel
         ax.add_patch(Rectangle((3.25, 14.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
         ax.add_patch(Rectangle((1.8, 13.95), 0.4, 0.5, fc="white", ec="k", lw=0.6))
@@ -204,7 +213,8 @@ def notes(ax):
            "  sampai bordes di atas WC. Naik dari ruang tengah lewat bukaan.\n"
            f"• Optrede ±{RISE*100:.1f} cm, antrede 25-27 cm.\n"
            "• WC Toko 1: 2,15 x 1,2 m di bawah tanjakan 2; tinggi bebas 2,0-3,5 m.\n"
-           "• WC Toko 2: 1,5 x 1,5 m di pojok kanan belakang.\n"
+           "• WC Toko 2: 1,5 x 1,5 m di pojok kanan belakang; sisa ruang jadi\n"
+           "  dapur kecil (meja 1,55 m, kompor, bak cuci) + mesin cuci.\n"
            "• Atap seluruhnya dak beton datar; rumah tangga di atas tangga\n"
            "  dengan pintu ke dak. Dak dipakai Toko 1.\n"
            "• Ukuran ruang = ukuran as dinding sesuai sketsa.\n"
@@ -228,7 +238,7 @@ f2.savefig(OUT / "denah-lantai-dasar.png", dpi=170, bbox_inches="tight")
 
 # DXF skala 1:1 meter
 doc = ezdxf.new("R2018"); msp = doc.modelspace()
-for name in ("A-WALL", "A-DOOR", "A-GLAZ", "A-FLOR-STRS", "A-ANNO-TEXT"):
+for name in ("A-WALL", "A-DOOR", "A-GLAZ", "A-FLOR-STRS", "A-FURN", "A-ANNO-TEXT"):
     doc.layers.add(name)
 for (x0, y0, x1, y1) in walls():
     msp.add_lwpolyline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], close=True, dxfattribs={"layer": "A-WALL"})
@@ -243,6 +253,8 @@ msp.add_lwpolyline([(0.15, 11.75), (1.05, 11.75), (1.05, 13.65), (3.95, 13.65), 
                    dxfattribs={"layer": "A-FLOR-STRS"})
 for name, sub, (x, y) in ROOMS:
     msp.add_text(name, height=0.2, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((x, y), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+for r in [(4.05, 13.95, 5.6, 14.55), (5.65, 13.95, 6.25, 14.55)]:
+    msp.add_lwpolyline([(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])], close=True, dxfattribs={"layer": "A-FURN"})
 msp.add_text("WC", height=0.15, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((7.1, 13.55), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 msp.add_text("WC", height=0.15, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((2.85, 13.75), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 doc.saveas(OUT / "denah-lantai-dasar_1to1_meter.dxf")
