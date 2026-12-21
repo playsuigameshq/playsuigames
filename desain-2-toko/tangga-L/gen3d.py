@@ -119,6 +119,17 @@ def toilet(x, y, back):           # x,y = tengah dinding belakang
 toilet(1.85, 13.55, "N"); toilet(4.75, 13.55, "N")
 for b in [(2.1, 12.35, 2.55, 12.8), (5.0, 12.35, 5.45, 12.8)]:
     box(*b, 0.75, 0.85, WHITE); box(b[0] + 0.15, b[1] + 0.15, b[2] - 0.15, b[3] - 0.15, 0, 0.75, "#ddd")
+# exhaust fan
+FAN = "#7b8087"
+for fx, fy in [(2.3, 13.25), (5.2, 13.25)]:
+    box(fx - 0.15, fy - 0.15, fx + 0.15, fy + 0.15, H - 0.06, H, FAN)              # kipas plafon WC
+box(5.13, 13.18, 5.27, 13.32, top, top + 0.7, FAN, group="roof")                    # pipa WC Toko 2 di dak
+box(5.05, 13.1, 5.35, 13.4, top + 0.7, top + 0.78, FAN, group="roof")               # tudung
+box(2.23, 13.18, 2.37, 13.32, top, top + RT_H + 0.75, FAN, group="rt")             # pipa WC Toko 1 lewat rumah tangga
+box(2.15, 13.1, 2.45, 13.4, top + RT_H + 0.75, top + RT_H + 0.83, FAN, group="rt")
+for fx, fh in [(3.5, 2.45), (6.7, 2.6)]:
+    box(fx - 0.15, 14.7, fx + 0.15, 14.74, fh, fh + 0.3, FAN)                        # kisi luar
+    box(fx - 0.15, 14.51, fx + 0.15, 14.55, fh, fh + 0.3, FAN)                       # kipas dalam
 # rak sederhana di gudang
 box(3.55, 11.85, 3.93, 13.5, 0, 1.9, "#b08a62")
 

@@ -124,6 +124,14 @@ def draw_plan(ax, level):
         ax.text(4.5, 12.72, "1,4 x 1,8 m", ha="center", va="center", fontsize=5.5, color="#555")
         ax.add_patch(Rectangle((4.55, 13.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
         ax.add_patch(Rectangle((5.0, 12.35), 0.45, 0.45, fc="white", ec="k", lw=0.6))
+        # exhaust fan: kotak putus-putus = di plafon (pipa ke dak), kotak abu di dinding = di dinding belakang
+        for fx, fy in [(2.3, 13.25), (5.2, 13.25)]:
+            ax.add_patch(Rectangle((fx - 0.14, fy - 0.14), 0.28, 0.28, fill=False, ec="#c0392b", lw=0.8, ls=(0, (2, 1))))
+            ax.add_patch(plt.Circle((fx, fy), 0.1, fill=False, ec="#c0392b", lw=0.7))
+            ax.text(fx, fy - 0.3, "EF", ha="center", va="center", fontsize=5.5, color="#c0392b", weight="bold")
+        for fx in (3.5, 6.7):
+            ax.add_patch(Rectangle((fx - 0.15, 14.55), 0.3, 0.15, fc="#c0392b", ec="none"))
+            ax.text(fx, 14.3, "EF", ha="center", va="center", fontsize=5.5, color="#c0392b", weight="bold")
         # kloset + wastafel
         ax.add_patch(Rectangle((1.65, 13.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
         ax.add_patch(Rectangle((2.1, 12.35), 0.45, 0.45, fc="white", ec="k", lw=0.6))
@@ -223,6 +231,9 @@ def notes(ax):
            "• WC Toko 1: 1,4 x 1,8 m mepet tangga, pintu langsung dari\n"
            "  Belakang 1 (perlu exhaust/roster). Kolong tangga + sisa ruang = gudang.\n"
            "• WC Toko 2: 1,4 x 1,8 m, pintu langsung dari Belakang 1 (sama\n  seperti Toko 1); sisa Belakang 2 dibiarkan kosong.\n"
+           "• EF = exhaust fan. Di plafon kedua WC (pipa nembus dak, ujung\n"
+           "  pakai tudung); di dinding belakang gudang Toko 1 dan\n"
+           "  Belakang 2 Toko 2 (tinggi ±2,6 m). Bangunan tanpa jendela.\n"
            "• Atap seluruhnya dak beton datar; rumah tangga di atas tangga\n"
            "  dengan pintu ke dak. Dak dipakai Toko 1.\n"
            "• Ukuran ruang = ukuran as dinding sesuai sketsa.\n"
@@ -262,6 +273,9 @@ msp.add_lwpolyline([(0.15, 11.75), (1.05, 11.75), (1.05, 13.65), (3.95, 13.65), 
 for name, sub, (x, y) in ROOMS:
     msp.add_text(name, height=0.2, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((x, y), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 msp.add_text("WC 1,4 x 1,8 m", height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((4.5, 12.85), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+for fx, fy in [(2.3, 13.25), (5.2, 13.25), (3.5, 14.62), (6.7, 14.62)]:
+    msp.add_lwpolyline([(fx - 0.14, fy - 0.07), (fx + 0.14, fy - 0.07), (fx + 0.14, fy + 0.07), (fx - 0.14, fy + 0.07)], close=True, dxfattribs={"layer": "A-FURN"})
+    msp.add_text("EF", height=0.08, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((fx, fy - 0.25), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 for txt, pt in [("GUDANG 1,3 x 1,9 m + kolong tangga", (3.3, 12.9)), ("TANGGA L lebar 0,9: 0,9 + 2,0 + bordes 0,9; tanjakan 1 = 1,9", (2.05, 15.0))]:
     msp.add_text(txt, height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement(pt, align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 msp.add_text("WC 1,4 x 1,8 m", height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((1.45, 12.85), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
