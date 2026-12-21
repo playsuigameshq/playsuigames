@@ -1,0 +1,443 @@
+{
+ "schema_version": 1,
+ "project": {
+  "title": "1 Bangunan 2 Toko",
+  "subtitle": "Konsep - tangga + WC di pojok kiri belakang Toko 1, atap dak beton",
+  "author": "Konsep",
+  "notes": [
+   "Konsep desain - bukan gambar kerja.",
+   "Ukuran ruang di gambar asli dianggap as dinding; ukuran bersih di sini lebih kecil karena tebal dinding.",
+   "Tinggi lantai ke dak 3,5 m (asumsi). Struktur dak, tangga dan atap rumah tangga perlu dihitung ahli."
+  ]
+ },
+ "site": {
+  "boundary": [
+   [
+    -0.05,
+    0
+   ],
+   [
+    8.05,
+    0
+   ],
+   [
+    8.05,
+    14.75
+   ],
+   [
+    -0.05,
+    14.75
+   ]
+  ],
+  "street_side": "S",
+  "setbacks": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "boundary_wall": 0,
+  "paving": [
+   [
+    0,
+    0,
+    8,
+    2.7
+   ]
+  ],
+  "trees": "none",
+  "labels": [
+   {
+    "name": "Teras / Parkir",
+    "at": [
+     4,
+     1.35
+    ]
+   }
+  ]
+ },
+ "building": {
+  "exterior_wall": 0.15,
+  "facade": "render",
+  "roof": {
+   "type": "flat",
+   "parapet": 0.3
+  },
+  "section": {
+   "line": "east-west",
+   "at": 13.0
+  }
+ },
+ "levels": [
+  {
+   "id": "G",
+   "name": "Lantai dasar",
+   "elevation": 0.0,
+   "height": 3.5,
+   "footprint": [
+    [
+     0,
+     2.7,
+     8,
+     14.7
+    ]
+   ],
+   "entrance": [
+    2.0,
+    3.2
+   ],
+   "finish": "tile",
+   "walls": [
+    [
+     3.95,
+     2.85,
+     4.05,
+     14.55
+    ],
+    [
+     0.15,
+     8.65,
+     3.95,
+     8.75
+    ],
+    [
+     4.05,
+     8.65,
+     7.85,
+     8.75
+    ],
+    [
+     1.15,
+     11.65,
+     3.95,
+     11.75
+    ],
+    [
+     4.05,
+     11.65,
+     7.85,
+     11.75
+    ],
+    [
+     1.15,
+     12.85,
+     1.25,
+     14.55
+    ],
+    [
+     1.25,
+     12.85,
+     2.45,
+     12.95
+    ],
+    [
+     2.45,
+     12.85,
+     2.55,
+     14.55
+    ]
+   ],
+   "openings": [
+    {
+     "type": "sliding",
+     "at": [
+      0.5,
+      2.7,
+      3.6,
+      2.85
+     ]
+    },
+    {
+     "type": "sliding",
+     "at": [
+      4.4,
+      2.7,
+      7.5,
+      2.85
+     ]
+    },
+    {
+     "type": "door",
+     "at": [
+      2.75,
+      8.65,
+      3.65,
+      8.75
+     ],
+     "hinge": "E",
+     "opens": "N"
+    },
+    {
+     "type": "door",
+     "at": [
+      4.35,
+      8.65,
+      5.25,
+      8.75
+     ],
+     "hinge": "W",
+     "opens": "N"
+    },
+    {
+     "type": "door",
+     "at": [
+      2.75,
+      11.65,
+      3.55,
+      11.75
+     ],
+     "hinge": "E",
+     "opens": "N"
+    },
+    {
+     "type": "door",
+     "at": [
+      4.35,
+      11.65,
+      5.15,
+      11.75
+     ],
+     "hinge": "W",
+     "opens": "N"
+    },
+    {
+     "type": "window",
+     "at": [
+      5.6,
+      14.55,
+      7.2,
+      14.7
+     ],
+     "sill": 1.2,
+     "head": 2.4
+    },
+    {
+     "type": "door",
+     "at": [
+      2.45,
+      13.05,
+      2.55,
+      13.75
+     ],
+     "hinge": "S",
+     "opens": "W"
+    },
+    {
+     "type": "window",
+     "at": [
+      1.45,
+      14.55,
+      2.25,
+      14.7
+     ],
+     "sill": 1.6,
+     "head": 2.2
+    },
+    {
+     "type": "window",
+     "at": [
+      2.8,
+      14.55,
+      3.7,
+      14.7
+     ],
+     "sill": 1.2,
+     "head": 2.4
+    }
+   ],
+   "rooms": [
+    {
+     "name": "Toko 1",
+     "rect": [
+      0.15,
+      2.85,
+      3.95,
+      8.65
+     ],
+     "use": "other",
+     "finish": "tile"
+    },
+    {
+     "name": "Toko 2",
+     "rect": [
+      4.05,
+      2.85,
+      7.85,
+      8.65
+     ],
+     "use": "other",
+     "finish": "tile",
+     "access": "outside"
+    },
+    {
+     "name": "Belakang 1",
+     "rect": [
+      0.15,
+      8.75,
+      3.95,
+      11.65
+     ],
+     "cutouts": [
+      [
+       0.15,
+       9.8,
+       1.15,
+       11.65
+      ]
+     ],
+     "use": "other",
+     "finish": "tile",
+     "label_at": [
+      2.6,
+      10.0
+     ]
+    },
+    {
+     "name": "Belakang 1",
+     "rect": [
+      4.05,
+      8.75,
+      7.85,
+      11.65
+     ],
+     "use": "other",
+     "finish": "tile",
+     "access": "outside"
+    },
+    {
+     "name": "Belakang 2",
+     "rect": [
+      1.15,
+      11.75,
+      3.95,
+      14.55
+     ],
+     "use": "other",
+     "finish": "tile",
+     "label_at": [
+      2.6,
+      12.3
+     ],
+     "cutouts": [
+      [
+       1.15,
+       12.85,
+       2.55,
+       14.55
+      ]
+     ]
+    },
+    {
+     "name": "Belakang 2",
+     "rect": [
+      4.05,
+      11.75,
+      7.85,
+      14.55
+     ],
+     "use": "other",
+     "finish": "tile",
+     "access": "outside"
+    },
+    {
+     "name": "WC",
+     "rect": [
+      1.25,
+      12.95,
+      2.45,
+      14.55
+     ],
+     "use": "wc",
+     "label_at": [
+      1.85,
+      13.3
+     ]
+    }
+   ],
+   "stairs": [
+    {
+     "rect": [
+      0.15,
+      9.8,
+      1.15,
+      14.55
+     ],
+     "type": "straight",
+     "up": "N"
+    }
+   ],
+   "furniture": [
+    {
+     "type": "wc",
+     "at": [
+      1.85,
+      14.55
+     ],
+     "back": "N"
+    },
+    {
+     "type": "basin",
+     "rect": [
+      1.25,
+      13.05,
+      1.7,
+      13.65
+     ],
+     "back": "W"
+    }
+   ]
+  },
+  {
+   "id": "R",
+   "name": "Dak (rumah tangga)",
+   "elevation": 3.5,
+   "height": 2.4,
+   "footprint": [
+    [
+     0,
+     9.65,
+     2.4,
+     14.7
+    ]
+   ],
+   "finish": "concrete",
+   "openings": [
+    {
+     "type": "door",
+     "at": [
+      2.25,
+      13.4,
+      2.4,
+      14.3
+     ],
+     "hinge": "N",
+     "opens": "W"
+    }
+   ],
+   "rooms": [
+    {
+     "name": "Tangga",
+     "rect": [
+      0.15,
+      9.8,
+      2.25,
+      14.55
+     ],
+     "cutouts": [
+      [
+       0.15,
+       9.8,
+       1.15,
+       14.55
+      ]
+     ],
+     "use": "hall",
+     "label_at": [
+      1.7,
+      11.0
+     ]
+    }
+   ]
+  }
+ ]
+}
