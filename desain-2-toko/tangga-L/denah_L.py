@@ -42,7 +42,7 @@ ROLLING = [(0.5, 2.7, 3.6, 2.85), (4.4, 2.7, 7.5, 2.85)]
 
 ROOMS = [("TOKO 1", "4 x 6 m", (1.95, 5.9)), ("TOKO 2", "4 x 6 m", (5.95, 5.9)),
          ("BELAKANG 1", "4 x 3 m", (2.2, 10.3)), ("BELAKANG 1", "4 x 3 m", (5.95, 10.3)),
-         ("GUDANG", "", (3.3, 13.0)), ("BELAKANG 2", "WC + cuci + dapur", (5.6, 12.45))]
+         ("GUDANG", "", (3.3, 13.2)), ("BELAKANG 2", "WC + cuci + dapur", (5.6, 12.45))]
 
 
 def cut(rect, gaps):
@@ -140,6 +140,21 @@ def draw_plan(ax, level):
         for name, sub, (x, y) in ROOMS:
             ax.text(x, y, name, ha="center", va="center", fontsize=9, weight="bold")
             ax.text(x, y - 0.4, sub, ha="center", va="center", fontsize=7, color="#555")
+        # ukuran gudang
+        ax.text(3.3, 12.88, "1,3 x 1,9 m", ha="center", va="center", fontsize=5.5, color="#555")
+        ax.text(3.3, 12.68, "+ kolong tangga", ha="center", va="center", fontsize=5.5, color="#555")
+        # ukuran tangga: rantai ukuran di atas dinding belakang + panjang tanjakan 1
+        y = 15.0
+        for x0, x1, lab in [(0.15, 1.05, "0,9"), (1.05, 3.05, "2,0"), (3.05, 3.95, "0,9")]:
+            ax.plot([x0, x1], [y, y], c="#1f6fb2", lw=0.6)
+            for xx in (x0, x1):
+                ax.plot([xx, xx], [y - 0.08, y + 0.08], c="#1f6fb2", lw=0.6)
+            ax.text((x0 + x1) / 2, y + 0.12, lab, ha="center", va="bottom", fontsize=5.5, color="#1f6fb2")
+        ax.text(2.05, y + 0.38, "tangga L, lebar 90 cm", ha="center", fontsize=5.5, color="#1f6fb2")
+        ax.plot([-0.25, -0.25], [11.75, 13.65], c="#1f6fb2", lw=0.6)
+        for yy in (11.75, 13.65):
+            ax.plot([-0.33, -0.17], [yy, yy], c="#1f6fb2", lw=0.6)
+        ax.text(-0.36, 12.7, "1,9", rotation=90, ha="center", va="center", fontsize=5.5, color="#1f6fb2")
         title = "DENAH LANTAI DASAR"
     else:
         ax.add_patch(Rectangle((0, 2.7), 8, 12, fc="#c9c9c9", ec="k", lw=1.5))
@@ -171,9 +186,9 @@ def draw_plan(ax, level):
     for y0, y1, lab in [(0, 2.7, "2,70"), (2.7, 8.7, "6,00"), (8.7, 11.7, "3,00"), (11.7, 14.7, "3,00")]:
         ax.annotate("", (-0.6, y0), (-0.6, y1), arrowprops=dict(arrowstyle="<->", lw=0.6))
         ax.text(-0.85, (y0 + y1) / 2, lab, rotation=90, ha="center", va="center", fontsize=7)
-    ax.text(4, 15.4, title, ha="center", fontsize=12, weight="bold")
+    ax.text(4, 15.75, title, ha="center", fontsize=12, weight="bold")
     ax.text(8.6, 0.5, "JALAN", rotation=90, fontsize=7, color="#555")
-    ax.set_xlim(-1.2, 9.0); ax.set_ylim(-1.3, 15.9)
+    ax.set_xlim(-1.2, 9.0); ax.set_ylim(-1.3, 16.2)
 
 
 def draw_section(ax):
@@ -260,6 +275,8 @@ for name, sub, (x, y) in ROOMS:
 for r in [(6.3, 13.95, 7.85, 14.55), (5.65, 13.95, 6.25, 14.55)]:
     msp.add_lwpolyline([(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])], close=True, dxfattribs={"layer": "A-FURN"})
 msp.add_text("WC 1,5 x 1,5 m", height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((4.6, 13.85), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+for txt, pt in [("GUDANG 1,3 x 1,9 m + kolong tangga", (3.3, 12.9)), ("TANGGA L lebar 0,9: 0,9 + 2,0 + bordes 0,9; tanjakan 1 = 1,9", (2.05, 15.0))]:
+    msp.add_text(txt, height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement(pt, align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 msp.add_text("WC 1,4 x 1,8 m", height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((1.45, 12.85), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 doc.saveas(OUT / "denah-lantai-dasar_1to1_meter.dxf")
 print("ok", sorted(p.name for p in OUT.iterdir()))
