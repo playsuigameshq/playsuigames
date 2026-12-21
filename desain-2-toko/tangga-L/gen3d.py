@@ -110,7 +110,6 @@ for r in D["cut"]((0, 11.6, 4.1, 11.75), [(2.8, 11.6, 3.6, 11.75)]) + [(0, 11.6,
 box(2.8, 11.6, 3.6, 11.75, top + 2.1, top + RT_H, WALL, group="rt")
 prism([[2.8, 11.6], [2.84, 11.6], [2.84, 10.8], [2.8, 10.8]], top, top + 2.05, WOOD, group="rt")
 box(0, 11.6, 4.1, 14.7, top + RT_H, top + RT_H + 0.12, DAK, group="rt", tex="concrete")
-box(0.6, 14.55, 1.6, 14.7, top + 1.4, top + 2.0, "#9cc8e8", group="rt", glass=True)
 
 # ---------- perabot ----------
 WHITE = "#fbfbfa"
