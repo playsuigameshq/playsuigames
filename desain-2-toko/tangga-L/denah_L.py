@@ -118,9 +118,11 @@ def draw_plan(ax, level):
         ax.plot([1.05, 2.95], [14.1, 14.1], c="#c0392b", lw=0.9, ls="--")
         ax.add_patch(FancyArrowPatch((2.6, 14.1), (3.0, 14.1), arrowstyle="-|>", mutation_scale=9, color="#c0392b"))
         ax.text(0.6, 11.25, "NAIK", ha="center", fontsize=7, color="#c0392b", weight="bold")
-        ax.text(1.4, 12.75, "WC", ha="center", va="center", fontsize=8, weight="bold")
+        ax.text(1.6, 12.97, "WC", ha="center", va="center", fontsize=8, weight="bold")
+        ax.text(1.6, 12.72, "1,4 x 1,8 m", ha="center", va="center", fontsize=5.5, color="#555")
         ax.add_patch(Rectangle((4.05, 13.05), 1.5, 1.5, fc="#dfeef5", ec="none", zorder=0.5))
-        ax.text(4.45, 13.75, "WC", ha="center", va="center", fontsize=8, weight="bold")
+        ax.text(4.45, 13.97, "WC", ha="center", va="center", fontsize=8, weight="bold")
+        ax.text(4.45, 13.72, "1,5 x 1,5 m", ha="center", va="center", fontsize=5.5, color="#555")
         ax.add_patch(Rectangle((4.4, 14.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
         ax.add_patch(Rectangle((4.05, 13.1), 0.45, 0.5, fc="white", ec="k", lw=0.6))
         # dapur Toko 2: meja dapur 0,6 m sepanjang dinding belakang + mesin cuci
@@ -257,7 +259,7 @@ for name, sub, (x, y) in ROOMS:
     msp.add_text(name, height=0.2, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((x, y), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 for r in [(6.3, 13.95, 7.85, 14.55), (5.65, 13.95, 6.25, 14.55)]:
     msp.add_lwpolyline([(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])], close=True, dxfattribs={"layer": "A-FURN"})
-msp.add_text("WC", height=0.15, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((4.45, 13.75), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
-msp.add_text("WC", height=0.15, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((1.4, 12.75), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+msp.add_text("WC 1,5 x 1,5 m", height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((4.6, 13.85), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+msp.add_text("WC 1,4 x 1,8 m", height=0.1, dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((1.45, 12.85), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 doc.saveas(OUT / "denah-lantai-dasar_1to1_meter.dxf")
 print("ok", sorted(p.name for p in OUT.iterdir()))
