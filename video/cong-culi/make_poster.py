@@ -142,7 +142,7 @@ def build():
     img.save(os.path.join(OUT, "cong-culi-poster.png"), optimize=True)
 
     # square crop for feed thumbnails: title + pocong, re-laid out
-    sq = img.crop((0, 150, W, 150 + W))
+    sq = img.crop((0, 158, W, 158 + W))
     sq.save(os.path.join(OUT, "cong-culi-poster-square.png"), optimize=True)
     print("wrote", OUT)
 
