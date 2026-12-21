@@ -23,8 +23,8 @@ EXT = [(0, 2.7, 0.15, 14.7), (7.85, 2.7, 8, 14.7), (0, 14.55, 8, 14.7), (0, 2.7,
 PART = [(3.95, 2.85, 4.05, 14.55),
         (0.15, 8.65, 3.95, 8.75), (4.05, 8.65, 7.85, 8.75),
         (1.05, 11.65, 3.95, 11.75), (4.05, 11.65, 7.85, 11.75),
-        (1.05, 13.25, 2.55, 13.35), (1.05, 11.75, 1.15, 13.25),
-        (2.55, 11.75, 2.65, 13.25),                                   # dinding lorong WC
+        (1.05, 13.55, 2.55, 13.65), (1.05, 11.75, 1.15, 13.55),
+        (2.55, 11.75, 2.65, 13.65),                                   # dinding lorong WC
         (5.55, 12.95, 5.65, 14.55), (4.05, 12.95, 5.55, 13.05)]          # WC Toko 2          # dinding WC
 # bukaan dinding (dipotong dari dinding): rolling door, pintu, jendela
 GAPS = [(0.5, 2.7, 3.6, 2.85), (4.4, 2.7, 7.5, 2.85),
@@ -92,7 +92,7 @@ def draw_plan(ax, level):
     ax.text(4, 1.35, "TERAS / PARKIR\n8 x 2,7 m", ha="center", va="center", fontsize=9, color="#444")
     if level == "G":
         ax.add_patch(Rectangle((0.15, 2.85), 7.7, 11.7, fc="#f7f7f4", ec="none", zorder=0))
-        ax.add_patch(Rectangle((1.15, 11.75), 1.4, 1.5, fc="#dfeef5", ec="none", zorder=0.5))
+        ax.add_patch(Rectangle((1.15, 11.75), 1.4, 1.8, fc="#dfeef5", ec="none", zorder=0.5))
         for w in walls():
             ax.add_patch(Rectangle(w[:2], w[2] - w[0], w[3] - w[1], fc="#222", ec="none"))
         for d in DOORS:
@@ -133,7 +133,7 @@ def draw_plan(ax, level):
         ax.text(7.05, 13.75, "meja dapur", ha="center", fontsize=6, color="#555")
         ax.text(5.95, 13.75, "m. cuci", ha="center", fontsize=6, color="#555")
         # kloset + wastafel
-        ax.add_patch(Rectangle((1.65, 12.85), 0.4, 0.4, fc="white", ec="k", lw=0.6))
+        ax.add_patch(Rectangle((1.65, 13.15), 0.4, 0.4, fc="white", ec="k", lw=0.6))
         ax.add_patch(Rectangle((2.1, 12.35), 0.45, 0.45, fc="white", ec="k", lw=0.6))
         for name, sub, (x, y) in ROOMS:
             ax.text(x, y, name, ha="center", va="center", fontsize=9, weight="bold")
@@ -213,7 +213,7 @@ def notes(ax):
            "  belok 3 anak tangga kipas, tanjakan 2 ke kanan (8 anak tangga)\n"
            "  sampai bordes di atas gudang. Naik dari ruang tengah lewat bukaan.\n"
            f"• Optrede ±{RISE*100:.1f} cm, antrede 25-27 cm.\n"
-           "• WC Toko 1: 1,4 x 1,5 m di samping tangga, pintu langsung dari\n"
+           "• WC Toko 1: 1,4 x 1,8 m mepet tangga, pintu langsung dari\n"
            "  Belakang 1 (perlu exhaust/roster). Kolong tangga + sisa ruang = gudang.\n"
            "• WC Toko 2: 1,5 x 1,5 m di pojok kiri belakang; sisa ruang jadi\n"
            "  dapur kecil (meja 1,55 m, kompor, bak cuci) + mesin cuci.\n"
