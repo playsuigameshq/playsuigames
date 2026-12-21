@@ -120,14 +120,8 @@ def toilet(x, y, back):           # x,y = tengah dinding belakang
 toilet(1.85, 13.55, "N"); toilet(4.75, 13.55, "N")
 for b in [(2.1, 12.35, 2.55, 12.8), (5.0, 12.35, 5.45, 12.8)]:
     box(*b, 0.75, 0.85, WHITE); box(b[0] + 0.15, b[1] + 0.15, b[2] - 0.15, b[3] - 0.15, 0, 0.75, "#ddd")
-box(6.3, 13.95, 7.85, 14.55, 0, 0.82, "#efe6d6"); box(6.3, 13.92, 7.85, 14.55, 0.82, 0.86, "#3a3a3a")
-box(7.1, 14.05, 7.6, 14.43, 0.86, 0.87, "#c9ccd0")
-for cx in (6.55, 6.85):
-    prism([[cx + 0.09 * math.cos(t / 8 * 2 * math.pi), 14.25 + 0.09 * math.sin(t / 8 * 2 * math.pi)] for t in range(8)], 0.86, 0.88, "#111")
-box(5.65, 13.95, 6.25, 14.55, 0, 0.85, WHITE)
 # rak sederhana di gudang
 box(3.55, 11.85, 3.93, 13.5, 0, 1.9, "#b08a62")
-box(4.05, 14.15, 5.45, 14.55, 0, 1.9, "#b08a62")
 
 # ---------- label ----------
 for name, sub, (x, y) in D["ROOMS"]:
