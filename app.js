@@ -214,7 +214,7 @@
   let libPromise = null;
   function loadChain() {
     if (!libPromise) libPromise = new Promise((ok, fail) => {
-      const el = document.createElement("script"); el.src = "/web3/chain.js?v=20261230u"; el.async = true;
+      const el = document.createElement("script"); el.src = "/web3/chain.js?v=20261230v"; el.async = true;
       el.onload = () => (window.PSGChainLib ? ok(window.PSGChainLib) : fail(new Error("chain library missing")));
       el.onerror = () => { libPromise = null; fail(new Error("Could not load the Sui library")); };
       document.head.appendChild(el);

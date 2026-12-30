@@ -11,9 +11,9 @@ import { isValidSuiAddress, normalizeSuiAddress } from '@mysten/sui/utils';
 
 export const CONFIG = {
   network: 'testnet',
-  pkg: '__PKG__',
-  arcade: '__ARCADE__',
-  relayerKey: '__RELAYER__',
+  pkg: '0xa4dfa6d2278d5ddf9c7b88ae188676c87a2868dc6950ec20cd17e78dcf1b5bf2',
+  arcade: '0x0810d6ecf2dca9e48cbd289c41eebc6d2c3e9a37a0f3fd306eccc1bd7deaaf01',
+  relayerKey: 'suiprivkey1qrl3h06esxl3whcp9zup43ulg83zynd3the2t0yf5c9vcztyucsmu7uq8f9',
 };
 export const GAMES = { downhill: 0, ski: 1 };
 export const MIN_MS = 60000, MAX_MS = 900000, MAX_RUNS_PER_DAY = 40, MAX_PER_CALL = 20, DAY_MS = 86400000;
