@@ -264,7 +264,7 @@ function mergeSimple(geos) {
 
 export function buildTerrain(track, scene, material, { quality = 'high', onProgress } = {}) {
   const hi = quality === 'high';
-  const RES = hi ? [1, 3, 8] : [1.5, 4, 10];
+  const RES = hi ? [1, 3, 8] : [1.75, 5, 12];
   const CH = 32, PAD = 170;
   const b = track.bounds;
   const x0 = Math.floor((b.minX - PAD) / CH) * CH, x1 = Math.ceil((b.maxX + PAD) / CH) * CH;

@@ -125,15 +125,15 @@ export function createPost(renderer, scene, camera, sunDir, quality) {
   const hi = quality === 'high';
   const size = renderer.getSize(new THREE.Vector2());
   const pr = renderer.getPixelRatio();
-  const rt = new THREE.WebGLRenderTarget(size.x * pr, size.y * pr, { type: THREE.HalfFloatType, samples: hi ? 4 : 2 });
+  const rt = new THREE.WebGLRenderTarget(size.x * pr, size.y * pr, { type: THREE.HalfFloatType, samples: hi ? 4 : 0 });
   rt.depthTexture = new THREE.DepthTexture(size.x * pr, size.y * pr); rt.depthTexture.type = THREE.FloatType;
   const composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(pr); composer.setSize(size.x, size.y);
   composer.addPass(new RenderPass(scene, camera));
-  const rays = new GodRaysPass(camera, sunDir, { samples: hi ? 56 : 28, scale: hi ? 0.35 : 0.25 });
+  const rays = new GodRaysPass(camera, sunDir, { samples: hi ? 56 : 20, scale: hi ? 0.35 : 0.2 });
   if (!hi) rays.intensity = 0.28;
   composer.addPass(rays);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x * (hi ? 0.5 : 0.35), size.y * (hi ? 0.5 : 0.35)), 0.55, 0.55, 1.6);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x * (hi ? 0.5 : 0.3), size.y * (hi ? 0.5 : 0.3)), 0.55, 0.55, 1.6);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());          // ACES tone mapping + sRGB
   const grade = new GradePass();

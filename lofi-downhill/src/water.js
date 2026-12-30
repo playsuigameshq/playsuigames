@@ -56,12 +56,15 @@ const WaterShader = {
     }`,
 };
 
+let lakeOff = false;
+const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sp = new THREE.Sphere();
+export function setLakeOff(v) { lakeOff = v; }
 export function createLake(scene, track, camera, quality) {
   const L = track.lake;
   const hi = quality === 'high';
   const size = L.r * 2.9;
   const geo = new THREE.CircleGeometry(size / 2, 48);
-  const res = hi ? 1024 : 384;
+  const res = hi ? 1024 : 256;
   const water = new Reflector(geo, { shader: WaterShader, textureWidth: res, textureHeight: res, clipBias: 0.002, multisample: hi ? 4 : 0, color: 0xffffff });
   water.rotation.x = -Math.PI / 2;
   water.position.set(L.x, L.level, L.z);
@@ -76,7 +79,14 @@ export function createLake(scene, track, camera, quality) {
     update(dt, t, sun, fog) {
       // skip the extra render pass when the lake is far away
       const d = Math.hypot(camera.position.x - L.x, camera.position.z - L.z);
-      water.visible = d < (hi ? 650 : 380);
+      water.visible = d < (hi ? 650 : 260) && !lakeOff;
+      // the reflection re-renders the whole scene: only when the lake is actually on screen
+      if (water.visible) {
+        camera.updateMatrixWorld();
+        _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
+        _sp.center.set(L.x, L.level, L.z); _sp.radius = L.r * 1.5;
+        water.visible = _fr.intersectsSphere(_sp);
+      }
       if (!water.visible) return;
       const rc = water.getReflectionCamera(camera); rc.layers.set(0);
       u.uTime.value = t; u.uSunDir.value.copy(sun.dir); u.uSunColor.value.copy(sun.color);

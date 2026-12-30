@@ -8,7 +8,7 @@ import { createBike } from './bike.js';
 import { ROSTER, prepareRider } from './riders.js';
 import { Rider, colliderGrid, driveAI, separate } from './physics.js';
 import { AudioEngine } from './audio.js';
-import { createLake } from './water.js';
+import { createLake, setLakeOff } from './water.js';
 import { createPost } from './post.js';
 import { createScatter } from './scatter.js';
 import { clamp, lerp, smoothstep } from './noise.js';
@@ -22,7 +22,9 @@ document.body.classList.toggle('mobile', MOBILE);
 
 // ---------------- renderer / scene ----------------
 const renderer = new THREE.WebGLRenderer({ antialias: !MOBILE, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
-let pixelRatio = Math.min(devicePixelRatio, HI ? 2 : 1.5);
+// phones aim for a steady 60 fps: start near 1x and let adapt() trade resolution and effects for frame rate
+const PR_MAX = Math.min(devicePixelRatio, HI ? 2 : 1.35), PR_MIN = HI ? 0.75 : 0.6;
+let pixelRatio = Math.min(devicePixelRatio, HI ? 2 : 1.1);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -320,13 +322,28 @@ function showResults() {
 
 // ---------------- adaptive quality ----------------
 let fpsAcc = 0, fpsN = 0, fpsT = 0;
-function adapt(dt) {
-  fpsAcc += dt; fpsN++; fpsT += dt;
-  if (fpsT < 2) return;
+// effect tiers dropped (in order) when resolution alone cannot hold the frame rate
+let tier = 0;
+const TIERS = [
+  () => { post.rays.enabled = false; },
+  () => { setLakeOff(true); },
+  () => { post.bloom.enabled = false; },
+  () => { shadowEvery = 3; },
+];
+let shadowEvery = HI ? 1 : 2, shadowTick = 0;
+let fpsLast = performance.now();
+function adapt() {   // measured on the wall clock (the sim dt is clamped and would hide slow frames)
+  const now = performance.now(), rdt = (now - fpsLast) / 1000; fpsLast = now;
+  fpsAcc += rdt; fpsN++; fpsT += rdt;
+  if (fpsT < 1.5) return;
   const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT = 0;
-  if (params.has('fps')) $('fps').textContent = `${fps.toFixed(0)} fps • ${renderer.info.render.calls} calls • ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
-  if (fps < 40 && pixelRatio > 0.7) { pixelRatio = Math.max(0.7, pixelRatio - 0.15); renderer.setPixelRatio(pixelRatio); post.setPixelRatio(pixelRatio); }
-  else if (fps > 57 && pixelRatio < Math.min(devicePixelRatio, HI ? 2 : 1.5)) { pixelRatio = Math.min(devicePixelRatio, pixelRatio + 0.1); renderer.setPixelRatio(pixelRatio); post.setPixelRatio(pixelRatio); }
+  if (params.has('fps')) $('fps').textContent = `${fps.toFixed(0)} fps • x${pixelRatio.toFixed(2)} • tier ${tier} • ${renderer.info.render.calls} calls • ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
+  if (state !== 'race' && state !== 'countdown') return;
+  const setPR = (p) => { pixelRatio = p; renderer.setPixelRatio(p); post.setPixelRatio(p); };
+  if (fps < 55) {
+    if (pixelRatio > PR_MIN + 0.01) setPR(Math.max(PR_MIN, pixelRatio - (fps < 40 ? 0.2 : 0.1)));
+    else if (tier < TIERS.length) TIERS[tier++]();
+  } else if (fps > 59 && pixelRatio < PR_MAX - 0.01) setPR(Math.min(PR_MAX, pixelRatio + 0.05));
 }
 
 // ---------------- main loop ----------------
@@ -364,6 +381,9 @@ function frame(dtIn, render = true) {
     updateHUD(dt);
   }
   renderer.info.reset();
+  // low quality: refresh the sun's shadow map every other frame (every third once tier 4 kicks in)
+  renderer.shadowMap.autoUpdate = false;
+  if (++shadowTick >= shadowEvery) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
   post.render(T);
   adapt(dt);
 }
