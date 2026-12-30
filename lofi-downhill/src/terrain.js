@@ -30,7 +30,7 @@ function speckle(x, size, n, colors, rmin, rmax, alpha = 1) {
   for (let i = 0; i < n; i++) {
     const c = colors[(Math.random() * colors.length) | 0];
     x.fillStyle = c; x.globalAlpha = alpha * (0.5 + Math.random() * 0.5);
-    const r = rmin + Math.random() * (rmax - rmin), px = Math.random() * size, py = Math.random() * size;
+    const r = (rmin + Math.random() * (rmax - rmin)) * size / 512, px = Math.random() * size, py = Math.random() * size;
     for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
       x.beginPath(); x.ellipse(px + ox, py + oy, r, r * (0.6 + Math.random() * 0.5), Math.random() * 3, 0, 7); x.fill();
     }
@@ -78,7 +78,7 @@ export function makeTerrainTextures(size = 512) {
     // cracks / strata
     x.strokeStyle = 'rgba(40,38,36,0.55)';
     for (let i = 0; i < 70; i++) {
-      x.lineWidth = 0.6 + Math.random() * 2.2; x.beginPath();
+      x.lineWidth = (0.6 + Math.random() * 2.2) * s / 512; x.beginPath();
       let px = Math.random() * s, py = Math.random() * s; x.moveTo(px, py);
       for (let k = 0; k < 6; k++) { px += (Math.random() - 0.3) * 40; py += (Math.random() - 0.5) * 18; x.lineTo(px, py); }
       x.stroke();

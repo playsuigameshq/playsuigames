@@ -50,7 +50,7 @@ export function createSky(scene, quality) {
   Object.assign(sun.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 260 });
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
-  scene.fog = new THREE.FogExp2(0xc9cdd4, quality === 'high' ? 0.0019 : 0.0021);
+  scene.fog = new THREE.FogExp2(0xc9cdd4, quality === 'high' ? 0.0019 : 0.0015);
   return {
     sky, sun, hemi, sunDir, sunColor: uni.uSunColor.value,
     follow(p) {

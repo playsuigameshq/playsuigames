@@ -169,9 +169,11 @@ function updateCamera(dt) {
   const r = riders[0].sim;
   const fwd = new THREE.Vector3(Math.sin(r.heading), 0, Math.cos(r.heading));
   const v = r.speed;
-  const dist = 3.7 + Math.min(1.5, v * 0.07), height = 2.35 + Math.min(0.6, v * 0.03);
+  // portrait phones: pull back, go higher and tilt down so the trail fills the tall screen instead of sky
+  const pt = clamp((1 - camera.aspect) / 0.55, 0, 1);
+  const dist = 3.7 + Math.min(1.5, v * 0.07) + 1.6 * pt, height = 2.35 + Math.min(0.6, v * 0.03) + 1.5 * pt;
   const target = r.pos.clone().addScaledVector(fwd, -dist); target.y = r.pos.y + height;
-  const look = r.pos.clone().addScaledVector(fwd, 3 + v * 0.18); look.y = r.pos.y + 1.0;
+  const look = r.pos.clone().addScaledVector(fwd, 3 + v * 0.18 - 1.5 * pt); look.y = r.pos.y + 1.0 - 0.9 * pt;
   if (state === 'menu') {   // slow orbit on the start line
     const a = performance.now() * 0.00012;
     target.set(r.pos.x + Math.sin(a) * 9, r.pos.y + 3.2, r.pos.z + Math.cos(a) * 9);
@@ -186,7 +188,7 @@ function updateCamera(dt) {
   const sh = camState.shake * 0.12 + (r.rough && r.grounded ? Math.min(1, v / 12) * 0.03 : 0);
   camera.position.copy(camState.pos).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
   camera.lookAt(camState.look);
-  camState.fov = lerp(camState.fov, 62 + Math.min(18, v * 0.75), 1 - Math.exp(-dt * 2));
+  camState.fov = lerp(camState.fov, 62 + Math.min(18, v * 0.75) + 16 * clamp((1 - camera.aspect) / 0.55, 0, 1), 1 - Math.exp(-dt * 2));
   camera.fov = camState.fov; camera.updateProjectionMatrix();
 }
 
@@ -232,7 +234,7 @@ function updateVisual(r, dt) {
     const bx = s.pos.x - cp.x, by = s.pos.y + 0.9 - cp.y, bz = s.pos.z - cp.z;
     const along = (bx * ax + by * ay + bz * az) / L;
     const off = Math.hypot(bx - ax / L * along, by - ay / L * along, bz - az / L * along);
-    const blocking = along > 0 && along < L + 0.3 && off < 1.0;
+    const blocking = along > 0 && along < L + 0.3 && off < 1.7;
     r.root.visible = !blocking && Math.hypot(bx, by, bz) > 2.4;
   }
   if (r.tag) r.tag.visible = state !== 'menu' && r.root.visible && s.pos.distanceToSquared(camera.position) > 49 && s.pos.distanceToSquared(player.pos) < 70 * 70;

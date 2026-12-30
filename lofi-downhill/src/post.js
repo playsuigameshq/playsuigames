@@ -131,6 +131,7 @@ export function createPost(renderer, scene, camera, sunDir, quality) {
   composer.setPixelRatio(pr); composer.setSize(size.x, size.y);
   composer.addPass(new RenderPass(scene, camera));
   const rays = new GodRaysPass(camera, sunDir, { samples: hi ? 56 : 28, scale: hi ? 0.35 : 0.25 });
+  if (!hi) rays.intensity = 0.28;
   composer.addPass(rays);
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x * (hi ? 0.5 : 0.35), size.y * (hi ? 0.5 : 0.35)), 0.55, 0.55, 1.6);
   composer.addPass(bloom);
