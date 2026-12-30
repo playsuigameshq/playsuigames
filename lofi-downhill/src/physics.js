@@ -261,17 +261,19 @@ export function separate(riders, h = 0.012) {
     const d = Math.hypot(nx, nz), min = 2 * BIKE_R;
     if (d >= min) continue;
     if (d < 1e-4) { nx = Math.cos(a.heading); nz = -Math.sin(a.heading); } else { nx /= d; nz /= d; }
-    // push apart
-    const push = (min - d) * 0.5;
-    a.pos.x -= nx * push; a.pos.z -= nz * push; b.pos.x += nx * push; b.pos.z += nz * push;
-    // momentum exchange along the normal (equal masses, a little bounce)
+    // Lofi the Yeti is the heavyweight: in a bump the NPC takes the whole push and loses the speed, Lofi rides on
+    const wa = a.isPlayer ? 0 : b.isPlayer ? 1 : 0.5, wb = 1 - wa;
+    const push = min - d;
+    a.pos.x -= nx * push * wa; a.pos.z -= nz * push * wa; b.pos.x += nx * push * wb; b.pos.z += nz * push * wb;
+    // momentum along the normal (a little bounce); the player's share is zero
     const vr = (b.vel.x - a.vel.x) * nx + (b.vel.z - a.vel.z) * nz;
     if (vr < 0) {
-      const jn = -(1 + 0.25) * vr * 0.5;
-      a.vel.x -= nx * jn; a.vel.z -= nz * jn; b.vel.x += nx * jn; b.vel.z += nz * jn;
+      const jn = -((a.isPlayer || b.isPlayer) ? 1 : 1.25) * vr;   // no bounce off Lofi: the NPC is simply shoved
+      a.vel.x -= nx * jn * wa; a.vel.z -= nz * jn * wa; b.vel.x += nx * jn * wb; b.vel.z += nz * jn * wb;
     }
-    // rubbing: both lose speed while touching
+    // rubbing slows NPCs only
     const f = Math.exp(-0.9 * h);
-    a.vel.x *= f; a.vel.z *= f; b.vel.x *= f; b.vel.z *= f;
+    if (!a.isPlayer) { a.vel.x *= f; a.vel.z *= f; }
+    if (!b.isPlayer) { b.vel.x *= f; b.vel.z *= f; }
   }
 }
