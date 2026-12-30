@@ -16,9 +16,8 @@ use sui::table::{Self, Table};
 // ---- games and quests ----
 const GAME_DOWNHILL: u8 = 0;
 const GAME_SKI: u8 = 1;
-const QUEST_COUNT: u64 = 4;
-// quest 0: finish 3 races today         quest 1: win a Lofi Downhill race today
-// quest 2: win a Lofi Ski race today     quest 3: beat your personal best today
+const QUEST_COUNT: u64 = 1;
+// quest 0: finish a Lofi Downhill race today
 const MIN_RACE_MS: u64 = 60_000;        // a full run cannot be faster than this
 const MAX_RACE_MS: u64 = 900_000;
 const MAX_RUNS_PER_DAY: u64 = 40;
@@ -41,6 +40,7 @@ public struct Entry has copy, drop, store { player: address, time_ms: u64 }
 public struct Day has copy, drop, store {
     day: u64,
     runs: u64,
+    runs_downhill: u64,
     wins_downhill: u64,
     wins_ski: u64,
     new_bests: u64,
@@ -80,8 +80,8 @@ fun init(ctx: &mut TxContext) {
     let arcade = Arcade {
         id: object::new(ctx),
         pool: balance::zero(),
-        // 0.01, 0.02, 0.02, 0.02 SUI
-        rewards: vector[10_000_000, 20_000_000, 20_000_000, 20_000_000],
+        // 0.5 SUI for finishing a Lofi Downhill race (testnet trial)
+        rewards: vector[500_000_000],
         relayer: ctx.sender(),
         daily_cap: 3_000_000_000,
         day: 0,
@@ -98,7 +98,7 @@ fun init(ctx: &mut TxContext) {
     transfer::transfer(AdminCap { id: object::new(ctx) }, ctx.sender());
 }
 
-fun empty_day(day: u64): Day { Day { day, runs: 0, wins_downhill: 0, wins_ski: 0, new_bests: 0, claimed: 0 } }
+fun empty_day(day: u64): Day { Day { day, runs: 0, runs_downhill: 0, wins_downhill: 0, wins_ski: 0, new_bests: 0, claimed: 0 } }
 
 fun roll(a: &mut Arcade, day: u64) {
     if (a.day != day) { a.day = day; a.paid_today = 0; a.refuels_today = 0; };
@@ -127,10 +127,7 @@ fun place(list: &mut vector<Entry>, who: address, t: u64) {
 }
 
 fun quest_done(d: &Day, quest: u64): bool {
-    if (quest == 0) d.runs >= 3
-    else if (quest == 1) d.wins_downhill >= 1
-    else if (quest == 2) d.wins_ski >= 1
-    else d.new_bests >= 1
+    quest == 0 && d.runs_downhill >= 1
 }
 
 /// Save races for `player` (game 0 = Lofi Downhill, 1 = Lofi Ski) and send the rewards of every quest it finished
@@ -170,6 +167,7 @@ public fun submit(
                 saved = saved + 1;
                 p.today.runs = p.today.runs + 1;
                 p.total_runs = p.total_runs + 1;
+                if (g == GAME_DOWNHILL) p.today.runs_downhill = p.today.runs_downhill + 1;
                 if (won) {
                     p.total_wins = p.total_wins + 1;
                     if (g == GAME_SKI) p.today.wins_ski = p.today.wins_ski + 1

@@ -1,6 +1,6 @@
 # psg_arcade (Sui testnet)
 
-Daily quests and the leaderboard of playsuigames.com.
+Daily quest and leaderboard of playsuigames.com. Trial quest: finish a Lofi Downhill race, get 0.5 testnet SUI (once per address per UTC day).
 
 - `record_run(arcade, game, time_ms, won, clock)` saves one finished race (game 0 = Lofi Downhill, 1 = Lofi Ski).
 - `claim(arcade, quest, clock)` pays a finished daily quest from the shared pool, once per UTC day.
@@ -10,6 +10,6 @@ Race results come from the player's browser, so this is for testnet only. The si
 
 ## Testnet deployment
 
-- Package: `0xa4dfa6d2278d5ddf9c7b88ae188676c87a2868dc6950ec20cd17e78dcf1b5bf2`
-- Arcade (shared): `0x0810d6ecf2dca9e48cbd289c41eebc6d2c3e9a37a0f3fd306eccc1bd7deaaf01`
+- Package: `0x74fc884001838ea2d31862ee1cbf1f08facdfa328866beb1ac24f3f7ac06b1c2`
+- Arcade (shared): `0x9cf676fa74a63c8d56c6f823e76dfb8de82256ba943cbe33f86a7f38764c7ec5`
 - Relayer: `0xc99a94dc854b7fbac4f43df153d5c9fd48b1438af2fe99d3c323a4af2e7e08ce` (its key is public in `web3/src/chain.js`, testnet only)

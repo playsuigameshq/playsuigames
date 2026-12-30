@@ -11,17 +11,14 @@ import { isValidSuiAddress, normalizeSuiAddress } from '@mysten/sui/utils';
 
 export const CONFIG = {
   network: 'testnet',
-  pkg: '0xa4dfa6d2278d5ddf9c7b88ae188676c87a2868dc6950ec20cd17e78dcf1b5bf2',
-  arcade: '0x0810d6ecf2dca9e48cbd289c41eebc6d2c3e9a37a0f3fd306eccc1bd7deaaf01',
+  pkg: '0x74fc884001838ea2d31862ee1cbf1f08facdfa328866beb1ac24f3f7ac06b1c2',
+  arcade: '0x9cf676fa74a63c8d56c6f823e76dfb8de82256ba943cbe33f86a7f38764c7ec5',
   relayerKey: 'suiprivkey1qrl3h06esxl3whcp9zup43ulg83zynd3the2t0yf5c9vcztyucsmu7uq8f9',
 };
 export const GAMES = { downhill: 0, ski: 1 };
 export const MIN_MS = 60000, MAX_MS = 900000, MAX_RUNS_PER_DAY = 40, MAX_PER_CALL = 20, DAY_MS = 86400000;
 export const QUESTS = [
-  { id: 0, name: 'Finish 3 races', goal: 3 },
-  { id: 1, name: 'Win a Lofi Downhill race', goal: 1 },
-  { id: 2, name: 'Win a Lofi Ski race', goal: 1 },
-  { id: 3, name: 'Beat your personal best', goal: 1 },
+  { id: 0, name: 'Finish a Lofi Downhill race', goal: 1 },
 ];
 
 const client = new SuiGrpcClient({ network: 'testnet', baseUrl: 'https://fullnode.testnet.sui.io:443' });
@@ -43,7 +40,7 @@ const Arcade = bcs.struct('Arcade', {
   total_runs: bcs.u64(),
   total_paid: bcs.u64(),
 });
-const Day = bcs.struct('Day', { day: bcs.u64(), runs: bcs.u64(), wins_downhill: bcs.u64(), wins_ski: bcs.u64(), new_bests: bcs.u64(), claimed: bcs.u64() });
+const Day = bcs.struct('Day', { day: bcs.u64(), runs: bcs.u64(), runs_downhill: bcs.u64(), wins_downhill: bcs.u64(), wins_ski: bcs.u64(), new_bests: bcs.u64(), claimed: bcs.u64() });
 const Player = bcs.struct('Player', {
   best_ski: bcs.u64(), best_downhill: bcs.u64(), total_runs: bcs.u64(), total_wins: bcs.u64(), total_claimed: bcs.u64(), today: Day,
 });
@@ -82,7 +79,7 @@ export async function readArcade() {
   return arcadeCache;
 }
 
-const emptyPlayer = () => ({ best: { ski: 0, downhill: 0 }, runs: 0, wins: 0, claimedTotal: 0, today: { day: 0, runs: 0, winsDownhill: 0, winsSki: 0, newBests: 0, claimed: 0 } });
+const emptyPlayer = () => ({ best: { ski: 0, downhill: 0 }, runs: 0, wins: 0, claimedTotal: 0, today: { day: 0, runs: 0, runsDownhill: 0, winsDownhill: 0, winsSki: 0, newBests: 0, claimed: 0 } });
 export async function readPlayer(address) {
   const a = arcadeCache || await readArcade();
   let r;
@@ -97,7 +94,7 @@ export async function readPlayer(address) {
   return {
     best: { ski: num(p.best_ski), downhill: num(p.best_downhill) },
     runs: num(p.total_runs), wins: num(p.total_wins), claimedTotal: num(p.total_claimed),
-    today: { day: num(p.today.day), runs: num(p.today.runs), winsDownhill: num(p.today.wins_downhill), winsSki: num(p.today.wins_ski), newBests: num(p.today.new_bests), claimed: num(p.today.claimed) },
+    today: { day: num(p.today.day), runs: num(p.today.runs), runsDownhill: num(p.today.runs_downhill), winsDownhill: num(p.today.wins_downhill), winsSki: num(p.today.wins_ski), newBests: num(p.today.new_bests), claimed: num(p.today.claimed) },
   };
 }
 
@@ -112,12 +109,13 @@ export async function balance(address) {
 export function project(player, runs, arcade, now = Date.now()) {
   const day = today(now);
   const p = JSON.parse(JSON.stringify(player || emptyPlayer()));
-  if (p.today.day !== day) p.today = { day, runs: 0, winsDownhill: 0, winsSki: 0, newBests: 0, claimed: 0 };
+  if (p.today.day !== day) p.today = { day, runs: 0, runsDownhill: 0, winsDownhill: 0, winsSki: 0, newBests: 0, claimed: 0 };
   let saved = 0;
   for (const r of runs.slice(0, MAX_PER_CALL)) {
     if (!(r.g in GAMES) || r.ms < MIN_MS || r.ms > MAX_MS || p.today.runs >= MAX_RUNS_PER_DAY) continue;
     saved++;
     p.today.runs++; p.runs++;
+    if (r.g === 'downhill') p.today.runsDownhill++;
     if (r.won) { p.wins++; if (r.g === 'ski') p.today.winsSki++; else p.today.winsDownhill++; }
     const old = p.best[r.g];
     if (!old || r.ms < old) { p.best[r.g] = r.ms; p.today.newBests++; }
@@ -125,7 +123,7 @@ export function project(player, runs, arcade, now = Date.now()) {
   const t = p.today;
   let pool = arcade ? arcade.pool : 0, paidToday = arcade ? arcade.paidToday : 0, pay = 0;
   const quests = QUESTS.map((q) => {
-    const n = [t.runs, t.winsDownhill, t.winsSki, t.newBests][q.id];
+    const n = [t.runsDownhill][q.id];
     const done = n >= q.goal, claimed = !!(t.claimed & (1 << q.id));
     const amount = arcade ? arcade.rewards[q.id] : 0;
     let paysNow = false;
