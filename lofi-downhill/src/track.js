@@ -174,6 +174,52 @@ export function buildTrack() {
     return out;
   }
 
+  // ---- slope limiter: cut and fill slopes of at most ~38 degrees around the course ----
+  // U = lowest cone (track height + K*dist) above the course, L = highest cone below it; natural ground is clamped
+  // between them so deep cuts become sloped banks instead of vertical walls. Both fields are continuous.
+  const FC = 2, FPAD = 96, K = 0.78;
+  const fx0 = minX - FPAD, fz0 = minZ - FPAD;
+  const FW = Math.ceil((maxX - minX + 2 * FPAD) / FC) + 1, FH = Math.ceil((maxZ - minZ + 2 * FPAD) / FC) + 1;
+  const FU = new Float32Array(FW * FH).fill(1e9), FL = new Float32Array(FW * FH).fill(-1e9), FD = new Float32Array(FW * FH).fill(1e9);
+  for (let i = 0; i < N; i++) {
+    const th = TH[i], c = Math.cos(th), sn = Math.sin(th);
+    for (let u = -HALF_W; u <= HALF_W + 1e-6; u += 1.2) {
+      const x = X[i] + c * u, z = Z[i] - sn * u;
+      const gx = Math.round((x - fx0) / FC), gz = Math.round((z - fz0) / FC), k = gz * FW + gx;
+      const t = trackSurface(i * STEP, u);
+      FU[k] = Math.min(FU[k], t); FL[k] = Math.max(FL[k], t); FD[k] = 0;
+    }
+  }
+  {
+    const D1 = FC, D2 = FC * Math.SQRT2;
+    const relax = (k, n, d) => {
+      const a = FU[n] + K * d; if (a < FU[k]) FU[k] = a;
+      const b = FL[n] - K * d; if (b > FL[k]) FL[k] = b;
+      const e = FD[n] + d; if (e < FD[k]) FD[k] = e;
+    };
+    for (let pass = 0; pass < 2; pass++) {
+      for (let z = 1; z < FH - 1; z++) for (let x = 1; x < FW - 1; x++) {
+        const k = z * FW + x;
+        relax(k, k - 1, D1); relax(k, k - FW, D1); relax(k, k - FW - 1, D2); relax(k, k - FW + 1, D2);
+      }
+      for (let z = FH - 2; z > 0; z--) for (let x = FW - 2; x > 0; x--) {
+        const k = z * FW + x;
+        relax(k, k + 1, D1); relax(k, k + FW, D1); relax(k, k + FW + 1, D2); relax(k, k + FW - 1, D2);
+      }
+    }
+  }
+  function field(arr, x, z) {
+    const fx = clamp((x - fx0) / FC, 0, FW - 1.001), fz = clamp((z - fz0) / FC, 0, FH - 1.001);
+    const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz, k = iz * FW + ix;
+    return (arr[k] * (1 - tx) + arr[k + 1] * tx) * (1 - tz) + (arr[k + FW] * (1 - tx) + arr[k + FW + 1] * tx) * tz;
+  }
+  function limitSlope(base, x, z) {
+    const d = field(FD, x, z);
+    if (d > 88) return base;
+    const h = clamp(base, field(FL, x, z), field(FU, x, z));
+    return lerp(h, base, smoothstep(60, 88, d));   // hand back to the untouched mountains far from the course
+  }
+
   // ---- alpine tarn: a flat-ish spot beside the lower course, carved into the natural ground ----
   const lake = (() => {
     let best = null;
@@ -207,7 +253,7 @@ export function buildTrack() {
   const inLake = (x, z, margin = 1) => (x - lake.x) ** 2 + (z - lake.z) ** 2 < (lake.r * 1.4 * margin) ** 2 && lakeShape(x, z) < margin;
 
   function heightAt(x, z) {
-    const base = carveLake(mountain(x, z) + detail(x, z), x, z);
+    const base = limitSlope(carveLake(mountain(x, z) + detail(x, z), x, z), x, z);
     const q = nearest(x, z);
     if (q.d === Infinity) return base;
     const w = 1 - smoothstep(HALF_W, HALF_W + SHOULDER, q.d);
