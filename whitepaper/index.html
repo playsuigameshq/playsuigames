@@ -97,7 +97,7 @@
     <span class="kick">White Paper</span>
     <h1>Play Sui Games</h1>
     <p>Free 3D browser games with Lofi the Yeti, daily quests, and testnet SUI rewards paid by a Move contract on Sui. No download, no wallet connection.</p>
-    <p class="ver">Version 1.0 · 30 December 2026 · Sui testnet</p>
+    <p class="ver">Version 1.0 · 30 December 2026 · Sui testnet demo</p>
   </header>
 
   <nav class="wp-toc" aria-labelledby="toc-h">
@@ -159,7 +159,7 @@
       <li><b>Get paid</b>The same transaction sends the testnet SUI of every finished quest.</li>
     </ol>
     <h3>Daily quests</h3>
-    <p>Quests are stored in the contract as data: which game, what to do, how many times, and the reward. They reset every day at 00:00 UTC. The quests live during the current contest are:</p>
+    <p>Quests are stored in the contract as data: which game, what to do, how many times, and the reward. They reset every day at 00:00 UTC. The quests live right now are:</p>
     <table class="wp-t">
       <thead><tr><th>Quest</th><th>Goal</th><th>Reward</th></tr></thead>
       <tbody>
@@ -167,6 +167,7 @@
         <tr><td>Lofi Ski</td><td>Finish 1 race</td><td>0.5 testnet SUI</td></tr>
       </tbody>
     </table>
+    <div class="wp-note"><b>These quests are a demo.</b> The two quests and their 0.5 testnet SUI rewards are examples. They exist to show that the whole flow works smoothly from start to finish: a race is played, saved on chain, and paid to the player's address in one transaction. The real quests, goals and reward amounts will be set for mainnet.</div>
     <p>Each quest pays once per address per UTC day. The contract also supports quests for winning races and for beating a personal best, so new quests can be added later without publishing a new contract.</p>
     <h3>The reward pool</h3>
     <p>All rewards come from one shared pool held by the contract. Anyone can top it up with the public <code>deposit</code> function. The live balance, the number of players, saved races and total paid out are shown at the top of the Rewards page and can be checked on Suiscan.</p>
