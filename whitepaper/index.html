@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Sui Games | White Paper</title>
+<meta name="description" content="How Play Sui Games works: free 3D browser games with Lofi the Yeti, daily quests and testnet SUI rewards paid by a Move contract on Sui.">
+<meta name="theme-color" content="#e9e8fb">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css?v=20261230w1">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Play Sui Games">
+<meta property="og:title" content="Play Sui Games White Paper">
+<meta property="og:description" content="Free 3D browser games, daily quests and testnet SUI rewards on Sui.">
+<meta property="og:url" content="https://playsuigames.com/whitepaper/">
+<meta property="og:image" content="https://playsuigames.com/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@playsuigameshq">
+<link rel="canonical" href="https://playsuigames.com/whitepaper/">
+<style>
+  .wp { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  .wp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+  .wp-top .wordmark { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); }
+  .wp-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .wp-hero { position: relative; overflow: hidden; border-radius: var(--r-card); padding: 44px 40px 40px; color: #fff; background: radial-gradient(520px 280px at 90% -20%, rgba(255, 255, 255, .25), transparent 65%), var(--grad); box-shadow: 0 26px 50px -26px rgba(74, 108, 240, .8); }
+  .wp-hero .kick { display: inline-block; background: rgba(255, 255, 255, .2); border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
+  .wp-hero h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.02; letter-spacing: -.04em; margin: 14px 0 12px; }
+  .wp-hero p { font-size: 18px; font-weight: 500; max-width: 46ch; opacity: .95; margin: 0; }
+  .wp-hero .ver { margin-top: 20px; font-size: 14px; opacity: .85; }
+  .wp-toc, .wp-sec { background: #fff; border-radius: var(--r-card); box-shadow: var(--shadow); padding: 30px 34px; margin-top: 18px; }
+  .wp-toc h2 { font-size: 18px; margin: 0 0 10px; }
+  .wp-toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  .wp-toc li { margin: 4px 0; break-inside: avoid; }
+  .wp-toc a { color: var(--brand); font-weight: 600; }
+  .wp-sec h2 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 12px; display: flex; gap: 12px; align-items: baseline; }
+  .wp-sec h2 .n { color: var(--brand); font-size: 16px; font-weight: 800; }
+  .wp-sec h3 { font-size: 18px; margin: 22px 0 6px; }
+  .wp-sec p, .wp-sec li { font-size: 16px; line-height: 1.62; color: #34315a; }
+  .wp-sec p { margin: 0 0 12px; }
+  .wp-sec ul, .wp-sec ol { margin: 0 0 12px; padding-left: 22px; }
+  .wp-sec li { margin: 4px 0; }
+  .wp-sec a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .wp-sec code, .wp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--well); border-radius: 6px; padding: 1px 6px; word-break: break-all; }
+  .wp-sec ul { list-style: disc; } .wp-sec ol, .wp-toc ol { list-style: decimal; }
+  .wp-sec li::marker { color: var(--brand); }
+  .wp-t code { white-space: nowrap; } .wp-sec code { word-break: normal; } .wp-sec ol.wp-steps { list-style: none; }
+  .wp-note { background: #eef6ff; border: 1px solid #d3e8fd; border-radius: 16px; padding: 14px 16px; margin: 14px 0; color: #1f3d66; font-size: 15px; line-height: 1.55; }
+  .wp-note b { color: #0f2f5a; }
+  .wp-warn { background: #fff5ec; border-color: #ffdcbf; color: #6a3b14; }
+  .wp-warn b { color: #5a2c06; }
+  .wp-steps { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 !important; counter-reset: st; }
+  .wp-steps li { background: var(--well); border-radius: 18px; padding: 16px 14px; margin: 0 !important; font-size: 14px !important; line-height: 1.45 !important; counter-increment: st; }
+  .wp-steps li::before { content: counter(st); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; margin-bottom: 8px; }
+  .wp-steps b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .wp-games { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .wp-game { border-radius: 20px; overflow: hidden; background: var(--well); }
+  .wp-game img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .wp-game div { padding: 12px 16px 16px; }
+  .wp-game b { font-size: 17px; color: var(--ink); }
+  .wp-game p { font-size: 14px; margin: 4px 0 0; }
+  table.wp-t { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 15px; }
+  .wp-t th, .wp-t td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; color: #34315a; }
+  .wp-t th { font-size: 13px; color: var(--ink-2); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .wp-t td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .wp-foot { text-align: center; color: var(--ink-2); font-size: 14px; margin-top: 26px; line-height: 1.6; }
+  .wp-foot a { color: var(--brand); font-weight: 700; }
+  @media (max-width: 700px) {
+    .wp-hero { padding: 32px 24px; } .wp-toc, .wp-sec { padding: 22px 20px; }
+    .wp-toc ol { columns: 1; } .wp-steps { grid-template-columns: 1fr 1fr; } .wp-games { grid-template-columns: 1fr; }
+    .wp-t td:first-child { white-space: normal; }
+  }
+  @media print {
+    @page { margin: 14mm 12mm; }
+    body { background: #fff !important; }
+    .snow, .wp-acts { display: none !important; }
+    .wp { padding: 0; max-width: none; }
+    .wp-toc, .wp-sec { box-shadow: none; border: 1px solid #e6e4f2; break-inside: auto; }
+    .wp-sec h2, .wp-sec h3 { break-after: avoid; }
+    .wp-steps li, .wp-game, .wp-note, tr { break-inside: avoid; }
+    .wp-hero, .wp-steps li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main class="wp">
+  <div class="wp-top">
+    <a class="wordmark" href="/"><img src="/psg-logo.png" alt="" width="36" height="36">Play Sui Games</a>
+    <div class="wp-acts">
+      <a class="btn" href="/whitepaper/playsuigames-whitepaper.pdf" download>Download PDF</a>
+      <a class="btn light" href="/">Back to the games</a>
+    </div>
+  </div>
+
+  <header class="wp-hero">
+    <span class="kick">White Paper</span>
+    <h1>Play Sui Games</h1>
+    <p>Free 3D browser games with Lofi the Yeti, daily quests, and testnet SUI rewards paid by a Move contract on Sui. No download, no wallet connection.</p>
+    <p class="ver">Version 1.0 · 30 December 2026 · Sui testnet</p>
+  </header>
+
+  <nav class="wp-toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">Contents</h2>
+    <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#why">Why we built it</a></li>
+      <li><a href="#games">The games</a></li>
+      <li><a href="#rewards">How rewards work</a></li>
+      <li><a href="#contract">The smart contract</a></li>
+      <li><a href="#leaderboard">Leaderboard</a></li>
+      <li><a href="#safety">Fairness, safety and limits</a></li>
+      <li><a href="#token">No token</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#about">About and contact</a></li>
+    </ol>
+  </nav>
+
+  <section class="wp-sec" id="summary">
+    <h2><span class="n">01</span>Summary</h2>
+    <p>Play Sui Games is a small arcade of free 3D games that run in any modern browser, on phones and computers. The first two games, <b>Lofi Downhill</b> and <b>Lofi Ski</b>, star Lofi the Yeti racing five rivals down a snowy mountain.</p>
+    <p>Every finished race counts toward a set of daily quests. A player pastes a Sui address once, presses one button, and the site saves their races on the Sui blockchain and sends the testnet SUI for every quest they finished. The player never connects a wallet and never pays gas.</p>
+    <div class="wp-note"><b>Testnet today.</b> Everything described here runs on Sui testnet. Testnet SUI has no market value. The goal of this stage is to prove the game loop and the reward flow before anything touches real money.</div>
+  </section>
+
+  <section class="wp-sec" id="why">
+    <h2><span class="n">02</span>Why we built it</h2>
+    <p>Most blockchain games ask a lot before the fun starts: install a wallet, buy a token, approve a transaction, pay gas. Many players leave at the first step. We wanted the opposite order: <b>play first, get rewarded second</b>, with as little friction as possible in between.</p>
+    <ul>
+      <li><b>Instant.</b> Open a link and race. Nothing to install, no account, no sign-up.</li>
+      <li><b>Fun on its own.</b> The games are real 3D racers with rivals, jumps, checkpoints and music, not a thin wrapper around a payout.</li>
+      <li><b>Rewards without a wallet pop-up.</b> A Sui address is all the player needs. The site pays the gas.</li>
+      <li><b>Open on chain.</b> Quests, the reward pool, payouts and the leaderboard live in a public contract anyone can inspect.</li>
+    </ul>
+  </section>
+
+  <section class="wp-sec" id="games">
+    <h2><span class="n">03</span>The games</h2>
+    <div class="wp-games">
+      <div class="wp-game"><img src="/lofi-downhill/thumb.jpg" alt="Lofi the Yeti on a mountain bike on a snowy forest trail"><div><b>Lofi Downhill</b><p>Mountain bike race down a snowy trail against five riders, with jumps, checkpoints and a finish line crowd.</p></div></div>
+      <div class="wp-game"><img src="/lofi-ski/thumb.jpg" alt="Lofi the Yeti skiing down a snowy slope between pine trees"><div><b>Lofi Ski</b><p>Ski race down Yeti Peak against five rival skiers, on a different track with its own music.</p></div></div>
+    </div>
+    <h3>Built for the browser</h3>
+    <ul>
+      <li>Written in JavaScript with Three.js (WebGL). Each game is a single bundled file plus its 3D models, sounds and music.</li>
+      <li>Quality adjusts itself to the device so phones stay smooth, with touch controls on mobile and keyboard controls on desktop.</li>
+      <li>The best time for each game is kept in the browser and shown on the dashboard.</li>
+    </ul>
+    <p>A third game, <b>Glacier Stack</b>, is in development and is listed as coming soon on the site.</p>
+  </section>
+
+  <section class="wp-sec" id="rewards">
+    <h2><span class="n">04</span>How rewards work</h2>
+    <ol class="wp-steps">
+      <li><b>Play</b>Finish a race in Lofi Downhill or Lofi Ski. The result is kept in the browser.</li>
+      <li><b>Paste an address</b>Open Rewards and paste a Sui address or a .sui name, once.</li>
+      <li><b>Press send</b>The site saves the races on Sui for that address in one transaction.</li>
+      <li><b>Get paid</b>The same transaction sends the testnet SUI of every finished quest.</li>
+    </ol>
+    <h3>Daily quests</h3>
+    <p>Quests are stored in the contract as data: which game, what to do, how many times, and the reward. They reset every day at 00:00 UTC. The quests live during the current contest are:</p>
+    <table class="wp-t">
+      <thead><tr><th>Quest</th><th>Goal</th><th>Reward</th></tr></thead>
+      <tbody>
+        <tr><td>Lofi Downhill</td><td>Finish 1 race</td><td>0.5 testnet SUI</td></tr>
+        <tr><td>Lofi Ski</td><td>Finish 1 race</td><td>0.5 testnet SUI</td></tr>
+      </tbody>
+    </table>
+    <p>Each quest pays once per address per UTC day. The contract also supports quests for winning races and for beating a personal best, so new quests can be added later without publishing a new contract.</p>
+    <h3>The reward pool</h3>
+    <p>All rewards come from one shared pool held by the contract. Anyone can top it up with the public <code>deposit</code> function. The live balance, the number of players, saved races and total paid out are shown at the top of the Rewards page and can be checked on Suiscan.</p>
+    <h3>No wallet connection, no gas</h3>
+    <p>The site signs the transaction with its own <b>relayer</b> key and pays the gas. The relayer can only do two things in the contract: save races and pay quests to the address the player pasted, and take a small, capped amount of gas money from the pool when it runs low. The player's own wallet is never asked to sign anything.</p>
+  </section>
+
+  <section class="wp-sec" id="contract">
+    <h2><span class="n">05</span>The smart contract</h2>
+    <p>The arcade is one Move package, <code>psg_arcade</code>, with one shared <code>Arcade</code> object. It holds the pool, the quests, a table of players and the top 10 times of each game.</p>
+    <h3>Functions</h3>
+    <table class="wp-t">
+      <thead><tr><th>Function</th><th>Who</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>submit</code></td><td>Relayer</td><td>Saves up to 20 races for a player, updates their bests and the leaderboard, and pays every finished quest that is not paid yet today.</td></tr>
+        <tr><td><code>refuel</code></td><td>Relayer</td><td>Moves 0.1 SUI of gas from the pool to the relayer, at most 3 times a day.</td></tr>
+        <tr><td><code>deposit</code></td><td>Anyone</td><td>Adds SUI to the reward pool.</td></tr>
+        <tr><td><code>set_quests</code></td><td>Admin</td><td>Replaces the daily quests (up to 16).</td></tr>
+        <tr><td><code>set_daily_cap</code></td><td>Admin</td><td>Sets the most the arcade can pay out in one UTC day.</td></tr>
+        <tr><td><code>set_relayer</code></td><td>Admin</td><td>Swaps the relayer address, for example if its key is abused.</td></tr>
+        <tr><td><code>withdraw</code></td><td>Admin</td><td>Takes SUI back out of the pool.</td></tr>
+      </tbody>
+    </table>
+    <h3>Built-in limits</h3>
+    <table class="wp-t">
+      <thead><tr><th>Rule</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Fastest race accepted</td><td>60 seconds (faster results are ignored)</td></tr>
+        <tr><td>Slowest race accepted</td><td>15 minutes</td></tr>
+        <tr><td>Races saved per player per day</td><td>40</td></tr>
+        <tr><td>Races per transaction</td><td>20</td></tr>
+        <tr><td>Quest payouts</td><td>Once per quest, per address, per UTC day</td></tr>
+        <tr><td>Total paid out per day</td><td>5 SUI for the whole arcade</td></tr>
+        <tr><td>Relayer gas</td><td>0.1 SUI, up to 3 times per day</td></tr>
+      </tbody>
+    </table>
+    <h3>Testnet deployment</h3>
+    <table class="wp-t">
+      <tbody>
+        <tr><td>Package</td><td><a class="wp-mono" href="https://suiscan.xyz/testnet/object/0xe59652785deb5974be512c0c6a4bfac011beb19a75397555ebc237cc593e9637" target="_blank" rel="noopener">0xe59652785deb5974be512c0c6a4bfac011beb19a75397555ebc237cc593e9637</a></td></tr>
+        <tr><td>Arcade</td><td><a class="wp-mono" href="https://suiscan.xyz/testnet/object/0x885e159cb516127e2af90c4863984ffda3fb33319896ab2c14ae5a8bdd8b8df6" target="_blank" rel="noopener">0x885e159cb516127e2af90c4863984ffda3fb33319896ab2c14ae5a8bdd8b8df6</a></td></tr>
+        <tr><td>Relayer</td><td><a class="wp-mono" href="https://suiscan.xyz/testnet/account/0xc99a94dc854b7fbac4f43df153d5c9fd48b1438af2fe99d3c323a4af2e7e08ce" target="_blank" rel="noopener">0xc99a94dc854b7fbac4f43df153d5c9fd48b1438af2fe99d3c323a4af2e7e08ce</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wp-sec" id="leaderboard">
+    <h2><span class="n">06</span>Leaderboard</h2>
+    <p>The contract keeps the 10 fastest times for each game, one entry per player, updated on every <code>submit</code>. The Leaderboard page and the "Fastest on testnet" card read them straight from the chain, so every time shown has a transaction behind it.</p>
+  </section>
+
+  <section class="wp-sec" id="safety">
+    <h2><span class="n">07</span>Fairness, safety and limits</h2>
+    <p>We want to be clear about what this version can and cannot guarantee.</p>
+    <div class="wp-note wp-warn"><b>Race results are reported by the player's browser.</b> No server replays or checks a race, so a determined person could send fake times. This is acceptable on testnet, where SUI has no value, and it is the main thing that must change before real rewards.</div>
+    <ul>
+      <li><b>The relayer key is public.</b> It sits in the site's code so the site can sign for players. That is why the contract only lets it save races and pay the listed quests, and why every payout is capped.</li>
+      <li><b>Caps limit the damage.</b> A quest pays once per address per day, the whole arcade pays at most 5 SUI a day, and the relayer can take only 0.3 SUI of gas a day.</li>
+      <li><b>The admin can react.</b> The relayer can be swapped, the quests and the daily cap changed, and the pool withdrawn without publishing a new contract.</li>
+      <li><b>Players risk nothing.</b> The site never asks for a seed phrase, a signature or a payment. A player only shares a public address.</li>
+    </ul>
+  </section>
+
+  <section class="wp-sec" id="token">
+    <h2><span class="n">08</span>No token</h2>
+    <p>Play Sui Games has <b>no token</b> and is not selling anything. Rewards are paid in testnet SUI from a pool we fund ourselves. If someone offers a "Play Sui Games token", it is not ours.</p>
+  </section>
+
+  <section class="wp-sec" id="roadmap">
+    <h2><span class="n">09</span>Roadmap</h2>
+    <p>These are plans, not promises. Order and timing can change.</p>
+    <ul>
+      <li><b>Now:</b> Lofi Downhill and Lofi Ski live, daily quests and leaderboard on Sui testnet.</li>
+      <li><b>Next:</b> Glacier Stack, more quest types (wins and personal bests), and more tracks.</li>
+      <li><b>Before any mainnet rewards:</b> race results checked by a server or by replay, so times can be trusted.</li>
+      <li><b>Later:</b> seasonal events and leaderboards, if the community wants them.</li>
+    </ul>
+  </section>
+
+  <section class="wp-sec" id="about">
+    <h2><span class="n">10</span>About and contact</h2>
+    <p>Play Sui Games is a fan-made entry in the Lofi the Yeti contest by <a href="https://x.com/lofitheyeti" target="_blank" rel="noopener">@lofitheyeti</a>. Lofi the Yeti and its characters belong to their owners. This project is not run by them.</p>
+    <ul>
+      <li>X: <a href="https://x.com/playsuigameshq" target="_blank" rel="noopener">@playsuigameshq</a></li>
+      <li>Email: <a href="mailto:lofitheyeti@playsuigames.com">lofitheyeti@playsuigames.com</a></li>
+      <li>Website: <a href="https://playsuigames.com/">playsuigames.com</a></li>
+    </ul>
+  </section>
+
+  <p class="wp-foot">Play Sui Games White Paper · Version 1.0 · 30 December 2026<br>Testnet SUI has no real value. Nothing in this paper is financial advice. <a href="/">Play now</a></p>
+</main>
+<script src="/snow.js?v=20261230s3" defer></script>
+</body>
+</html>

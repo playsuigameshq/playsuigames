@@ -2,9 +2,12 @@
 
 Daily quest and leaderboard of playsuigames.com. Quests are stored in the contract and changed with `set_quests` (no new publish). Trial: finish a Lofi Downhill race and a Lofi Ski race, 0.5 testnet SUI each, once per address per UTC day.
 
-- `record_run(arcade, game, time_ms, won, clock)` saves one finished race (game 0 = Lofi Downhill, 1 = Lofi Ski).
-- `claim(arcade, quest, clock)` pays a finished daily quest from the shared pool, once per UTC day.
+- `submit(arcade, player, games, times, wins, clock)`: relayer only. Saves up to 20 races for `player`, updates bests and the top 10 of each game, and pays every finished daily quest not paid yet today.
+- `refuel(arcade, clock)`: relayer only. Moves 0.1 SUI of gas from the pool to the relayer, at most 3 times a day.
 - `deposit(arcade, coin)` tops the pool up. Anyone can call it.
+- Admin (`AdminCap`): `set_quests`, `set_daily_cap`, `set_relayer`, `withdraw`.
+
+See the white paper at https://playsuigames.com/whitepaper/ for the limits and the reward flow.
 
 Race results come from the player's browser, so this is for testnet only. The site code is in `web3/src/chain.js`.
 
