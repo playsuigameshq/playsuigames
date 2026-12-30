@@ -229,16 +229,8 @@ function updateVisual(r, dt) {
     const n = s.braking ? 4 : s.surface === 'snow' ? 2 : 1;
     particles.emit(hx, s.pos.y + 0.08, hz, -Math.sin(s.heading) * s.speed * 0.25, 0.6, -Math.cos(s.heading) * s.speed * 0.25, surfColor[s.surface] || surfColor.dirt, n, 0.6);
   }
-  // never let another rider block the chase camera
-  if (!r.def.player) {
-    const cp = camera.position, pp = player.pos;
-    const ax = pp.x - cp.x, ay = pp.y + 0.9 - cp.y, az = pp.z - cp.z, L = Math.hypot(ax, ay, az) || 1;
-    const bx = s.pos.x - cp.x, by = s.pos.y + 0.9 - cp.y, bz = s.pos.z - cp.z;
-    const along = (bx * ax + by * ay + bz * az) / L;
-    const off = Math.hypot(bx - ax / L * along, by - ay / L * along, bz - az / L * along);
-    const blocking = along > 0 && along < L + 0.3 && off < 1.7;
-    r.root.visible = !blocking && Math.hypot(bx, by, bz) > 2.4;
-  }
+  // riders always stay visible: contact is physical (see separate() in physics.js)
+  r.root.visible = true;
   if (r.tag) r.tag.visible = state !== 'menu' && r.root.visible && s.pos.distanceToSquared(camera.position) > 49 && s.pos.distanceToSquared(player.pos) < 70 * 70;
 }
 
@@ -364,7 +356,7 @@ function frame(dtIn, render = true) {
       for (const r of riders) if (!r.def.player || params.has('auto')) driveAI(r.sim, dt, r.def.player ? null : player, raceTime);
       // fixed sub-steps for stable physics
       const sub = Math.ceil(dt / 0.012), h = dt / sub;
-      for (let k = 0; k < sub; k++) { for (const r of riders) r.sim.step(h, raceTime); separate(riders.map((r) => r.sim)); for (const r of riders) handleEvents(r); }
+      for (let k = 0; k < sub; k++) { for (const r of riders) r.sim.step(h, raceTime); separate(riders.map((r) => r.sim), h); for (const r of riders) handleEvents(r); }
       // end the race for everyone when all finished or 25 s after the player
       if (state === 'race' && player.finished && riders.every((r) => r.sim.finished)) { /* results shown by timer */ }
     } else for (const r of riders) r.sim.step(dt, 0);

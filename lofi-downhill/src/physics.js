@@ -235,15 +235,43 @@ export function driveAI(r, dt, player, raceTime) {
   c.brake = r.speed > vt + 0.6 ? clamp((r.speed - vt) / 4, 0.2, 1) : 0;
 }
 
-// keep riders from overlapping
-export function separate(riders) {
+// rider-vs-rider contact: each bike is a capsule along its heading. Touching riders push apart, trade
+// momentum along the contact (the one riding into the other loses speed) and rub off speed while in contact.
+const BIKE_HALF = 0.62, BIKE_R = 0.36;
+function closestOnSegs(ax, az, bx, bz, cx, cz, dx, dz) {   // segments P(s)=A+s(B-A), Q(t)=C+t(D-C)
+  const ux = bx - ax, uz = bz - az, vx = dx - cx, vz = dz - cz, wx = ax - cx, wz = az - cz;
+  const a = ux * ux + uz * uz, b = ux * vx + uz * vz, c = vx * vx + vz * vz, d = ux * wx + uz * wz, e = vx * wx + vz * wz;
+  const den = a * c - b * b;
+  let s = den > 1e-6 ? Math.min(1, Math.max(0, (b * e - c * d) / den)) : 0;
+  let t = (b * s + e) / c;
+  if (t < 0) { t = 0; s = Math.min(1, Math.max(0, -d / a)); } else if (t > 1) { t = 1; s = Math.min(1, Math.max(0, (b - d) / a)); }
+  return [ax + ux * s, az + uz * s, cx + vx * t, cz + vz * t];
+}
+export function separate(riders, h = 0.012) {
   for (let i = 0; i < riders.length; i++) for (let j = i + 1; j < riders.length; j++) {
     const a = riders[i], b = riders[j];
-    if (a.crashT > 0 || b.crashT > 0) continue;
-    const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
-    if (d < 1.1 && d > 0.001 && Math.abs(a.pos.y - b.pos.y) < 1.2) {
-      const k = (1.1 - d) / d * 0.5;
-      a.pos.x -= dx * k; a.pos.z -= dz * k; b.pos.x += dx * k; b.pos.z += dz * k;
+    if (a.crashT > 0 || b.crashT > 0 || a.frozen || b.frozen) continue;
+    if (Math.abs(a.pos.y - b.pos.y) > 1.2) continue;
+    if ((b.pos.x - a.pos.x) ** 2 + (b.pos.z - a.pos.z) ** 2 > 9) continue;
+    const sa = Math.sin(a.heading) * BIKE_HALF, ca = Math.cos(a.heading) * BIKE_HALF;
+    const sb = Math.sin(b.heading) * BIKE_HALF, cb = Math.cos(b.heading) * BIKE_HALF;
+    const [px, pz, qx, qz] = closestOnSegs(a.pos.x - sa, a.pos.z - ca, a.pos.x + sa, a.pos.z + ca,
+      b.pos.x - sb, b.pos.z - cb, b.pos.x + sb, b.pos.z + cb);
+    let nx = qx - px, nz = qz - pz;
+    const d = Math.hypot(nx, nz), min = 2 * BIKE_R;
+    if (d >= min) continue;
+    if (d < 1e-4) { nx = Math.cos(a.heading); nz = -Math.sin(a.heading); } else { nx /= d; nz /= d; }
+    // push apart
+    const push = (min - d) * 0.5;
+    a.pos.x -= nx * push; a.pos.z -= nz * push; b.pos.x += nx * push; b.pos.z += nz * push;
+    // momentum exchange along the normal (equal masses, a little bounce)
+    const vr = (b.vel.x - a.vel.x) * nx + (b.vel.z - a.vel.z) * nz;
+    if (vr < 0) {
+      const jn = -(1 + 0.25) * vr * 0.5;
+      a.vel.x -= nx * jn; a.vel.z -= nz * jn; b.vel.x += nx * jn; b.vel.z += nz * jn;
     }
+    // rubbing: both lose speed while touching
+    const f = Math.exp(-0.9 * h);
+    a.vel.x *= f; a.vel.z *= f; b.vel.x *= f; b.vel.z *= f;
   }
 }
