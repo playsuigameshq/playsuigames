@@ -259,8 +259,38 @@
     if (rollDay()) progress();
   }
 
+  /* Marketplace: official Lofi the Yeti merch (same items as the Look Book) */
+  const SHOP = "https://shop.lofitheyeti.com/products/";
+  const MERCH = [
+    ["classic-hoodie", "Lofi Classic Oversized Hoodie", 75, "tops", "heavyweight-pure-cotton-handcrafted-monkey-wash-drop-shoulder-oversized-hoodie"],
+    ["cropped-hoodie", "Yeti Cropped Hoodie", 65, "tops", "essential-cropped-hoodie"],
+    ["fleece-jacket", "Lofi Full-Zip Fleece Jacket", 130, "tops", "lofi-fleece-full-zip-jacket"],
+    ["collegiate-sweatshirt", "Lofi Collegiate Sweatshirt", 75, "tops", "contrast-striped-lapel-collar-sweatshirt"],
+    ["soccer-jersey", "Lofi League Soccer Jersey", 90, "tops", "lofi-league-soccer-jersey", true],
+    ["yeti-beanie", "Lofi Yeti Mode Beanie", 36, "hats", "lofi-yeti-mode-beanie"],
+    ["rope-cap", "Lofi Classic Rope Cap", 39, "hats", "lofi-classic-rope-cap"],
+    ["five-panel-cap", "Lofi Five Panel Cap", 37.5, "hats", "five-panel-cap"],
+    ["mesh-shorts", "Yeti Mesh Shorts", 35, "bottoms", "yeti-mesh-shorts"],
+    ["slides", "Men's Slides", 60, "bottoms", "men-s-slides"],
+    ["sherpa-bag", "Lofi Sherpa Crossbody Bag", 29.95, "bags", "lofi-sherpa-bag"]
+  ].map(([k, name, price, cat, handle, limited]) => ({ k, name, price, cat, handle, limited }));
+  const CATS = [["all", "All"], ["tops", "Tops"], ["hats", "Hats"], ["bottoms", "Shorts & slides"], ["bags", "Bags"]];
+  const usd = (n) => "$" + n.toFixed(2);
+  $("look-strip").innerHTML = [1, 2, 3, 4, 5].map((i) => `<img src="/lofi/assets/looks/look${i}.webp" alt="" loading="lazy">`).join("");
+  $("shop-seg").innerHTML = CATS.map(([id, n]) => `<button type="button" data-cat="${id}" aria-pressed="${id === "all"}">${n}</button>`).join("");
+  function renderShop(cat) {
+    const list = MERCH.filter((m) => cat === "all" || m.cat === cat);
+    $("shop-sub").textContent = `${list.length} item${list.length === 1 ? "" : "s"} from the official shop`;
+    $("shop-grid").innerHTML = list.map((m) => `<li><a class="item" href="${SHOP + m.handle}" target="_blank" rel="noopener">
+      <span class="item-img"><img src="/lofi/assets/products/${m.k}.webp" alt="${m.name}" loading="lazy">${m.limited ? '<em class="tag">Limited</em>' : ""}</span>
+      <span class="item-name">${m.name}</span><span class="item-row"><b>${usd(m.price)}</b><span class="item-go">Shop ${icon("arrow")}</span></span></a></li>`).join("");
+  }
+  renderShop("all");
+  $("shop-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return;
+    all("#shop-seg button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderShop(b.dataset.cat); });
+
   /* Pages */
-  const VIEWS = ["dashboard", "games", "leaderboard", "rewards"];
+  const VIEWS = ["dashboard", "games", "leaderboard", "rewards", "marketplace"];
   let jumpTo = null;
   function show() {
     const id = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
@@ -307,7 +337,8 @@
   const searchBox = $("search"), help = $("help");
   const INDEX = GAMES.map((g) => ({ n: g.name, k: "Game", go() { location.hash = g.live ? "games" : "dashboard"; pickGame(g.id); } }))
     .concat(QUESTS.map((q) => ({ n: q.name, k: "Quest", go() { jumpTo = "quests-card"; if (location.hash === "#dashboard" || !location.hash) show(); else location.hash = "dashboard"; } })))
-    .concat(PLAYERS.map((p) => ({ n: p.name, k: "Player", go() { location.hash = "leaderboard"; } })));
+    .concat(PLAYERS.map((p) => ({ n: p.name, k: "Player", go() { location.hash = "leaderboard"; } })))
+    .concat(MERCH.map((m) => ({ n: m.name, k: "Merch", go() { location.hash = "marketplace"; } })));
   function results() {
     const q = $("search-input").value.trim().toLowerCase();
     const hits = INDEX.filter((r) => (r.n + " " + r.k).toLowerCase().includes(q)).slice(0, q ? 8 : 5);

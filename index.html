@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261230t">
+<link rel="stylesheet" href="styles.css?v=20261230u">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Sui Games">
 <meta property="og:title" content="Play Sui Games: free 3D games with Lofi the Yeti">
@@ -71,7 +71,7 @@
         <a href="#games" data-tab="games">Games</a>
         <a href="#leaderboard" data-tab="leaderboard">Leaderboard</a>
         <a href="#rewards" data-tab="rewards">Rewards</a>
-        <a href="/lofi/">Marketplace</a>
+        <a href="#marketplace" data-tab="marketplace">Marketplace</a>
       </nav>
       <div class="top-actions">
         <button type="button" class="round" id="search-open" aria-label="Search"><svg><use href="#i-search"/></svg></button>
@@ -243,6 +243,31 @@
         </section>
       </section>
 
+      <!-- Marketplace -->
+      <section class="view" id="view-marketplace" aria-labelledby="h-market" hidden>
+        <div class="title-row">
+          <h1 id="h-market">Marketplace</h1>
+          <div class="countdown" data-countdown></div>
+        </div>
+        <section class="card lookbook" aria-labelledby="h-look">
+          <div class="lookbook-text">
+            <p class="kicker">Lofi Look Book</p>
+            <h2 id="h-look">Try the look</h2>
+            <p>Five outfits from the official Lofi the Yeti shop. Open a look, tap any piece and pick your size.</p>
+            <a class="btn light" href="/lofi/">Open the Look Book</a>
+          </div>
+          <div class="lookbook-strip" id="look-strip" aria-hidden="true"></div>
+        </section>
+        <section class="card shop" aria-labelledby="h-shop">
+          <div class="card-head">
+            <div><h2 id="h-shop">Lofi merch</h2><p class="sub" id="shop-sub"></p></div>
+            <div class="seg" role="group" aria-label="Filter merch" id="shop-seg"></div>
+          </div>
+          <ul class="shop-grid" id="shop-grid"></ul>
+          <p class="shop-note">Prices in USD from shop.lofitheyeti.com. Each item opens the official Lofi shop, where checkout happens.</p>
+        </section>
+      </section>
+
       <!-- Rewards -->
       <section class="view" id="view-rewards" aria-labelledby="h-rewards" hidden>
         <div class="title-row">
@@ -292,6 +317,6 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=20261230t"></script>
+<script src="app.js?v=20261230u"></script>
 </body>
 </html>
