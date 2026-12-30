@@ -315,29 +315,25 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 9
 .status a { color: inherit; text-decoration: underline; font-weight: 700; }
 .amt.ready { color: #10795a; } .amt.got { color: var(--ink-2); }
 .pool-facts { margin: 4px 0 12px; }
-.pool-hero { grid-column: 1 / -1; position: relative; overflow: hidden; color: #0f3554; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 32px; align-items: center;
-  background: radial-gradient(520px 280px at 90% -20%, rgba(255, 255, 255, .95), transparent 65%), radial-gradient(420px 260px at 0% 120%, rgba(150, 214, 250, .75), transparent 70%), linear-gradient(135deg, #f2fbff 0%, #d4efff 45%, #a9dcfa 100%);
-  border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 26px 50px -26px rgba(46, 140, 210, .6), inset 0 1px 0 #fff; }
-.pool-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+.pool-hero { grid-column: 1 / -1; position: relative; overflow: hidden; color: #fff; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 32px; align-items: center;
+  background: radial-gradient(520px 280px at 90% -20%, rgba(255, 255, 255, .25), transparent 65%), var(--grad); box-shadow: 0 26px 50px -26px rgba(74, 108, 240, .8); }
+.pool-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .6;
   background: radial-gradient(2px 2px at 12% 22%, #fff 60%, transparent 61%), radial-gradient(3px 3px at 38% 78%, #fff 60%, transparent 61%), radial-gradient(2px 2px at 62% 18%, #fff 60%, transparent 61%), radial-gradient(3px 3px at 82% 64%, #fff 60%, transparent 61%), radial-gradient(2px 2px at 26% 56%, #fff 60%, transparent 61%), radial-gradient(2px 2px at 70% 88%, #fff 60%, transparent 61%); }
-.pool-hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; border: 36px solid rgba(255, 255, 255, .45); pointer-events: none; }
+.pool-hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; border: 36px solid rgba(255, 255, 255, .12); pointer-events: none; }
 .pool-hero .kicker { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-.live-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .75); color: #0f3554; border-radius: 99px; padding: 5px 11px; font-size: 13px; font-weight: 700; }
-.pool-hero h2 { font-size: 18px; color: #1d5f8f; }
-.pool-big { font-size: clamp(56px, 9vw, 104px); font-weight: 800; letter-spacing: -.05em; line-height: 1; margin: 4px 0 8px; color: #0b3a5e;
-  background: linear-gradient(180deg, #0f4a76, #1f7fc0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.pool-big small { font-size: .3em; letter-spacing: 0; margin-left: 10px; -webkit-text-fill-color: #1d5f8f; }
-.pool-sub { font-weight: 600; color: #2a5f86; max-width: 34ch; }
+.live-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .2); border-radius: 99px; padding: 5px 11px; font-size: 13px; font-weight: 700; }
+.pool-hero h2 { font-size: 18px; opacity: .95; }
+.pool-big { font-size: clamp(56px, 9vw, 104px); font-weight: 800; letter-spacing: -.05em; line-height: 1; margin: 4px 0 8px; text-shadow: 0 6px 24px rgba(20, 30, 120, .3); }
+.pool-big small { font-size: .3em; letter-spacing: 0; margin-left: 10px; opacity: .9; }
+.pool-sub { font-weight: 600; opacity: .92; max-width: 34ch; }
 .pool-side { display: grid; gap: 16px; position: relative; z-index: 1; }
 .pool-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.pool-stats div { background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .95); border-radius: 18px; padding: 14px 14px 12px; backdrop-filter: blur(4px); }
-.pool-stats dt { font-size: 13px; color: #2a5f86; }
-.pool-stats dd { font-size: 22px; font-weight: 800; margin-top: 2px; white-space: nowrap; color: #0b3a5e; }
+.pool-stats div { background: rgba(255, 255, 255, .16); border-radius: 18px; padding: 14px 14px 12px; backdrop-filter: blur(4px); }
+.pool-stats dt { font-size: 13px; opacity: .9; }
+.pool-stats dd { font-size: 22px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
 .pool-acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.pool-hero .btn.light { background: linear-gradient(135deg, #2f9be6, #4f6fe8); color: #fff; box-shadow: 0 10px 22px -10px rgba(47, 120, 220, .8); }
-.pool-hero .btn.light:hover { filter: brightness(1.06); }
-.pool-hero .btn.ghost { background: rgba(255, 255, 255, .75); color: #0f3554; }
-.pool-hero .btn.ghost:hover { background: #fff; }
+.pool-hero .btn.ghost { background: rgba(255, 255, 255, .18); color: #fff; }
+.pool-hero .btn.ghost:hover { background: rgba(255, 255, 255, .28); }
 @media (max-width: 760px) { .pool-hero { grid-template-columns: 1fr; } .pool-stats dd { font-size: 18px; } }
 .pool-facts dd { font-size: 18px; }
 .fine { color: var(--ink-2); font-size: 13px; line-height: 1.5; }
@@ -528,19 +524,3 @@ dialog .close:hover { background: var(--brand); }
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
 
-/* Rewards address card: icy like the pool above it */
-.pot.wallet { color: var(--ink); background: radial-gradient(420px 240px at 100% 0%, rgba(214, 239, 255, .9), transparent 70%), linear-gradient(160deg, #ffffff 0%, #eef8ff 100%);
-  border: 1px solid #dcefff; box-shadow: 0 22px 44px -28px rgba(46, 140, 210, .45); }
-.pot.wallet h2 { color: #0b3a5e; }
-.pot.wallet p { color: #3c6688; }
-.wallet .addr { background: #e3f3ff; color: #0f3554; }
-.wallet .bal { color: #0b3a5e; }
-.wallet .bal small { color: #3c6688; opacity: 1; }
-.wallet .linkish, .wallet a:not(.btn) { color: #1f7fc0; }
-.wallet .btn.ghost { background: #e3f3ff; color: #0f3554; }
-.wallet .btn.ghost:hover { background: #d1ebff; }
-.wallet .btn.light { background: linear-gradient(135deg, #2f9be6, #4f6fe8); color: #fff; box-shadow: 0 10px 22px -10px rgba(47, 120, 220, .8); }
-.wallet .hint { color: #3c6688; opacity: 1; }
-.wallet .err-line { color: #c2412f; }
-.addr-form input { background: #f4faff; border: 1px solid #cfe7fb; }
-.addr-form input:focus { outline-color: rgba(47, 155, 230, .35); }
