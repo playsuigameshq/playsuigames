@@ -1,0 +1,10 @@
+{
+  "name": "lofi-snowball",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --alias:three/addons=three/examples/jsm --outfile=game.js",
+    "dev": "esbuild src/main.js --bundle --format=iife --target=es2019 --alias:three/addons=three/examples/jsm --outfile=game.js --watch"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

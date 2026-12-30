@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lofi Snowball Fight | Play Sui Games</title>
+<meta name="description" content="Lofi Snowball Fight: team up with Lofi the Yeti for a 3 vs 3 snowball battle. Hide behind snow forts, charge your throws and scoop more snow. Free in your browser, works on phones.">
+<meta property="og:title" content="Lofi Snowball Fight">
+<meta property="og:description" content="3 vs 3 snowball battle with Lofi the Yeti. Free in your browser.">
+<meta property="og:image" content="thumb.jpg">
+<link rel="icon" href="../favicon.png">
+<style>
+  :root { --glass:rgba(12,24,40,.55); --line:rgba(255,255,255,.18); --blue:#29a8f6; --red:#ff5a4f; --acc:#8fe0ff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#c9d9ea; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none; }
+  #game { position:fixed; inset:0; }
+  .hidden { display:none !important; }
+  /* start + end screens */
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; z-index:20;
+    background:linear-gradient(180deg, rgba(8,18,32,.15), rgba(8,18,32,.68)); }
+  .tag { font-size:12px; letter-spacing:.24em; padding:6px 14px; border:1px solid var(--line); border-radius:99px; background:rgba(255,255,255,.1); }
+  h1 { margin:.35em 0 .1em; font-size:clamp(42px,9vw,88px); line-height:.95; font-weight:900; letter-spacing:-.02em;
+    background:linear-gradient(180deg,#fff,#d8efff 55%,#8cc8ff); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 8px 30px rgba(0,0,0,.2); }
+  h1 span { display:block; font-size:.4em; letter-spacing:.3em; color:var(--acc); -webkit-text-fill-color:var(--acc); }
+  .sub { max-width:560px; font-size:15px; line-height:1.55; background:var(--glass); border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin:14px 0 20px; backdrop-filter:blur(8px); }
+  .sub .vs { display:flex; justify-content:center; gap:10px; margin-top:10px; font-weight:800; font-size:13px; letter-spacing:.06em; }
+  .sub .vs b { padding:4px 12px; border-radius:99px; }
+  .btn { font:800 20px system-ui; letter-spacing:.12em; padding:16px 54px; border-radius:16px; border:0; color:#06202e; cursor:pointer;
+    background:linear-gradient(180deg,#bdf0ff,#4cc3f5); box-shadow:0 6px 0 #1b7fae, 0 14px 30px rgba(0,0,0,.3); }
+  .btn:active { transform:translateY(3px); box-shadow:0 3px 0 #1b7fae, 0 8px 20px rgba(0,0,0,.3); }
+  .btn:disabled { filter:grayscale(.6) brightness(.85); cursor:wait; }
+  #loadwrap { width:260px; height:6px; border-radius:6px; background:rgba(255,255,255,.2); margin-top:18px; overflow:hidden; }
+  #loadbar { height:100%; width:0; background:linear-gradient(90deg,var(--acc),#fff); transition:width .2s; }
+  #loadtxt, #bestTxt { font-size:12px; opacity:.85; margin-top:8px; min-height:1em; }
+  #keysTxt { font-size:12px; opacity:.8; margin-top:14px; max-width:560px; line-height:1.5; }
+  #back { position:fixed; top:14px; left:16px; z-index:30; color:#fff; text-decoration:none; font-size:13px; opacity:.9; text-shadow:0 1px 4px rgba(0,0,0,.4); }
+  #endTitle { font-size:clamp(48px,10vw,96px); font-weight:900; margin:0; letter-spacing:-.02em; text-shadow:0 6px 30px rgba(0,0,0,.35); }
+  #endTitle.win { color:#bff1ff; } #endTitle.lose { color:#ffc2bd; } #endTitle.draw { color:#fff; }
+  #endScore { font-size:44px; font-weight:900; margin:6px 0 14px; }
+  #endScore .blue { color:var(--blue); } #endScore .red { color:var(--red); } #endScore span { opacity:.6; margin:0 10px; }
+  #endStats { display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; justify-content:center; }
+  #endStats div { background:var(--glass); border:1px solid var(--line); border-radius:14px; padding:10px 16px; min-width:92px; }
+  #endStats b { display:block; font-size:26px; } #endStats small { font-size:11px; opacity:.75; letter-spacing:.1em; text-transform:uppercase; }
+  #endBest { font-size:12px; opacity:.8; margin-bottom:18px; }
+  .links { margin-top:14px; font-size:13px; } .links a { color:#fff; opacity:.85; }
+  /* HUD */
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:10; }
+  .panel { position:absolute; background:var(--glass); border:1px solid var(--line); border-radius:14px; backdrop-filter:blur(6px); }
+  #scoreBox { top:10px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; padding:6px 14px; }
+  #scoreBox .s { font-size:30px; font-weight:900; min-width:40px; text-align:center; font-variant-numeric:tabular-nums; line-height:1; }
+  #s_blue { color:var(--blue); } #s_red { color:var(--red); }
+  #clockWrap { text-align:center; } #clock { font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #clock.low { color:#ffb3ad; } #clockWrap small { display:block; font-size:9px; opacity:.7; letter-spacing:.12em; }
+  #myBox { left:12px; bottom:calc(12px + env(safe-area-inset-bottom)); padding:8px 12px; }
+  body.mobile #myBox { left:50%; transform:translateX(-50%); bottom:auto; top:66px; padding:5px 10px; display:flex; gap:12px; align-items:center; }
+  #hp, #ammo { display:flex; gap:5px; align-items:center; }
+  #hp i { width:18px; height:18px; display:block; background:rgba(255,255,255,.2); clip-path:path('M9 16 L2 9 A4 4 0 0 1 9 3 A4 4 0 0 1 16 9 Z'); }
+  #hp i.on { background:#ff6b78; }
+  #ammo { margin-top:6px; } body.mobile #ammo { margin-top:0; }
+  #ammo i { width:15px; height:15px; border-radius:50%; display:block; background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.35); }
+  #ammo i.on { background:radial-gradient(circle at 35% 30%,#fff,#dbe9f7 60%,#a8bfd8); border-color:#fff; }
+  .bump { animation:bump .25s; } @keyframes bump { 40% { transform:scale(1.25); } }
+  #scoreBox .s.bump { animation:bump .3s; }
+  #cross { position:absolute; left:50%; top:46%; width:22px; height:22px; margin:-11px 0 0 -11px; }
+  #cross:before, #cross:after { content:""; position:absolute; background:rgba(255,255,255,.9); box-shadow:0 0 3px rgba(0,0,0,.5); }
+  #cross:before { left:10px; top:2px; width:2px; height:18px; } #cross:after { top:10px; left:2px; height:2px; width:18px; }
+  #hitmark { position:absolute; left:50%; top:46%; width:34px; height:34px; margin:-17px 0 0 -17px; opacity:0; }
+  #hitmark:before, #hitmark:after { content:""; position:absolute; left:16px; top:0; width:2px; height:34px; background:#fff; transform:rotate(45deg); }
+  #hitmark:after { transform:rotate(-45deg); }
+  #hitmark.bump { animation:hm .35s; } #hitmark.ko:before, #hitmark.ko:after { background:#ffd86b; }
+  @keyframes hm { 0% { opacity:1; transform:scale(1.4); } 100% { opacity:0; transform:scale(1); } }
+  #charge { position:absolute; left:50%; top:calc(46% + 26px); width:90px; height:6px; margin-left:-45px; border-radius:6px; background:rgba(0,0,0,.35); overflow:hidden; opacity:0; transition:opacity .1s; }
+  #chargeFill { height:100%; width:0; background:linear-gradient(90deg,#bdf0ff,#fff 70%,#ffd86b); }
+  #scoopRing { position:absolute; left:50%; top:calc(46% + 40px); width:44px; height:44px; margin-left:-22px; border-radius:50%; opacity:0;
+    background:conic-gradient(#bdf0ff calc(var(--p,0)*1%), rgba(255,255,255,.18) 0); -webkit-mask:radial-gradient(circle, transparent 15px, #000 16px); mask:radial-gradient(circle, transparent 15px, #000 16px); }
+  #scoopHint { position:absolute; left:50%; top:calc(46% + 44px); transform:translateX(-50%); font-weight:800; font-size:14px; padding:6px 14px; border-radius:99px; background:rgba(12,24,40,.6); animation:blink 1s infinite; white-space:nowrap; }
+  @keyframes blink { 50% { opacity:.55; } }
+  #feed { position:absolute; top:62px; right:12px; display:flex; flex-direction:column; gap:4px; align-items:flex-end; }
+  body.mobile #feed { top:110px; }
+  .feedItem { background:var(--glass); border-radius:10px; padding:4px 10px; font-size:13px; animation:fin .2s; }
+  .feedItem span { opacity:.8; margin:0 4px; }
+  @keyframes fin { from { transform:translateX(20px); opacity:0; } }
+  #dmg { position:absolute; inset:0; box-shadow:inset 0 0 120px rgba(190,230,255,.95); opacity:0; }
+  #dmg.bump { animation:dmg .5s; } @keyframes dmg { 0% { opacity:1; } 100% { opacity:0; } }
+  #down { position:absolute; left:50%; top:30%; transform:translateX(-50%); text-align:center; font-weight:800; font-size:20px; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+  #downT { display:block; font-size:54px; }
+  #btnMute { pointer-events:auto; position:absolute; top:12px; right:12px; width:40px; height:40px; border-radius:12px; border:1px solid var(--line); background:var(--glass); color:#fff; font-size:18px; }
+  #lockHint { pointer-events:auto; position:absolute; left:50%; top:60%; transform:translateX(-50%); padding:10px 18px; border-radius:12px; background:rgba(12,24,40,.7); font-weight:700; cursor:pointer; }
+  #toast { position:fixed; top:32%; left:50%; transform:translate(-50%,-50%) scale(.9); font-size:22px; font-weight:800; padding:10px 22px; border-radius:14px; background:var(--glass);
+    opacity:0; transition:opacity .15s, transform .15s; pointer-events:none; z-index:15; white-space:nowrap; }
+  #toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  #toast.big { font-size:72px; background:none; text-shadow:0 4px 20px rgba(0,0,0,.4); }
+  #fps { position:fixed; bottom:6px; right:8px; font-size:11px; opacity:.7; z-index:12; }
+  /* touch */
+  #moveZone { position:fixed; left:0; top:110px; bottom:0; width:45vw; touch-action:none; pointer-events:auto; }
+  #lookZone { position:fixed; right:0; top:110px; bottom:0; width:55vw; touch-action:none; pointer-events:auto; }
+  #moveHint { position:absolute; left:22px; bottom:calc(30px + env(safe-area-inset-bottom)); font-size:12px; font-weight:700; color:rgba(255,255,255,.8); background:rgba(12,24,40,.35); padding:7px 12px; border-radius:99px; transition:opacity .3s; }
+  #moveZone.active #moveHint { opacity:0; }
+  #stickBase { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:2px solid rgba(255,255,255,.4); background:rgba(12,24,40,.25); display:none; }
+  #stickKnob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(255,255,255,.75); }
+  .tbtn { pointer-events:auto; position:fixed; border-radius:50%; border:2px solid rgba(255,255,255,.45); background:rgba(12,24,40,.45); color:#fff; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; backdrop-filter:blur(4px); touch-action:none; font-size:26px; line-height:1; }
+  .tbtn small { font-size:9px; letter-spacing:.08em; margin-top:3px; opacity:.85; }
+  .tbtn.on { background:rgba(76,195,245,.7); border-color:#fff; }
+  .tbtn.dim { opacity:.45; }
+  .tbtn.pulse { animation:pulse 0.9s infinite; border-color:#bdf0ff; }
+  @keyframes pulse { 50% { transform:scale(1.1); background:rgba(76,195,245,.55); } }
+  #btnThrow { right:calc(22px + env(safe-area-inset-right)); bottom:calc(34px + env(safe-area-inset-bottom)); width:92px; height:92px; }
+  #btnScoop { right:calc(126px + env(safe-area-inset-right)); bottom:calc(24px + env(safe-area-inset-bottom)); width:66px; height:66px; font-size:22px; }
+  #btnJump { right:calc(40px + env(safe-area-inset-right)); bottom:calc(142px + env(safe-area-inset-bottom)); width:56px; height:56px; font-size:20px; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<a id="back" href="/">← Play Sui Games</a>
+
+<div id="start" class="screen">
+  <div class="tag">PLAY SUI GAMES · 3 VS 3</div>
+  <h1>Lofi<span>SNOWBALL FIGHT</span></h1>
+  <div class="sub">
+    Team up with Lofi the Yeti and hit the red team with snowballs. Hide behind the snow forts, hold to charge a longer throw, and scoop up more snow when you run out.
+    Three hits knock a player down for a few seconds. First team to <b>25 hits</b>, or the most hits after <b>3 minutes</b>, wins.
+    <div class="vs"><b style="background:var(--blue)">LOFI · MAX · RINA</b><b style="background:var(--red)">DUSTY · CORAL · BJORN</b></div>
+  </div>
+  <button id="play" class="btn" disabled>LOADING…</button>
+  <div id="loadwrap"><div id="loadbar"></div></div>
+  <div id="loadtxt"></div>
+  <div id="bestTxt"></div>
+  <div id="keysTxt"></div>
+</div>
+
+<div id="end" class="screen hidden">
+  <h2 id="endTitle">Victory!</h2>
+  <div id="endScore"></div>
+  <div id="endStats"></div>
+  <div id="endBest"></div>
+  <button id="again" class="btn">PLAY AGAIN</button>
+  <div class="links"><a href="/">More games</a></div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="scoreBox" class="panel">
+    <div id="s_blue" class="s">0</div>
+    <div id="clockWrap"><div id="clock">3:00</div><small>FIRST TO 25</small></div>
+    <div id="s_red" class="s">0</div>
+  </div>
+  <div id="myBox" class="panel"><div id="hp"></div><div id="ammo"></div></div>
+  <div id="cross"></div><div id="hitmark"></div>
+  <div id="charge"><div id="chargeFill"></div></div>
+  <div id="scoopRing"></div>
+  <div id="scoopHint" class="hidden">Out of snow! Hold <span class="pcOnly">E</span><span class="mOnly">🤲</span> to scoop</div>
+  <div id="feed"></div>
+  <div id="dmg"></div>
+  <div id="down" class="hidden">Knocked down!<span id="downT">3</span></div>
+  <button id="btnMute">🔊</button>
+  <div id="lockHint" class="hidden">Click to aim with the mouse</div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="moveZone"><div id="moveHint">Drag here to move</div><div id="stickBase"><div id="stickKnob"></div></div></div>
+  <div id="lookZone"></div>
+  <div id="btnThrow" class="tbtn">❄<small>THROW</small></div>
+  <div id="btnScoop" class="tbtn">🤲<small>SCOOP</small></div>
+  <div id="btnJump" class="tbtn">⤒</div>
+</div>
+<div id="toast"></div>
+<div id="fps"></div>
+<style> .mOnly { display:none; } body.mobile .mOnly { display:inline; } body.mobile .pcOnly { display:none; } </style>
+<script src="game.js?v=20261231a"></script>
+</body>
+</html>

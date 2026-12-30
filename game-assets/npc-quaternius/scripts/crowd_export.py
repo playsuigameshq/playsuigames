@@ -1,10 +1,10 @@
-# Export lightweight spectator GLBs for Lofi Downhill: keep only the Idle and Victory (cheer) clips.
+# Export lightweight character GLBs that keep only some clips (default: Idle and Victory, the Lofi Downhill crowd).
 # blender -b -P crowd_export.py -- Casual_Female Chef_Male ...
 import bpy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'glb')
-OUT = os.path.join(HERE, '..', '..', '..', 'lofi-downhill', 'assets', 'crowd')
-KEEP = {'Idle', 'Victory'}
+OUT = os.environ.get('OUT') or os.path.join(HERE, '..', '..', '..', 'lofi-downhill', 'assets', 'crowd')
+KEEP = set(os.environ.get('KEEP', 'Idle,Victory').split(','))   # e.g. KEEP=Idle,Run,Walk OUT=dir
 names = sys.argv[sys.argv.index('--') + 1:]
 os.makedirs(OUT, exist_ok=True)
 for name in names:

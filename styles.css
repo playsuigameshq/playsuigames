@@ -216,7 +216,8 @@ a.row:hover .sq { transform: rotate(-6deg) scale(1.05); }
 .btn.light:hover { background: var(--lav); }
 
 /* Games */
-.arcade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; }
+.arcade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.games-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .side { display: flex; flex-direction: column; gap: 24px; }
 .stage { position: relative; height: clamp(420px, 62vh, 640px); border-radius: 22px; overflow: hidden; background: #f1f0fb; user-select: none; -webkit-user-select: none; }
 .stage canvas { width: 100%; height: 100%; display: block; touch-action: none; }
@@ -362,7 +363,7 @@ dialog .close:hover { background: var(--ink); }
   .feature { min-height: 154px; }
   .chart { height: 240px; }
   .side { display: flex; gap: 16px; }
-  .arcade { gap: 16px; }
+  .arcade, .games-col { gap: 16px; }
   .ski-card { padding: 14px; }
   .ski-card .card-head { padding: 6px 6px 0; }
   .stage { height: min(66vh, 560px); }
@@ -401,3 +402,6 @@ dialog .close:hover { background: var(--ink); }
 .dh-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
 .dh-stage .overlay { background: linear-gradient(180deg, rgba(20, 18, 40, 0) 40%, rgba(20, 18, 40, .35)); }
 .dh-stage:hover img { transform: scale(1.03); }
+.snow-stage .overlay { place-items: end end; }
+@media (max-width: 560px) { .snow-stage .overlay { place-items: end center; } }
+.snow-stage img { object-position: 40% center; }

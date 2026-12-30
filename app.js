@@ -5,9 +5,9 @@
   const LAUNCH = Date.UTC(2026, 11, 27, 0, 0, 0); // 27 December 2026, 00:00 UTC
 
   const GAMES = [
-    { id: "ski", name: "Lofi Downhill", tint: "lav", line: "#8371e6", text: "Race Lofi down a snowy mountain trail against five riders.", date: "27 Dec 2026", crew: ["miko", "tala", "juno"],
+    { id: "ski", live: true, name: "Lofi Downhill", tint: "lav", line: "#8371e6", text: "Race Lofi down a snowy mountain trail against five riders.", date: "27 Dec 2026", crew: ["miko", "tala", "juno"],
       score: [2140, 1480, 1620, 1390, 1910, 2320, 2610], runs: [21, 12, 14, 11, 17, 24, 28] },
-    { id: "snow", name: "Snowball Toss", tint: "sky", line: "#3f9de6", text: "Aim, throw and knock down the ice towers.", date: "27 Dec 2026", crew: ["pema", "oskar", "noor"],
+    { id: "snow", live: true, name: "Lofi Snowball Fight", tint: "sky", line: "#3f9de6", text: "Team up with Lofi for a 3 vs 3 snowball battle.", date: "31 Dec 2026", crew: ["pema", "oskar", "noor"],
       score: [1240, 1110, 870, 1290, 1180, 1420, 1760], runs: [14, 11, 8, 13, 12, 16, 20] },
     { id: "stack", name: "Glacier Stack", tint: "mint", line: "#2fb286", text: "Drop each ice block and build the tallest glacier.", date: "27 Dec 2026", crew: ["juno", "noor", "miko"],
       score: [690, 520, 740, 610, 480, 830, 1020], runs: [8, 5, 9, 7, 5, 10, 13] }
@@ -96,7 +96,7 @@
   let game = "ski", metric = "score", hidden = new Set(), day = new Date().getDay();
   const meta = (g) => `<span class="meta"><span class="chip">${icon("cal")}${g.date}</span><span class="stack">${g.crew.map((c) => `<span class="av">${avatar(c)}</span>`).join("")}</span></span>`;
   $("features").innerHTML = GAMES.map((g) => `<button type="button" class="feature ${g.tint}" data-game="${g.id}" aria-pressed="${g.id === game}"><h3>${g.name}</h3><p>${g.text}</p><span class="go">${icon("arrow")}</span>${meta(g)}</button>`).join("");
-  $("coming").innerHTML = GAMES.slice(1).map((g) => `<div class="feature ${g.tint}"><h3>${g.name}</h3><p>${g.text}</p>${meta(g)}</div>`).join("");
+  $("coming").innerHTML = GAMES.filter((g) => !g.live).map((g) => `<div class="feature ${g.tint}"><h3>${g.name}</h3><p>${g.text}</p>${meta(g)}</div>`).join("");
 
   function pickGame(id) {
     game = id; hidden.delete(id);
@@ -300,7 +300,7 @@
   $("unread").classList.toggle("read", save.read);
 
   const searchBox = $("search"), help = $("help");
-  const INDEX = GAMES.map((g) => ({ n: g.name, k: "Game", go() { location.hash = g.id === "ski" ? "games" : "dashboard"; pickGame(g.id); } }))
+  const INDEX = GAMES.map((g) => ({ n: g.name, k: "Game", go() { location.hash = g.live ? "games" : "dashboard"; pickGame(g.id); } }))
     .concat(QUESTS.map((q) => ({ n: q.name, k: "Quest", go() { jumpTo = "quests-card"; if (location.hash === "#dashboard" || !location.hash) show(); else location.hash = "dashboard"; } })))
     .concat(PLAYERS.map((p) => ({ n: p.name, k: "Player", go() { location.hash = "leaderboard"; } })));
   function results() {
