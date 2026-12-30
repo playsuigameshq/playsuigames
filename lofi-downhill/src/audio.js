@@ -1,5 +1,32 @@
 // Fully procedural audio for Lofi Downhill (no audio files).
+import { Music } from './music.js';
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
+
+// "Trail Rush" - feel-good indie funk, 116 BPM, B minor. Bm7 - Gmaj7 - Dmaj7 - A6
+const SONG = {
+  bpm: 116, swing: 0.1, gain: 1, rev: 0.22,
+  chords: [
+    { root: 47, notes: [57, 62, 66, 69] }, { root: 43, notes: [59, 62, 66, 67] },
+    { root: 50, notes: [57, 61, 62, 66] }, { root: 45, notes: [57, 61, 64, 66] },
+  ],
+  stabInst: 'rhodes', stabs: [[0, 3, 0.08], [6, 1.5, 0.065], [10, 1.5, 0.065], [13, 2, 0.055]],
+  bass: [[0, 0, 2], [3, 0, 1], [6, 12, 1], [8, 0, 1.5], [10, 7, 1], [11, 0, 1], [14, 12, 1]], bassVel: 0.13,
+  kick: [0, 4, 8, 12], clap: [4, 12], clapVel: 0.09, hat: [2, 6, 10, 14], hatVel: 0.035,
+  pad: false, padVel: 0,
+  leadInst: 'softLead', leadVel: 0.13,
+  lead: [
+    [[0, 78, 3], [3, 76, 1], [4, 74, 2], [6, 76, 2], [8, 71, 4], [14, 74, 2]],
+    [[0, 76, 3], [3, 74, 1], [4, 71, 2], [6, 74, 4], [12, 69, 2], [14, 71, 2]],
+    [[0, 74, 2], [2, 76, 2], [4, 78, 3], [7, 81, 1], [8, 78, 4], [12, 76, 2], [14, 74, 2]],
+    [[0, 76, 6], [8, 73, 2], [10, 74, 2], [12, 76, 4]],
+    [[0, 78, 3], [3, 76, 1], [4, 74, 2], [6, 76, 2], [8, 71, 4], [14, 74, 2]],
+    [[0, 76, 3], [3, 74, 1], [4, 71, 2], [6, 74, 4], [12, 69, 2], [14, 71, 2]],
+    [[0, 81, 3], [3, 78, 1], [4, 81, 2], [6, 83, 4], [10, 81, 2], [12, 78, 4]],
+    [[0, 76, 4], [4, 78, 2], [6, 76, 2], [8, 73, 4], [12, 76, 4]],
+  ],
+  arp: { inst: 'pluck', every: 2, pattern: [0, 1, 2, 3, 4, 3, 2, 1], oct: 0, vel: 0.07 },
+};
+
 
 export class AudioEngine {
   constructor() { this.ctx = null; this.started = false; this.muted = false; this.birdT = 3; this.bumpT = 0; this.layers = 1; }
@@ -16,13 +43,12 @@ export class AudioEngine {
     this.reverb = ctx.createConvolver(); this.reverb.buffer = this.impulse(2.2, 2.6);
     this.revSend = ctx.createGain(); this.revSend.gain.value = 0.4; this.revSend.connect(this.reverb); this.reverb.connect(this.master);
     this.musicBus = ctx.createGain(); this.musicBus.gain.value = 0;
-    const mlp = ctx.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 5200;
+    const mlp = ctx.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 9000;
     this.musicBus.connect(mlp); mlp.connect(this.master);
     this.ambBus = ctx.createGain(); this.ambBus.gain.value = 0.9; this.ambBus.connect(this.master);
     this.sfxBus = ctx.createGain(); this.sfxBus.gain.value = 1.0; this.sfxBus.connect(this.master);
     this.white = this.noise('white', 3); this.brown = this.noise('brown', 4);
     this.gravel = this.grains(3); this.hub = this.freehub();
-    this.crackle = this.vinyl(4);
     this.setupLoops(); this.setupMusic();
     this.musicBus.gain.setTargetAtTime(0.42, ctx.currentTime, 1.2);
   }
@@ -94,84 +120,9 @@ export class AudioEngine {
     this.squeal.start(); sq2.start();
   }
 
-  // ---------- music ----------
-  setupMusic() {
-    const ctx = this.ctx;
-    this.musicIn = this.gain(1); this.musicIn.connect(this.musicBus);
-    this.chain(this.loop(this.crackle), this.filt('highpass', 900), this.gain(0.5), this.musicBus);
-    this.delay = ctx.createDelay(1.5); this.delay.delayTime.value = 0.51;
-    const fb = this.gain(0.32), dl = this.filt('lowpass', 2400);
-    this.delay.connect(dl); dl.connect(fb); fb.connect(this.delay); dl.connect(this.musicIn);
-    this.musicRev = this.gain(0.3); this.musicRev.connect(this.revSend);
-    this.bpm = 88; this.stepN = 0; this.nextTime = ctx.currentTime + 0.3;
-    // Am9 - Fmaj7 - Cmaj7 - G6
-    this.chords = [
-      { root: 45, notes: [55, 59, 60, 64] }, { root: 41, notes: [57, 60, 64, 65] },
-      { root: 48, notes: [55, 59, 62, 64] }, { root: 43, notes: [55, 59, 62, 64] },
-    ];
-    this.scale = [69, 72, 74, 76, 79, 81, 84];
-    this.timer = setInterval(() => this.schedule(), 25);
-  }
-  setLayers(n) { this.layers = n; }
-  schedule() {
-    const ctx = this.ctx, e = 60 / this.bpm / 2;
-    while (this.nextTime < ctx.currentTime + 0.15) {
-      const s = this.stepN % 8, bar = Math.floor(this.stepN / 8), ch = this.chords[bar % 4];
-      const t = this.nextTime + (s % 2 ? e * 0.14 : 0);
-      if (s === 0) this.chord(t, ch.notes, 0.09, e * 7.4);
-      if (s === 5 && Math.random() < 0.5) this.chord(t, ch.notes.slice(1), 0.045, e * 2.5);
-      if (s === 0) this.bass(t, ch.root, e * 2.6);
-      if (s === 3) this.bass(t, ch.root + 12, e * 0.9);
-      if (s === 4) this.bass(t, ch.root + 7, e * 1.8);
-      if (this.layers >= 1) {
-        if (s === 0 || s === 4 || (s === 3 && Math.random() < 0.4) || (s === 7 && Math.random() < 0.25)) this.kick(t);
-        if (s === 2 || s === 6) this.snare(t);
-        this.hat(t, s % 2 ? 0.05 : 0.1);
-        if (this.layers >= 2 && s % 2) this.hat(t + e * 0.5, 0.035);
-      }
-      if (this.layers >= 2 && Math.random() < 0.12 + this.layers * 0.05) this.lead(t, this.scale[(Math.random() * this.scale.length) | 0], e * (Math.random() < 0.5 ? 1.6 : 3));
-      this.nextTime += e; this.stepN++;
-    }
-  }
-  ep(t, midi, vel, dur) {
-    const ctx = this.ctx;
-    const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = NOTE(midi);
-    const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = NOTE(midi) * 2.002;
-    const g2 = this.gain(0.16), g = this.gain(0), lp = this.filt('lowpass', 1800);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.012); g.gain.exponentialRampToValueAtTime(vel * 0.45, t + 0.4); g.gain.setTargetAtTime(0.0001, t + dur, 0.3);
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(this.musicIn); lp.connect(this.musicRev);
-    o1.start(t); o2.start(t); o1.stop(t + dur + 1.6); o2.stop(t + dur + 1.6);
-  }
-  chord(t, notes, vel, dur) { notes.forEach((n, i) => this.ep(t + i * 0.016, n, vel * (0.85 + Math.random() * 0.3), dur)); }
-  bass(t, midi, dur) {
-    const o = this.ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = NOTE(midi);
-    const g = this.gain(0), lp = this.filt('lowpass', 420);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.34, t + 0.015); g.gain.setTargetAtTime(0.0001, t + dur, 0.1);
-    o.connect(g); g.connect(lp); lp.connect(this.musicIn); o.start(t); o.stop(t + dur + 0.8);
-  }
-  lead(t, midi, dur) {
-    const o = this.ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = NOTE(midi);
-    const g = this.gain(0), lp = this.filt('lowpass', 2600);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.045, t + 0.03); g.gain.setTargetAtTime(0.0001, t + dur * 0.6, 0.18);
-    o.connect(g); g.connect(lp); lp.connect(this.musicIn); lp.connect(this.delay); lp.connect(this.musicRev);
-    o.start(t); o.stop(t + dur + 1.2);
-  }
-  kick(t) {
-    const o = this.ctx.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.11);
-    const g = this.gain(0); g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-    o.connect(g); g.connect(this.musicIn); o.start(t); o.stop(t + 0.36);
-  }
-  snare(t) {
-    const n = this.ctx.createBufferSource(); n.buffer = this.white;
-    const g = this.gain(0); g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-    this.chain(n, this.filt('bandpass', 2000, 0.7), g); g.connect(this.musicIn); g.connect(this.musicRev);
-    n.start(t, Math.random() * 2); n.stop(t + 0.2);
-  }
-  hat(t, vel) {
-    const n = this.ctx.createBufferSource(); n.buffer = this.white;
-    const g = this.gain(0); g.gain.setValueAtTime(vel * 0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-    this.chain(n, this.filt('highpass', 7500), g, this.musicIn); n.start(t, Math.random() * 2); n.stop(t + 0.05);
-  }
+  // ---------- music (see music.js; each game has its own song) ----------
+  setupMusic() { this.music = new Music(this, SONG); this.music.layers = this.layers; }
+  setLayers(n) { this.layers = n; if (this.music) this.music.layers = n; }
 
   // ---------- one-shots ----------
   thump(vol = 0.6, f0 = 120) {

@@ -391,7 +391,7 @@ function frame(dtIn, render = true) {
   post.render(T);
   adapt(dt);
 }
-window.__game = { render: () => post.render(T), post, get crowd() { return crowd; }, track, riders, get player() { return player; }, camera, renderer, scene, get state() { return state; }, step: (dt) => frame(dt), sim: (dt, n) => { for (let i = 0; i < n; i++) frame(dt, false); }, start: () => { $('start').classList.add('hidden'); startCountdown(); } };
+window.__game = { render: () => post.render(T), post, audio, get crowd() { return crowd; }, track, riders, get player() { return player; }, camera, renderer, scene, get state() { return state; }, step: (dt) => frame(dt), sim: (dt, n) => { for (let i = 0; i < n; i++) frame(dt, false); }, start: () => { $('start').classList.add('hidden'); startCountdown(); } };
 if (!params.has('manual')) renderer.setAnimationLoop((t) => { frame((t - last) / 1000); last = t; });
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
