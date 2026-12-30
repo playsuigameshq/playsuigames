@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261230v">
+<link rel="stylesheet" href="styles.css?v=20261230w">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Sui Games">
 <meta property="og:title" content="Play Sui Games: free 3D games with Lofi the Yeti">
@@ -51,21 +51,10 @@
 </svg>
 
 <div class="shell">
-  <nav class="rail" aria-label="Shortcuts">
-    <a class="rail-logo" href="#dashboard" aria-label="Play Sui Games home" data-avatar="you"></a>
-    <div class="rail-group">
-      <button type="button" data-jump="dashboard" data-tip="Overview" aria-label="Overview"><svg><use href="#i-home"/></svg></button>
-      <button type="button" data-jump="games" data-tip="Lofi Downhill" aria-label="Lofi Downhill"><svg><use href="#i-ski"/></svg></button>
-      <button type="button" data-jump="dashboard:quests-card" data-tip="Daily quests" aria-label="Daily quests"><svg><use href="#i-check"/></svg></button>
-      <button type="button" data-jump="dashboard:friends-card" data-tip="Friends" aria-label="Friends"><svg><use href="#i-friends"/></svg></button>
-      <button type="button" data-jump="rewards" data-tip="Rewards" aria-label="Rewards"><svg><use href="#i-gift"/></svg></button>
-    </div>
-    <button type="button" class="rail-help" id="help-open" data-tip="Help" aria-label="Help"><svg><use href="#i-help"/></svg></button>
-  </nav>
 
   <div class="page">
     <header class="top">
-      <a class="wordmark" href="#dashboard">Play Sui Games</a>
+      <a class="wordmark" href="#dashboard"><img src="/psg-logo.png" alt="" width="36" height="36">Play Sui Games</a>
       <nav class="tabs" aria-label="Main">
         <a href="#dashboard" data-tab="dashboard" aria-current="page">Dashboard</a>
         <a href="#games" data-tab="games">Games</a>
@@ -74,6 +63,7 @@
         <a href="#marketplace" data-tab="marketplace">Marketplace</a>
       </nav>
       <div class="top-actions">
+        <button type="button" class="round" id="help-open" aria-label="Help"><svg><use href="#i-help"/></svg></button>
         <button type="button" class="round" id="search-open" aria-label="Search"><svg><use href="#i-search"/></svg></button>
         <div class="menu-wrap">
           <button type="button" class="round" id="bell" aria-label="Notifications" aria-expanded="false" aria-controls="bell-menu"><svg><use href="#i-bell"/></svg><span class="unread" id="unread"></span></button>
@@ -312,6 +302,6 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=20261230v"></script>
+<script src="app.js?v=20261230w"></script>
 </body>
 </html>

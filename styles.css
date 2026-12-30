@@ -55,7 +55,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 #main:focus, .card:focus { outline: none; }
 
 /* Frame */
-.shell { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 32px; max-width: 1560px; margin: 0 auto; padding: 20px 32px 20px 20px; }
+.shell { max-width: 1480px; margin: 0 auto; padding: 20px 32px; }
 .rail {
   position: sticky; top: 20px; z-index: 20;
   height: calc(100vh - 40px); min-height: 460px; max-height: 980px;
@@ -79,7 +79,8 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .rail button:hover::after, .rail button:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
 
 .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; position: relative; z-index: 15; }
-.wordmark { font-weight: 800; font-size: 18px; letter-spacing: -.02em; justify-self: start; }
+.wordmark { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.02em; justify-self: start; }
+.wordmark img { width: 36px; height: 36px; }
 .tabs { display: flex; gap: 4px; padding: 6px; background: #fff; border-radius: 99px; box-shadow: var(--shadow); }
 .tabs a { padding: 10px 22px; border-radius: 99px; font-weight: 600; color: var(--ink-2); transition: background .25s, color .25s; }
 .tabs a:hover { background: var(--well); color: var(--ink); }
@@ -314,9 +315,10 @@ dialog .close:hover { background: var(--brand); }
 
 /* Medium: friends and quests drop under the chart, cards go in a row */
 @media (max-width: 1180px) {
-  .shell { gap: 22px; padding-right: 22px; }
-  .wordmark { display: none; }
-  .top { grid-template-columns: auto 1fr; }
+  .shell { padding: 20px 22px; }
+  .top { grid-template-columns: auto 1fr auto; }
+  .top .tabs { justify-self: center; }
+  .wordmark { font-size: 0; gap: 0; }
   .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .select { grid-column: span 2; grid-row: auto; }
   .select .features { flex-direction: row; }
@@ -338,7 +340,7 @@ dialog .close:hover { background: var(--brand); }
 /* Phone and small tablet: the rail becomes a bottom bar */
 @media (max-width: 760px) {
   :root { --r-card: 24px; }
-  .shell { display: block; padding: 14px 14px calc(96px + env(safe-area-inset-bottom)); }
+  .shell { padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); }
   .rail {
     position: fixed; left: 14px; right: 14px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom));
     height: 64px; min-height: 0; flex-direction: row; justify-content: space-between; padding: 0 8px; max-width: 440px; margin: 0 auto;
@@ -346,7 +348,8 @@ dialog .close:hover { background: var(--brand); }
   .rail-logo { display: none; }
   .rail-group { display: contents; }
   .rail button::after { display: none; }
-  .wordmark { display: block; font-size: 20px; }
+  .wordmark { font-size: 19px; gap: 10px; }
+  .wordmark img { width: 32px; height: 32px; }
   .top { grid-template-columns: 1fr auto; gap: 14px 10px; }
   .top-actions { gap: 8px; }
   .round { width: 44px; height: 44px; }
