@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261230p4">
+<link rel="stylesheet" href="styles.css?v=20261230c1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Sui Games">
 <meta property="og:title" content="Play Sui Games: free 3D games with Lofi the Yeti">
@@ -20,6 +20,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@playsuigameshq">
+<meta name="twitter:creator" content="@playsuigameshq">
 <meta name="twitter:title" content="Play Sui Games: free 3D games with Lofi the Yeti">
 <meta name="twitter:description" content="Race Lofi Downhill and Lofi Ski in your browser on phone or PC. Scores, daily quests and SUI rewards.">
 <meta name="twitter:image" content="https://playsuigames.com/og-image.jpg">
@@ -300,7 +302,13 @@
       </section>
     </main>
 
-    <footer class="foot">Rewards and the leaderboard run on Sui testnet. Testnet SUI has no real value.</footer>
+    <footer class="foot">
+      <p>Rewards and the leaderboard run on Sui testnet. Testnet SUI has no real value.</p>
+      <nav class="contact" aria-label="Contact">
+        <a href="https://x.com/playsuigameshq" target="_blank" rel="noopener"><svg class="ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.300 21H2.200l7.300-8.300L1.900 3h6.400l4.400 5.800zm-1.100 16.200h1.700L7.400 4.700H5.600z"/></svg><span>@playsuigameshq</span></a>
+        <a href="mailto:lofitheyeti@playsuigames.com"><svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7l7.500 6 7.500-6"/></svg><span>lofitheyeti@playsuigames.com</span></a>
+      </nav>
+    </footer>
   </div>
 </div>
 
@@ -319,12 +327,13 @@
   <p>Race Lofi Downhill or Lofi Ski. Each finished race is kept in this browser and moves your daily quests.</p>
   <p>Open Rewards and paste your Sui address once. Then press Send: your races are saved on Sui testnet, your best times go on the leaderboard and the testnet SUI for every quest you finished is sent to that address. No wallet connection and no gas needed.</p>
   <p>The activity chart on the dashboard uses sample numbers.</p>
+  <p class="help-contact">Questions or ideas? Follow <a href="https://x.com/playsuigameshq" target="_blank" rel="noopener">@playsuigameshq</a> on X or email <a href="mailto:lofitheyeti@playsuigames.com">lofitheyeti@playsuigames.com</a>.</p>
   <button type="button" class="btn" id="reset">Clear races not sent yet</button>
   <button type="button" class="round close" data-close aria-label="Close help"><svg><use href="#i-close"/></svg></button>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=20261230p4"></script>
+<script src="app.js?v=20261230c1"></script>
 </body>
 </html>
