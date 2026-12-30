@@ -5,9 +5,9 @@
   const LAUNCH = Date.UTC(2026, 11, 27, 0, 0, 0); // 27 December 2026, 00:00 UTC
 
   const GAMES = [
-    { id: "ski", live: true, name: "Lofi Downhill", tint: "lav", line: "#8371e6", text: "Race Lofi down a snowy mountain trail against five riders.", date: "27 Dec 2026", crew: ["miko", "tala", "juno"],
+    { id: "ski", live: true, thumb: "/lofi-downhill/thumb.jpg", best: "lofiDownhillBest", name: "Lofi Downhill", tint: "lav", line: "#8371e6", text: "Race Lofi down a snowy mountain trail against five riders.", date: "27 Dec 2026", crew: ["miko", "tala", "juno"],
       score: [2140, 1480, 1620, 1390, 1910, 2320, 2610], runs: [21, 12, 14, 11, 17, 24, 28] },
-    { id: "snow", live: true, name: "Lofi Ski", tint: "sky", line: "#3f9de6", text: "Ski Lofi down Yeti Peak against five rival skiers.", date: "31 Dec 2026", crew: ["pema", "oskar", "noor"],
+    { id: "snow", live: true, thumb: "/lofi-ski/thumb.jpg", best: "lofiSkiBest", name: "Lofi Ski", tint: "sky", line: "#3f9de6", text: "Ski Lofi down Yeti Peak against five rival skiers.", date: "30 Dec 2026", crew: ["pema", "oskar", "noor"],
       score: [1240, 1110, 870, 1290, 1180, 1420, 1760], runs: [14, 11, 8, 13, 12, 16, 20] },
     { id: "stack", name: "Glacier Stack", tint: "mint", line: "#2fb286", text: "Drop each ice block and build the tallest glacier.", date: "27 Dec 2026", crew: ["juno", "noor", "miko"],
       score: [690, 520, 740, 610, 480, 830, 1020], runs: [8, 5, 9, 7, 5, 10, 13] }
@@ -94,8 +94,13 @@
 
   /* Feature cards */
   let game = "ski", metric = "score", hidden = new Set(), day = new Date().getDay();
-  const meta = (g) => `<span class="meta"><span class="chip">${icon("cal")}${g.date}</span><span class="stack">${g.crew.map((c) => `<span class="av">${avatar(c)}</span>`).join("")}</span></span>`;
-  $("features").innerHTML = GAMES.map((g) => `<button type="button" class="feature ${g.tint}" data-game="${g.id}" aria-pressed="${g.id === game}"><h3>${g.name}</h3><p>${g.text}</p><span class="go">${icon("arrow")}</span>${meta(g)}</button>`).join("");
+  // personal best from the games themselves (same origin, saved in localStorage when a race is finished)
+  const bestOf = (g) => { try { const v = parseFloat(localStorage.getItem(g.best) || ""); return v > 0 ? v : 0; } catch (e) { return 0; } };
+  const clock = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? "0" : ""}${s.toFixed(2)}`; };
+  const meta = (g) => `<span class="meta"><span class="chip">${g.live ? '<i class="live-dot"></i>Live now' : "Coming soon"}</span><span class="stack">${g.crew.map((c) => `<span class="av">${avatar(c)}</span>`).join("")}</span></span>`;
+  $("features").innerHTML = GAMES.map((g) => `<button type="button" class="feature ${g.tint}" data-game="${g.id}" aria-pressed="${g.id === game}"><h3>${g.name}</h3><p>${g.text}</p>${g.best && bestOf(g) ? `<span class="best">Your best ${clock(bestOf(g))}</span>` : ""}<span class="go">${icon("arrow")}</span>${meta(g)}</button>`).join("");
+  all("#features .feature").forEach((el) => { const g = GAMES.find((x) => x.id === el.dataset.game); if (g.thumb) { el.classList.add("has-thumb"); el.style.setProperty("--thumb", `url("${g.thumb}")`); } });
+  GAMES.forEach((g) => { const el = document.querySelector(`[data-best="${g.id}"]`); if (el && bestOf(g)) el.textContent = ` · Your best ${clock(bestOf(g))}`; });
   $("coming").innerHTML = GAMES.filter((g) => !g.live).map((g) => `<div class="feature ${g.tint}"><h3>${g.name}</h3><p>${g.text}</p>${meta(g)}</div>`).join("");
 
   function pickGame(id) {
