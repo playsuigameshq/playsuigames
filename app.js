@@ -5,7 +5,7 @@
   const LAUNCH = Date.UTC(2026, 11, 27, 0, 0, 0); // 27 December 2026, 00:00 UTC
 
   const GAMES = [
-    { id: "ski", name: "Lofi Ski Run", tint: "lav", line: "#8371e6", text: "Carve downhill, dodge the trees and grab every drop.", date: "27 Dec 2026", crew: ["miko", "tala", "juno"],
+    { id: "ski", name: "Lofi Downhill", tint: "lav", line: "#8371e6", text: "Race Lofi down a snowy mountain trail against five riders.", date: "27 Dec 2026", crew: ["miko", "tala", "juno"],
       score: [2140, 1480, 1620, 1390, 1910, 2320, 2610], runs: [21, 12, 14, 11, 17, 24, 28] },
     { id: "snow", name: "Snowball Toss", tint: "sky", line: "#3f9de6", text: "Aim, throw and knock down the ice towers.", date: "27 Dec 2026", crew: ["pema", "oskar", "noor"],
       score: [1240, 1110, 870, 1290, 1180, 1420, 1760], runs: [14, 11, 8, 13, 12, 16, 20] },
@@ -25,9 +25,9 @@
     { id: "noor", name: "Noor", ski: 1050, snow: 890, stack: 910, streak: 1 }
   ];
   const QUESTS = [
-    { id: "runs", name: "Finish 3 ski runs", icon: "ski", goal: 3, start: 1, unit: "runs", sui: 0.05 },
+    { id: "runs", name: "Finish 3 downhill races", icon: "ski", goal: 3, start: 1, unit: "races", sui: 0.05 },
     { id: "drops", name: "Collect 40 drops", icon: "drop", goal: 40, start: 26, unit: "drops", sui: 0.1 },
-    { id: "dist", name: "Ski 3,000 metres", icon: "road", goal: 3000, start: 1350, unit: "m", sui: 0.1 },
+    { id: "dist", name: "Ride 3,000 metres", icon: "road", goal: 3000, start: 1350, unit: "m", sui: 0.1 },
     { id: "best", name: "Score 2,000 in one run", icon: "star", goal: 2000, start: 1640, unit: "points", sui: 0.2 }
   ];
   const PRIZES = [["1st place", 25], ["2nd place", 15], ["3rd place", 10], ["4th to 10th", 2]];
@@ -205,7 +205,7 @@
 
   /* Lists that depend on progress */
   let boardBy = "total";
-  $("board-seg").innerHTML = [["total", "Total"], ["ski", "Ski"], ["snow", "Snowball"], ["stack", "Stack"]].map(([id, n]) => `<button type="button" data-by="${id}" aria-pressed="${id === "total"}">${n}</button>`).join("");
+  $("board-seg").innerHTML = [["total", "Total"], ["ski", "Downhill"], ["snow", "Snowball"], ["stack", "Stack"]].map(([id, n]) => `<button type="button" data-by="${id}" aria-pressed="${id === "total"}">${n}</button>`).join("");
   $("board-seg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-by]"); if (!b) return;
     boardBy = b.dataset.by; all("[data-by]").forEach((o) => o.setAttribute("aria-pressed", o === b)); board();
@@ -263,7 +263,6 @@
     all("[data-tab]").forEach((a) => (a.dataset.tab === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     all(".rail [data-jump]").forEach((b) => b.classList.toggle("on", b.dataset.jump === (jumpTo ? `${id}:${jumpTo}` : id)));
     document.title = `${id[0].toUpperCase() + id.slice(1)} | Play Sui Games`;
-    if (id !== "games") SkiRun.pause();
     closeMenus();
     if (jumpTo) { const el = $(jumpTo); el.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" }); el.focus({ preventScroll: true }); }
     else scrollTo({ top: 0, behavior: "instant" });
@@ -292,7 +291,7 @@
   function notes() {
     const d = Math.ceil((LAUNCH - Date.now()) / 86400000), left = QUESTS.filter((q) => !questState(q).done).length;
     $("notes").innerHTML = [
-      ["#games", "Lofi Ski Run is open for practice", "Runs count towards your daily quests"],
+      ["#games", "Lofi Downhill is open", "Race five riders down Yeti Peak"],
       ["#dashboard", left ? `${left} daily ${left === 1 ? "quest" : "quests"} left` : "All daily quests done", "New quests arrive at midnight"],
       ["#rewards", d > 0 ? `Launch in ${d} ${d === 1 ? "day" : "days"}` : "The arcade is open", "27 December 2026"]
     ].map(([h, t, s]) => `<li><a href="${h}"><b>${t}</b><span>${s}</span></a></li>`).join("");
@@ -309,12 +308,12 @@
     const hits = INDEX.filter((r) => (r.n + " " + r.k).toLowerCase().includes(q)).slice(0, q ? 8 : 5);
     $("results").innerHTML = hits.length ? hits.map((r) => `<li><a href="#" data-r="${INDEX.indexOf(r)}">${r.n}<span>${r.k}</span></a></li>`).join("") : '<li class="empty">Nothing found. Try a game or a player name.</li>';
   }
-  $("search-open").addEventListener("click", () => { closeMenus(); SkiRun.pause(); $("search-input").value = ""; results(); searchBox.showModal(); $("search-input").focus(); });
+  $("search-open").addEventListener("click", () => { closeMenus(); $("search-input").value = ""; results(); searchBox.showModal(); $("search-input").focus(); });
   $("search-input").addEventListener("input", results);
   const go = (a) => { searchBox.close(); INDEX[+a.dataset.r].go(); };
   $("results").addEventListener("click", (e) => { const a = e.target.closest("[data-r]"); if (a) { e.preventDefault(); go(a); } });
   $("search-input").addEventListener("keydown", (e) => { const a = $("results").querySelector("[data-r]"); if (e.key === "Enter" && a) { e.preventDefault(); go(a); } });
-  $("help-open").addEventListener("click", () => { SkiRun.pause(); help.showModal(); });
+  $("help-open").addEventListener("click", () => { help.showModal(); });
   [searchBox, help].forEach((d) => {
     d.addEventListener("click", (e) => {
       const r = d.getBoundingClientRect(), out = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -325,33 +324,6 @@
 
   let toastTimer;
   function toast(t) { $("toast").textContent = t; $("toast").classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3200); }
-
-  /* Ski game around the canvas */
-  const overlay = $("overlay"), startBtn = $("ski-start"), pauseBtn = $("ski-pause");
-  let lives = -1;
-  SkiRun.on("change", (s) => {
-    setText($("hud-score"), fmt(s.score)); setText($("hud-dist"), `${fmt(Math.floor(s.dist))} m`); setText($("hud-drops"), String(s.drops));
-    if (s.lives !== lives) {
-      lives = s.lives; $("hud-lives").setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} left`);
-      all("#hud-lives i").forEach((el, i) => el.classList.toggle("off", i >= lives));
-    }
-    const playing = s.state === "playing";
-    overlay.hidden = playing; pauseBtn.disabled = !playing; $("stage").classList.toggle("playing", playing);
-    if (s.state === "paused") { setText($("ov-title"), "Paused"); setText($("ov-text"), "Lofi is catching a breath."); setText(startBtn, "Keep skiing"); }
-  });
-  SkiRun.on("end", (r) => {
-    rollDay();
-    const before = QUESTS.filter((q) => questState(q).done).length, record = r.score > youSki();
-    save.best = Math.max(save.best, r.score);
-    const t = save.today; t.runs++; t.drops += r.drops; t.dist += r.dist; t.best = Math.max(t.best, r.score);
-    store(); progress();
-    setText($("ov-title"), record ? `New best: ${fmt(r.score)}` : `You scored ${fmt(r.score)}`);
-    setText($("ov-text"), `${fmt(r.dist)} metres and ${r.drops} ${r.drops === 1 ? "drop" : "drops"}. It all counts towards today's quests.`);
-    setText(startBtn, "Ski again");
-    if (QUESTS.filter((q) => questState(q).done).length > before) toast("Daily quest complete");
-  });
-  startBtn.addEventListener("click", () => (SkiRun.state.state === "paused" ? SkiRun.resume() : SkiRun.start()));
-  pauseBtn.addEventListener("click", () => SkiRun.pause());
 
   /* Go */
   all("[data-avatar]").forEach((el) => { el.innerHTML = avatar(el.dataset.avatar); });

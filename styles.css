@@ -395,3 +395,9 @@ dialog .close:hover { background: var(--ink); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Lofi Downhill launcher card */
+.dh-stage { display: block; color: inherit; text-decoration: none; }
+.dh-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.dh-stage .overlay { background: linear-gradient(180deg, rgba(20, 18, 40, 0) 40%, rgba(20, 18, 40, .35)); }
+.dh-stage:hover img { transform: scale(1.03); }

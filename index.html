@@ -39,7 +39,7 @@
     <a class="rail-logo" href="#dashboard" aria-label="Play Sui Games home" data-avatar="you"></a>
     <div class="rail-group">
       <button type="button" data-jump="dashboard" data-tip="Overview" aria-label="Overview"><svg><use href="#i-home"/></svg></button>
-      <button type="button" data-jump="games" data-tip="Ski run" aria-label="Ski run"><svg><use href="#i-ski"/></svg></button>
+      <button type="button" data-jump="games" data-tip="Lofi Downhill" aria-label="Lofi Downhill"><svg><use href="#i-ski"/></svg></button>
       <button type="button" data-jump="dashboard:quests-card" data-tip="Daily quests" aria-label="Daily quests"><svg><use href="#i-check"/></svg></button>
       <button type="button" data-jump="dashboard:friends-card" data-tip="Friends" aria-label="Friends"><svg><use href="#i-friends"/></svg></button>
       <button type="button" data-jump="rewards" data-tip="Rewards" aria-label="Rewards"><svg><use href="#i-gift"/></svg></button>
@@ -73,7 +73,7 @@
             <dl class="facts">
               <div><dt>Total score</dt><dd id="me-total"></dd></div>
               <div><dt>Friends rank</dt><dd id="me-rank"></dd></div>
-              <div><dt>Best ski run</dt><dd id="me-best"></dd></div>
+              <div><dt>Best downhill score</dt><dd id="me-best"></dd></div>
             </dl>
             <a class="btn dark" href="#leaderboard">Open leaderboard</a>
           </div>
@@ -147,40 +147,31 @@
           <section class="card ski-card" aria-labelledby="h-ski">
             <div class="card-head">
               <div>
-                <h2 id="h-ski">Lofi Ski Run</h2>
-                <p class="sub">Practice slope, open now</p>
+                <h2 id="h-ski">Lofi Downhill</h2>
+                <p class="sub">3D mountain bike race, open now</p>
               </div>
-              <button type="button" class="round dark" id="ski-pause" aria-label="Pause" disabled><svg><use href="#i-pause"/></svg></button>
             </div>
-            <div class="stage" id="stage">
-              <canvas id="slope" tabindex="0" aria-label="Ski slope. Steer with the left and right arrow keys, jump with space."></canvas>
-              <div class="hud" id="hud">
-                <div><span>Score</span><b id="hud-score">0</b></div>
-                <div><span>Distance</span><b id="hud-dist">0 m</b></div>
-                <div><span>Drops</span><b id="hud-drops">0</b></div>
-                <div class="lives" id="hud-lives" role="img" aria-label="3 lives left"><i></i><i></i><i></i></div>
-              </div>
-              <div class="overlay" id="overlay">
+            <a class="stage dh-stage" href="/lofi-downhill/" aria-label="Play Lofi Downhill">
+              <img src="/lofi-downhill/thumb.jpg" alt="Lofi the Yeti racing a mountain bike down a snowy forest trail at golden hour">
+              <div class="overlay">
                 <div class="overlay-box">
-                  <h3 id="ov-title">Help Lofi down the mountain</h3>
-                  <p id="ov-text">Dodge trees and rocks, grab the blue drops, and hit ramps for a bonus.</p>
-                  <button type="button" class="btn dark" id="ski-start">Start run</button>
+                  <h3>Race Lofi down Yeti Peak</h3>
+                  <p>Pedal, jump and carve through snow, rock gardens and pine forest against five riders.</p>
+                  <span class="btn dark">Play Lofi Downhill</span>
                 </div>
               </div>
-              <button type="button" class="jump" id="ski-jump">Jump</button>
-            </div>
+            </a>
           </section>
           <aside class="side">
             <section class="card" aria-labelledby="h-controls">
               <h2 id="h-controls">Controls</h2>
               <dl class="keys">
                 <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Steer</dd></div>
-                <div><dt><kbd>↓</kbd></dt><dd>Tuck, go faster</dd></div>
-                <div><dt><kbd>↑</kbd></dt><dd>Brake</dd></div>
-                <div><dt><kbd>Space</kbd></dt><dd>Jump over rocks</dd></div>
-                <div><dt><kbd>P</kbd></dt><dd>Pause</dd></div>
+                <div><dt><kbd>↑</kbd></dt><dd>Pedal</dd></div>
+                <div><dt><kbd>↓</kbd></dt><dd>Brake</dd></div>
+                <div><dt><kbd>Space</kbd></dt><dd>Jump</dd></div>
               </dl>
-              <p class="touch-note">Hold the left or right side of the slope to steer. Tap Jump to clear rocks.</p>
+              <p class="touch-note">On a phone, swipe on the left half of the screen to steer; Pedal, Brake and Jump buttons sit on the right.</p>
             </section>
             <div class="features" id="coming"></div>
           </aside>
@@ -247,7 +238,7 @@
 
 <dialog id="help" aria-labelledby="h-help">
   <h2 id="h-help">How this works</h2>
-  <p>Pick a game on the dashboard to see how it performs through the week. Finish ski runs to move your daily quests and your place among friends.</p>
+  <p>Pick a game on the dashboard to see how it performs through the week. Race Lofi Downhill to move your daily quests and your place among friends.</p>
   <p>Your progress is saved in this browser only. The other players, their scores and the SUI amounts are samples until launch.</p>
   <button type="button" class="btn" id="reset">Clear my progress</button>
   <button type="button" class="round close" data-close aria-label="Close help"><svg><use href="#i-close"/></svg></button>
@@ -255,7 +246,6 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ski.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
