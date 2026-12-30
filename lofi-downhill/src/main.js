@@ -11,6 +11,7 @@ import { AudioEngine } from './audio.js';
 import { createLake, setLakeOff } from './water.js';
 import { createPost } from './post.js';
 import { createScatter } from './scatter.js';
+import { crowdSpots, createCrowd } from './crowd.js';
 import { clamp, lerp, smoothstep } from './noise.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,6 +45,7 @@ let scenery, particles, colliders, scatter, lake;
 const post = createPost(renderer, scene, camera, sky.sunDir, QUALITY);
 const riders = [];      // { sim: Rider, def, root, tilt, bike, mixer, acts, tag }
 let player = null;
+let crowd = null;
 
 // ---------------- loading ----------------
 const setLoad = (f, label) => { $('loadbar').style.width = `${Math.round(f * 100)}%`; if (label) $('loadtxt').textContent = label; };
@@ -53,6 +55,8 @@ async function load() {
   setLoad(0.62, 'Growing pines and placing rocks…');
   await new Promise((r) => setTimeout(r, 0));
   scenery = buildScenery(scene, track, tex, QUALITY);
+  const spots = crowdSpots(track, QUALITY);
+  for (const p of spots) scenery.colliders.push({ x: p.x, z: p.z, r: 0.3, kind: 'tree' });
   colliders = colliderGrid(scenery.colliders);
   particles = createParticles(scene, QUALITY);
   scatter = createScatter(scene, track, tex, QUALITY);
@@ -60,6 +64,7 @@ async function load() {
   setLoad(0.72, 'Loading riders…');
   const loader = new GLTFLoader();
   let n = 0;
+  const crowdP = createCrowd(scene, spots, QUALITY).then((c) => { crowd = c; });
   await Promise.all(ROSTER.map((def, i) => new Promise((res, rej) => loader.load(def.url, (g) => {
     const clips = prepareRider(g, def);
     const root = new THREE.Group(), tilt = new THREE.Group();
@@ -79,6 +84,7 @@ async function load() {
     setLoad(0.72 + (++n / ROSTER.length) * 0.26);
     res();
   }, undefined, rej))));
+  await crowdP;
   setLoad(1, 'Ready');
   resetRace();
 }
@@ -371,6 +377,7 @@ function frame(dtIn, render = true) {
     const snowAmt = smoothstep(150, 230, camera.position.y);
     particles.update(dt, camera.position, snowAmt);
     scatter.update(camera.position);
+    if (crowd) crowd.update(dt, camera.position, riders.map((r) => r.sim.pos));
     lake.update(dt, T, { dir: sky.sunDir, color: sky.sunColor }, scene.fog);
     audio.update(dt, { speed: player.speed, grounded: player.grounded, crashed: player.crashT > 0, surface: player.surface, pedaling: player.pedaling, braking: player.braking, elev: player.pos.y, rough: player.rough });
     updateHUD(dt);
@@ -384,7 +391,7 @@ function frame(dtIn, render = true) {
   post.render(T);
   adapt(dt);
 }
-window.__game = { render: () => post.render(T), post, track, riders, get player() { return player; }, camera, renderer, scene, get state() { return state; }, step: (dt) => frame(dt), sim: (dt, n) => { for (let i = 0; i < n; i++) frame(dt, false); }, start: () => { $('start').classList.add('hidden'); startCountdown(); } };
+window.__game = { render: () => post.render(T), post, get crowd() { return crowd; }, track, riders, get player() { return player; }, camera, renderer, scene, get state() { return state; }, step: (dt) => frame(dt), sim: (dt, n) => { for (let i = 0; i < n; i++) frame(dt, false); }, start: () => { $('start').classList.add('hidden'); startCountdown(); } };
 if (!params.has('manual')) renderer.setAnimationLoop((t) => { frame((t - last) / 1000); last = t; });
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
