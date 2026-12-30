@@ -282,7 +282,7 @@ function handleEvents(r) {
     else if (e === 'finish') {
       results.push({ name: r.def.name, time: r.sim.finishTime, player: isP });
       if (isP) finishPlayer();
-    } else if (e.type === 'land') { if (isP) { audio.land(e.vn); camState.shake = Math.min(1, e.vn / 9); if (e.air > 0.6) toast(`Air ${e.air.toFixed(1)}s ✨`, 1.2); } }
+    } else if (e.type === 'land') { if (isP) { audio.land(e.vn); camState.shake = Math.min(1, e.vn / 9); if (e.boost) audio.whoosh(0.5); if (e.air > 0.6 || e.boost) toast(e.boost ? `Air ${e.air.toFixed(1)}s ✨ Boost!` : `Air ${e.air.toFixed(1)}s ✨`, 1.2); } }
     else if (e.type === 'cp') {
       if (isP) {
         audio.chime();

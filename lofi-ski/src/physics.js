@@ -102,7 +102,7 @@ export class Rider {
     } else {
       this.airT += dt;
       this.vel.y -= G * dt;
-      this.vel.multiplyScalar(1 - 0.0025 * this.vel.length() * dt);
+      this.vel.multiplyScalar(1 - (this.isPlayer ? 0.0009 : 0.0025) * this.vel.length() * dt);   // light air drag: a jump should not bleed speed
       this.heading += clamp(this.ctrl.steer, -1, 1) * 0.9 * dt;          // small air control
       // nose follows velocity in the air (auto-whip)
       const hs = Math.hypot(this.vel.x, this.vel.z);
@@ -117,12 +117,21 @@ export class Rider {
         let mis = Math.abs(((this.heading - velYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
         if (hs < 2) mis = 0;
         if (vn > 12.5 || (mis > 1.0 && hs > 6)) { this.crash(); return; }
+        const vIn = this.vel.length();
         this.vel.addScaledVector(tmpN, vn);                           // remove normal component
-        this.vel.multiplyScalar(1 - clamp((vn - 3.5) / 14, 0, 0.35));
+        // keep the run's momentum: landing on a down-slope turns the fall into forward speed, like a real
+        // ski / bike landing. Only a hard flat landing costs a little (max 10%).
+        const vt = this.vel.length();
+        const downhill = clamp(-(tmpN.x * this.vel.x + tmpN.z * this.vel.z) / Math.max(hs, 0.01) * 4, 0, 1);  // slope facing the way we fly
+        const clean = this.isPlayer && this.airT > 0.4 && mis < 0.35 && vn < 9;                // landed straight and not too hard
+        const keep = !this.isPlayer ? vt * (1 - clamp((vn - 3.5) / 14, 0, 0.35))   // AI riders: their speed plan is tuned for this
+          : lerp(Math.max(hs, vt), vIn, 0.85 + 0.15 * downhill) * (1 - clamp((vn - 9) / 30, 0, 0.08))
+          + (clean ? Math.min(2.5, 1 + this.airT * 1.2) : 0);                 // landing boost: a clean landing shoots you on faster
+        if (vt > 0.01) this.vel.multiplyScalar(Math.min(keep, vIn + 2.5) / vt);
         this.heading = lerp(this.heading, this.heading - (((this.heading - velYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI), 0.6);
         this.grounded = true; this.gvy = 0; this.lastGy = this.pos.y;
         this.compress = clamp(vn / 7, 0.2, 1);
-        if (this.airT > 0.25) this.events.push({ type: 'land', vn, air: this.airT });
+        if (this.airT > 0.25) this.events.push({ type: 'land', vn, air: this.airT, boost: clean });
         this.airT = 0;
       }
       this.speed = this.vel.length();
