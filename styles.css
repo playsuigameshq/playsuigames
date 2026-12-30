@@ -537,3 +537,19 @@ dialog .close:hover { background: var(--brand); }
 
 /* Falling snow (snow.js): fixed behind everything, never catches clicks */
 .snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* Dashboard gameplay showcase */
+.show-card { display: flex; flex-direction: column; }
+.show { position: relative; display: block; flex: 1; min-height: 300px; margin-top: 4px; border-radius: 20px; overflow: hidden; background: #dfe8f6; isolation: isolate; }
+.show video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.show:hover video { transform: scale(1.03); }
+.show::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 50%, rgba(16, 20, 60, .55)); }
+.show-cap { position: absolute; left: 20px; bottom: 22px; z-index: 1; color: #fff; display: grid; gap: 2px; text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+.show-cap b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.show-cap span { font-size: 14px; font-weight: 600; opacity: .92; }
+.show-play { position: absolute; right: 18px; bottom: 20px; z-index: 1; background: #fff; color: var(--ink); box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .5); }
+.show-play svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+.show:hover .show-play { background: var(--grad); color: #fff; }
+.show-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 1; background: rgba(255, 255, 255, .25); }
+.show-bar i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+@media (max-width: 760px) { .show { min-height: 0; aspect-ratio: 16 / 10; } .show-cap b { font-size: 20px; } .show-play { padding-inline: 14px; } }

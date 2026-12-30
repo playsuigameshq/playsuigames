@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261230s3">
+<link rel="stylesheet" href="styles.css?v=20261230v2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Sui Games">
 <meta property="og:title" content="Play Sui Games: free 3D games with Lofi the Yeti">
@@ -110,21 +110,23 @@
             <p class="empty" id="features-empty" hidden>No game matches that search.</p>
           </section>
 
-          <section class="card chart-card" aria-labelledby="h-chart">
+          <section class="card chart-card show-card" aria-labelledby="h-show">
             <div class="card-head">
               <div>
-                <h2 id="h-chart">Performance Chart</h2>
-                <p class="sub" id="chart-sub"></p>
+                <h2 id="h-show">Watch the race</h2>
+                <p class="sub" id="show-sub">Real gameplay, recorded in the browser</p>
               </div>
-              <div class="seg" role="group" aria-label="Chart measure">
-                <button type="button" data-metric="score" aria-pressed="true">Score</button>
-                <button type="button" data-metric="runs" aria-pressed="false">Plays</button>
+              <div class="seg" role="group" aria-label="Game to watch">
+                <button type="button" data-show="ski" aria-pressed="true">Lofi Downhill</button>
+                <button type="button" data-show="snow" aria-pressed="false">Lofi Ski</button>
               </div>
             </div>
-            <div class="legend" id="legend" role="group" aria-label="Show or hide games"></div>
-            <div class="chart" id="chart" tabindex="0" role="img" aria-label="">
-              <div class="bubble" id="bubble" aria-hidden="true"></div>
-            </div>
+            <a class="show" id="show" href="/lofi-downhill/">
+              <video id="show-vid" muted playsinline preload="metadata" poster="/showcase/downhill.jpg" aria-label="Lofi Downhill gameplay"></video>
+              <span class="show-cap"><b id="show-name">Lofi Downhill</b><span id="show-best"></span></span>
+              <span class="btn show-play"><svg aria-hidden="true"><use href="#i-play"/></svg>Play now</span>
+              <span class="show-bar" aria-hidden="true"><i id="show-prog"></i></span>
+            </a>
           </section>
 
           <section class="card" id="quests-card" tabindex="-1" aria-labelledby="h-quests">
@@ -327,7 +329,6 @@
   <h2 id="h-help">How this works</h2>
   <p>Race Lofi Downhill or Lofi Ski. Each finished race is kept in this browser and moves your daily quests.</p>
   <p>Open Rewards and paste your Sui address once. Then press Send: your races are saved on Sui testnet, your best times go on the leaderboard and the testnet SUI for every quest you finished is sent to that address. No wallet connection and no gas needed.</p>
-  <p>The activity chart on the dashboard uses sample numbers.</p>
   <p class="help-contact">This site is a fan-made entry in the Lofi the Yeti contest by <a href="https://x.com/lofitheyeti" target="_blank" rel="noopener">@lofitheyeti</a>. Questions or ideas? Follow <a href="https://x.com/playsuigameshq" target="_blank" rel="noopener">@playsuigameshq</a> on X or email <a href="mailto:lofitheyeti@playsuigames.com">lofitheyeti@playsuigames.com</a>.</p>
   <button type="button" class="btn" id="reset">Clear races not sent yet</button>
   <button type="button" class="round close" data-close aria-label="Close help"><svg><use href="#i-close"/></svg></button>
@@ -335,7 +336,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=20261230s3"></script>
-<script src="snow.js?v=20261230s3" defer></script>
+<script src="app.js?v=20261230v2"></script>
+<script src="snow.js?v=20261230v2" defer></script>
 </body>
 </html>
