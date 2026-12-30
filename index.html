@@ -77,10 +77,10 @@
           <div class="menu" id="me-menu" hidden>
             <h2>Your profile</h2>
             <dl class="facts">
-              <div><dt>Wallet</dt><dd id="me-wallet">Not connected</dd></div>
+              <div><dt>Rewards address</dt><dd id="me-wallet">Not set</dd></div>
               <div><dt>Best Lofi Downhill</dt><dd id="me-dh"></dd></div>
               <div><dt>Best Lofi Ski</dt><dd id="me-ski"></dd></div>
-              <div><dt>Races not saved yet</dt><dd id="me-unsaved"></dd></div>
+              <div><dt>Races not sent yet</dt><dd id="me-unsaved"></dd></div>
             </dl>
             <a class="btn dark" href="#rewards">Open rewards</a>
           </div>
@@ -219,7 +219,7 @@
           <h1 id="h-board">Leaderboard</h1>
         </div>
         <section class="card chain-note" aria-label="About this leaderboard">
-          <p><span class="chip testnet">Sui testnet</span> Best times saved on chain from the Rewards tab. One row per wallet.</p>
+          <p><span class="chip testnet">Sui testnet</span> Best times sent from the Rewards tab. One row per address.</p>
           <div class="seg" role="group" aria-label="Game" id="board-seg"></div>
         </section>
         <div class="podium" id="podium"></div>
@@ -268,7 +268,7 @@
         <div class="rewards">
           <section class="card pot wallet" aria-labelledby="h-wallet" id="wallet-card">
             <p class="kicker"><span class="chip testnet">Sui testnet</span></p>
-            <h2 id="h-wallet">Connect a Sui wallet</h2>
+            <h2 id="h-wallet">Where should we send your SUI?</h2>
             <div id="wallet-body"><p>Loading…</p></div>
           </section>
           <section class="card" aria-labelledby="h-qr">
@@ -276,7 +276,7 @@
             <ul class="rows" id="quest-rewards"></ul>
             <div class="save-bar">
               <p id="save-text"></p>
-              <button type="button" class="btn dark" id="save-btn" disabled>Save races</button>
+              <button type="button" class="btn dark" id="save-btn" disabled>Save my races</button>
             </div>
             <p class="status" id="save-status" role="status"></p>
           </section>
@@ -311,9 +311,9 @@
 <dialog id="help" aria-labelledby="h-help">
   <h2 id="h-help">How this works</h2>
   <p>Race Lofi Downhill or Lofi Ski. Each finished race is kept in this browser and moves your daily quests.</p>
-  <p>Open Rewards and connect a Sui wallet set to testnet, such as Slush. One approval saves your races on chain, puts your best times on the leaderboard and claims the testnet SUI for every quest you finished. You need a little free testnet SUI for gas: the Rewards tab links to the faucet.</p>
+  <p>Open Rewards and paste your Sui address once. Then press Send: your races are saved on Sui testnet, your best times go on the leaderboard and the testnet SUI for every quest you finished is sent to that address. No wallet connection and no gas needed.</p>
   <p>The activity chart on the dashboard uses sample numbers.</p>
-  <button type="button" class="btn" id="reset">Clear races not saved yet</button>
+  <button type="button" class="btn" id="reset">Clear races not sent yet</button>
   <button type="button" class="round close" data-close aria-label="Close help"><svg><use href="#i-close"/></svg></button>
 </dialog>
 

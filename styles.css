@@ -300,6 +300,13 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 9
 .wallet .btn.ghost:hover { background: rgba(255, 255, 255, .26); }
 .wallet .btn img { width: 22px; height: 22px; border-radius: 6px; margin-right: 8px; }
 .wallet a:not(.btn) { color: #fff; text-decoration: underline; }
+.addr-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.addr-form input { flex: 1 1 280px; min-width: 0; min-height: 48px; border-radius: 99px; border: 0; padding: 0 20px; font: 600 15px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: #fff; outline: 3px solid transparent; transition: outline-color .2s; }
+.addr-form input:focus { outline-color: rgba(255, 255, 255, .55); }
+.wallet .hint { font-size: 14px; opacity: .85; }
+.wallet .err-line { font-weight: 700; color: #fff3c4; opacity: 1; }
+.wallet .err-line:empty { display: none; }
+.linkish { color: #fff; text-decoration: underline; font-weight: 700; margin-left: 6px; }
 .save-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .save-bar p { color: var(--ink-2); flex: 1 1 200px; }
 .btn[disabled] { opacity: .45; pointer-events: none; box-shadow: none; }

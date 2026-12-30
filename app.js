@@ -68,13 +68,14 @@
   let dayShown = utcDay(Date.now());
   function rollDay() { const d = utcDay(Date.now()); if (d === dayShown) return false; dayShown = d; return true; }
 
-  // Quest progress for today. With a wallet: the chain's numbers plus the races not saved yet (same rules as the contract).
+  // Quest progress for today. With an address: the chain's numbers plus the races not sent yet (same rules as the contract).
   // Without one: every race finished in this browser today.
-  const chainState = { lib: null, arcade: null, player: null, who: null, balance: null, wallets: [], busy: false };
+  let savedAddr = ""; try { savedAddr = localStorage.getItem("psgAddress") || ""; } catch (e) { /* ignore */ }
+  const chainState = { lib: null, arcade: null, player: null, who: savedAddr || null, balance: null, busy: false };
   function questStates() {
     const L = chainState.lib, now = Date.now();
     let quests;
-    if (L && chainState.player) quests = L.project(chainState.player, unsaved(), now).quests;
+    if (L && chainState.player) quests = L.project(chainState.player, unsaved(), chainState.arcade, now).quests;
     else {
       const d = utcDay(now), best = { downhill: 0, ski: 0 }, t = { runs: 0, wd: 0, ws: 0, nb: 0 };
       for (const r of allRuns()) {
@@ -213,17 +214,11 @@
   let libPromise = null;
   function loadChain() {
     if (!libPromise) libPromise = new Promise((ok, fail) => {
-      const el = document.createElement("script"); el.src = "/web3/chain.js?v=20261230t"; el.async = true;
+      const el = document.createElement("script"); el.src = "/web3/chain.js?v=20261230u"; el.async = true;
       el.onload = () => (window.PSGChainLib ? ok(window.PSGChainLib) : fail(new Error("chain library missing")));
       el.onerror = () => { libPromise = null; fail(new Error("Could not load the Sui library")); };
       document.head.appendChild(el);
-    }).then((L) => {
-      chainState.lib = L;
-      chainState.wallets = L.wallets();
-      L.onWallets(() => { chainState.wallets = L.wallets(); tryReconnect(); render(); });
-      tryReconnect();
-      return L;
-    });
+    }).then((L) => { chainState.lib = L; return L; });
     return libPromise;
   }
   async function refreshChain() {
@@ -231,20 +226,11 @@
     if (!L.ready()) { chainState.arcade = null; render(); return; }
     try {
       chainState.arcade = await L.readArcade();
-      const c = L.connected();
-      if (c) { chainState.who = c; [chainState.player, chainState.balance] = await Promise.all([L.readPlayer(c.address), L.balance(c.address).catch(() => null)]); }
+      const w = chainState.who;
+      if (w) [chainState.player, chainState.balance] = await Promise.all([L.readPlayer(w), L.balance(w).catch(() => null)]);
       chainState.error = null;
     } catch (e) { chainState.error = "Could not reach Sui testnet. Try again in a moment."; }
     render();
-  }
-  let reconnecting = false;
-  async function tryReconnect() {
-    const L = chainState.lib, name = localStorage.getItem("psgWallet");
-    if (!L || !name || L.connected() || reconnecting) return;
-    if (!L.wallets().some((w) => w.name === name)) return;
-    reconnecting = true;
-    try { await L.connect(name, true); refreshChain(); } catch (e) { /* the wallet wants a click first */ }
-    reconnecting = false;
   }
 
   let boardBy = "downhill";
@@ -253,7 +239,7 @@
     const b = e.target.closest("[data-by]"); if (!b) return;
     boardBy = b.dataset.by; all("[data-by]").forEach((o) => o.setAttribute("aria-pressed", o === b)); board();
   });
-  const meAddr = () => chainState.who && chainState.who.address;
+  const meAddr = () => chainState.who;
   const who = (e) => `<span class="av">${avatar(lookFor(e.player))}</span><span class="mono">${chainState.lib.short(e.player)}</span>${e.player === meAddr() ? '<span class="you-tag">You</span>' : ""}`;
   function board() {
     const a = chainState.arcade, list = a ? a.top[boardBy] : [];
@@ -270,42 +256,44 @@
       : `<li class="empty">${a ? "No saved races yet. Be the first on the board." : chainState.lib && !chainState.lib.ready() ? "The testnet board opens soon." : "Loading the testnet board…"}</li>`;
   }
 
+  let cardKey = "";
   function walletCard() {
-    const L = chainState.lib, body = $("wallet-body"), c = L && L.connected();
-    if (!L) { $("h-wallet").textContent = "Connect a Sui wallet"; body.innerHTML = "<p>Loading…</p>"; return; }
-    if (!c) {
-      $("h-wallet").textContent = "Connect a Sui wallet";
-      const ws = chainState.wallets;
-      body.innerHTML = `<p>Save your races on Sui testnet and claim free testnet SUI for every daily quest. Set your wallet to Testnet first.</p>
-        <div class="acts">${ws.length ? ws.map((w) => `<button type="button" class="btn light" data-wallet="${esc(w.name)}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ""}Connect ${esc(w.name)}</button>`).join("")
-          : `<a class="btn light" href="https://slush.app" target="_blank" rel="noopener">Get the Slush wallet</a>`}</div>
-        ${ws.length ? "" : "<p>No Sui wallet found in this browser. Install Slush or another Sui wallet, then reload this page. On a phone, open this page in the wallet app's browser.</p>"}`;
+    const L = chainState.lib, body = $("wallet-body"), w = chainState.who;
+    const key = [w, !!L, chainState.balance].join("|");
+    if (key === cardKey) return; // keep the input (and its focus) while the player types
+    cardKey = key;
+    if (!w) {
+      $("h-wallet").textContent = "Where should we send your SUI?";
+      body.innerHTML = `<p>Paste your Sui address. Your races are saved under it and the testnet SUI for every finished quest is sent to it. No wallet connection and no gas needed.</p>
+        <form class="addr-form" id="addr-form"><label class="sr" for="addr-in">Sui address</label>
+        <input id="addr-in" autocomplete="off" spellcheck="false" placeholder="0x… or name.sui" value="${esc(($("addr-in") || {}).value || "")}">
+        <button class="btn light" type="submit">Use this address</button></form>
+        <p class="hint err-line" id="addr-err" role="alert"></p><p class="hint">Find it in your wallet (Slush, Suiet, Phantom…) under Receive. Testnet and mainnet use the same address.</p>`;
       return;
     }
-    $("h-wallet").textContent = "Your testnet wallet";
+    $("h-wallet").textContent = "Your rewards go to";
     const bal = chainState.balance;
-    body.innerHTML = `<p><span class="addr">${L.short(c.address)}</span> · ${esc(c.name)}</p>
-      <p class="bal">${bal == null ? "–" : suiAmt(bal)}<small>testnet SUI</small></p>
-      ${bal !== null && bal < 5e7 ? "<p>You need a little testnet SUI to pay gas when you save races. It is free from the faucet.</p>" : ""}
-      <div class="acts"><a class="btn light" href="${L.faucet(c.address)}" target="_blank" rel="noopener">Get free testnet SUI</a><button type="button" class="btn ghost" id="wallet-off">Disconnect</button></div>`;
+    body.innerHTML = `<p><span class="addr">${L ? L.short(w) : w.slice(0, 10) + "…"}</span> <button type="button" class="linkish" id="addr-change">Change</button></p>
+      <p class="bal">${bal == null ? "–" : suiAmt(bal)}<small>testnet SUI in this address</small></p>
+      <div class="acts"><a class="btn ghost" href="https://suiscan.xyz/testnet/account/${w}" target="_blank" rel="noopener">See it on Suiscan</a></div>`;
   }
 
   function progress() {
     const states = questStates();
-    $("quests").innerHTML = states.map((q) => `<li><a class="row" href="${q.done ? "#rewards" : "#games"}"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><span>${q.claimed ? "Reward claimed" : q.done ? "Done. Claim it on Rewards" : `${fmt(q.n)} of ${fmt(q.goal)} ${q.unit} today`}</span></span><span class="big num">${q.pct}<small>%</small></span></a></li>`).join("");
-    $("quest-rewards").innerHTML = states.map((q) => `<li class="row hov"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><i class="bar"><i style="width:${q.pct}%"></i></i></span><span class="amt num ${q.claimed ? "got" : q.done ? "ready" : ""}">${sui(q.sui)} SUI<span>${q.claimed ? "Claimed" : q.done ? "Ready to claim" : `${q.n} of ${q.goal}`}</span></span></li>`).join("");
+    $("quests").innerHTML = states.map((q) => `<li><a class="row" href="${q.done ? "#rewards" : "#games"}"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><span>${q.claimed ? "Reward paid" : q.done ? "Done. Get your SUI on Rewards" : `${fmt(q.n)} of ${fmt(q.goal)} ${q.unit} today`}</span></span><span class="big num">${q.pct}<small>%</small></span></a></li>`).join("");
+    $("quest-rewards").innerHTML = states.map((q) => `<li class="row hov"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><i class="bar"><i style="width:${q.pct}%"></i></i></span><span class="amt num ${q.claimed ? "got" : q.done ? "ready" : ""}">${sui(q.sui)} SUI<span>${q.claimed ? "Paid" : q.done ? "Ready to send" : `${q.n} of ${q.goal}`}</span></span></li>`).join("");
 
-    const L = chainState.lib, c = L && L.connected(), pend = unsaved();
-    const plan = savePlan(states);
+    const L = chainState.lib, c = chainState.who, pend = unsaved();
+    const plan = savePlan();
     let txt;
-    if (!L || !L.ready()) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} waiting. Saving opens when the testnet contract is live.` : "Finish a race in Lofi Downhill or Lofi Ski to start.";
-    else if (!c) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} not saved yet. Connect a wallet to save them.` : "Finish a race, then connect a wallet to save it.";
-    else if (!plan.runs.length && !plan.claims.length) txt = pend.length ? "These races can't be saved (too short, or today's limit of 40 is reached)." : "All your races are saved. Finish another race to keep going.";
-    else txt = `${plan.runs.length ? `${plan.runs.length} ${plan.runs.length === 1 ? "race" : "races"} to save` : "Nothing new to save"}${plan.claims.length ? `, ${suiAmt(plan.amount)} SUI to claim` : ""}.`;
+    if (!L || !L.ready()) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} waiting. Sending opens when the testnet contract is live.` : "Finish a race in Lofi Downhill or Lofi Ski to start.";
+    else if (!c) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} not sent yet. Paste your address above to send them.` : "Finish a race, then paste your address to get paid.";
+    else if (!plan.runs.length) txt = "All your races are sent. Finish another race to keep going.";
+    else txt = `${plan.runs.length} ${plan.runs.length === 1 ? "race" : "races"} to send${plan.pay ? `, ${suiAmt(plan.pay)} SUI to you` : ""}.`;
     setText($("save-text"), txt);
     const btn = $("save-btn");
-    btn.disabled = !(L && L.ready() && c && (plan.runs.length || plan.claims.length)) || chainState.busy;
-    btn.textContent = chainState.busy ? "Waiting for your wallet…" : plan.claims.length ? (plan.runs.length ? "Save & claim" : "Claim rewards") : "Save races";
+    btn.disabled = !(L && L.ready() && c && plan.runs.length) || chainState.busy;
+    btn.textContent = chainState.busy ? "Sending…" : plan.pay ? `Send me ${suiAmt(plan.pay)} SUI` : "Save my races";
 
     const a = chainState.arcade;
     setText($("pool-left"), a ? `${suiAmt(a.pool)} SUI` : "–"); setText($("pool-players"), a ? fmt(a.players) : "–");
@@ -313,44 +301,51 @@
     if (L && L.ready()) $("pool-link").href = `https://suiscan.xyz/testnet/object/${L.CONFIG.arcade}`; else $("pool-link").hidden = true;
 
     const pb = (k) => { const v = Math.min(...allRuns().filter((r) => r.g === k).map((r) => r.ms)); return Number.isFinite(v) ? clock(v / 1000) : "–"; };
-    setText($("me-wallet"), c ? L.short(c.address) : "Not connected"); setText($("me-dh"), pb("downhill")); setText($("me-ski"), pb("ski")); setText($("me-unsaved"), String(pend.length));
+    setText($("me-wallet"), c ? (L ? L.short(c) : c.slice(0, 8) + "…") : "Not set"); setText($("me-dh"), pb("downhill")); setText($("me-ski"), pb("ski")); setText($("me-unsaved"), String(pend.length));
     walletCard(); board();
   }
   const render = () => progress();
 
-  // What one transaction will do: the races to record (the contract takes 40 a day) and the quests it can pay.
-  function savePlan(states) {
+  // What the next send will do: the races to save (20 per send) and the SUI the contract will pay.
+  function savePlan() {
     const L = chainState.lib;
-    if (!L || !chainState.player) return { runs: [], claims: [], amount: 0, last: 0 };
-    const pend = unsaved().slice(0, 20), pr = L.project(chainState.player, pend);
-    const a = chainState.arcade; let pool = a ? a.pool : 0, amount = 0;
-    const claims = [];
-    pr.quests.forEach((q, i) => { const amt = a ? a.rewards[i] : 0; if (q.done && !q.claimed && pool >= amt && amt > 0) { claims.push(i); pool -= amt; amount += amt; } });
-    return { runs: pr.accepted, claims, amount, last: pend.length ? pend[pend.length - 1].at : 0 };
+    if (!L || !chainState.player || !chainState.arcade) return { runs: [], pay: 0, last: 0 };
+    const pend = unsaved().slice(0, L.MAX_PER_CALL), pr = L.project(chainState.player, pend, chainState.arcade);
+    return { runs: pend, pay: pr.pay, last: pend.length ? pend[pend.length - 1].at : 0 };
   }
 
-  document.addEventListener("click", async (e) => {
-    const w = e.target.closest("[data-wallet]");
-    if (w) {
-      try { await chainState.lib.connect(w.dataset.wallet); localStorage.setItem("psgWallet", w.dataset.wallet); status("", ""); await refreshChain(); }
-      catch (err) { status(chainState.lib.explain(err), "err"); }
-      return;
-    }
-    if (e.target.closest("#wallet-off")) { await chainState.lib.disconnect(); localStorage.removeItem("psgWallet"); chainState.player = null; chainState.who = null; chainState.balance = null; render(); }
-  });
   const status = (t, kind) => { const el = $("save-status"); el.className = "status " + (kind || ""); el.innerHTML = t; };
+  document.addEventListener("submit", async (e) => {
+    if (e.target.id !== "addr-form") return;
+    e.preventDefault();
+    const raw = $("addr-in").value;
+    try {
+      const L = await loadChain();
+      const addr = await L.resolveAddress(raw);
+      chainState.who = addr; chainState.player = null; chainState.balance = null;
+      try { localStorage.setItem("psgAddress", addr); } catch (err) { /* ignore */ }
+      status("", ""); render(); await refreshChain();
+    } catch (err) { const el = $("addr-err"); if (el) el.textContent = err.message || String(err); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#addr-change")) return;
+    chainState.who = null; chainState.player = null; chainState.balance = null;
+    try { localStorage.removeItem("psgAddress"); } catch (err) { /* ignore */ }
+    render(); const i = $("addr-in"); if (i) i.focus();
+  });
   $("save-btn").addEventListener("click", async () => {
     const L = chainState.lib, plan = savePlan();
-    if (!plan.runs.length && !plan.claims.length) return;
-    chainState.busy = true; render(); status("Approve the transaction in your wallet…");
+    if (!plan.runs.length || chainState.busy) return;
+    chainState.busy = true; render(); status("Sending to Sui testnet…");
     try {
-      const digest = await L.saveAndClaim(plan.runs, plan.claims);
-      if (plan.last) { save.syncedAt = Math.max(save.syncedAt, plan.last); store(); }
-      status(`Saved on Sui testnet${plan.claims.length ? `, ${suiAmt(plan.amount)} SUI claimed` : ""}. <a href="${L.explorer(digest)}" target="_blank" rel="noopener">See the transaction</a>`, "ok");
-      toast(plan.claims.length ? `Claimed ${suiAmt(plan.amount)} testnet SUI` : "Races saved on chain");
-    } catch (err) { status(L.explain(err), "err"); }
-    chainState.busy = false;
-    await refreshChain();
+      const digest = await L.send(chainState.who, plan.runs);
+      save.syncedAt = Math.max(save.syncedAt, plan.last); store();
+      await refreshChain();
+      const got = chainState.player ? chainState.player.claimedTotal : 0;
+      status(`Done.${plan.pay ? ` ${suiAmt(plan.pay)} testnet SUI is on its way to your address.` : " Your races are saved."} <a href="${L.explorer(digest)}" target="_blank" rel="noopener">See the transaction</a>`, "ok");
+      toast(plan.pay ? `Sent ${suiAmt(plan.pay)} testnet SUI` : "Races saved on chain");
+    } catch (err) { status(esc(L.explain(err)), "err"); }
+    chainState.busy = false; render();
   });
 
   /* Countdown and quest reset */
@@ -469,7 +464,7 @@
       if (e.target.closest("[data-close]") || (e.target === d && out)) d.close();
     });
   });
-  $("reset").addEventListener("click", () => { try { localStorage.setItem("psgRuns", JSON.stringify(unsaved().length ? allRuns().filter((r) => r.at <= save.syncedAt) : allRuns())); } catch (e) { /* ignore */ } runsCache = null; progress(); help.close(); toast("Races not saved yet are cleared"); });
+  $("reset").addEventListener("click", () => { try { localStorage.setItem("psgRuns", JSON.stringify(unsaved().length ? allRuns().filter((r) => r.at <= save.syncedAt) : allRuns())); } catch (e) { /* ignore */ } runsCache = null; progress(); help.close(); toast("Races not sent yet are cleared"); });
 
   let toastTimer;
   function toast(t) { $("toast").textContent = t; $("toast").classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3200); }
