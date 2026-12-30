@@ -184,8 +184,9 @@ export function splatAt(track, x, y, z, ny) {
   return [snow, clamp(rock, 0, 1) * (1 - trk), trk, varn];
 }
 
-function buildChunk(track, x0, z0, size, res, withSkirt) {
-  const n = Math.round(size / res);
+function buildChunk(track, x0, z0, size, resIn, withSkirt) {
+  const n = Math.max(1, Math.round(size / resIn));
+  const res = size / n;            // exact spacing so every chunk reaches its edges (no gaps between chunks)
   const verts = (n + 1) * (n + 1);
   const skirtV = withSkirt ? 4 * (n + 1) : 0;
   const pos = new Float32Array((verts + skirtV) * 3), nor = new Float32Array((verts + skirtV) * 3);
@@ -221,7 +222,7 @@ function buildChunk(track, x0, z0, size, res, withSkirt) {
       Array.from({ length: n + 1 }, (_, j) => j * (n + 1)),               // x0 edge
       Array.from({ length: n + 1 }, (_, j) => j * (n + 1) + n),           // x1 edge
     ];
-    const drop = res * 1.2 + 1.5;
+    const drop = res * 2 + 3;   // deep enough to hide LOD mismatches on steep banks
     edges.forEach((edge, ei) => {
       const base = k;
       for (const vi of edge) { const v = cache[vi]; put(v[0], v[1] - drop, v[2], v[3], v[4], v[5], v[6]); }
