@@ -354,7 +354,8 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 9
 .contact a { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--ink); border-radius: 99px; padding: 8px 14px 8px 10px; font-weight: 700; font-size: 13px; box-shadow: 0 6px 16px -10px rgba(40, 40, 120, .35); transition: transform .2s var(--ease), background .2s; }
 .contact a:hover { transform: translateY(-2px); background: var(--lav); }
 .contact svg { width: 18px; height: 18px; flex: none; }
-.contact .ico-fill { fill: currentColor; }
+.contact .ico-fill { width: 26px; height: 26px; padding: 6px; border-radius: 50%; background: #000; fill: #fff; stroke: none; }
+.contact a:has(.ico-fill) { padding-left: 6px; }
 .contact .ico-line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .help-contact a { color: var(--brand); font-weight: 700; text-decoration: underline; }
 
