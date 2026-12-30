@@ -7,10 +7,10 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---------------- sky + lights ----------------
 export function createSky(scene, quality) {
-  const sunDir = V(-0.55, 0.42, 0.72).normalize();
+  const sunDir = V(-0.42, 0.24, 0.87).normalize();
   const uni = {
-    uSunDir: { value: sunDir }, uSunColor: { value: new THREE.Color(1.0, 0.86, 0.66) },
-    uTop: { value: new THREE.Color(0.22, 0.42, 0.75) }, uHor: { value: new THREE.Color(0.74, 0.82, 0.9) },
+    uSunDir: { value: sunDir }, uSunColor: { value: new THREE.Color(1.0, 0.78, 0.52) },
+    uTop: { value: new THREE.Color(0.2, 0.38, 0.72) }, uHor: { value: new THREE.Color(0.86, 0.82, 0.78) },
   };
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: uni,
@@ -42,7 +42,7 @@ export function createSky(scene, quality) {
   sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
   const hemi = new THREE.HemisphereLight(0xc4d8f2, 0x8a7a66, 1.75); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe2bd, 2.6);
+  const sun = new THREE.DirectionalLight(0xffd3a0, 2.8);
   sun.castShadow = true;
   const SM = quality === 'high' ? 2048 : 1024;
   sun.shadow.mapSize.set(SM, SM);
@@ -50,9 +50,9 @@ export function createSky(scene, quality) {
   Object.assign(sun.shadow.camera, { left: -SB, right: SB, top: SB, bottom: -SB, near: 1, far: 260 });
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
-  scene.fog = new THREE.FogExp2(0xb9c9da, quality === 'high' ? 0.0021 : 0.0028);
+  scene.fog = new THREE.FogExp2(0xc9cdd4, quality === 'high' ? 0.0019 : 0.0021);
   return {
-    sky, sun, hemi, sunDir,
+    sky, sun, hemi, sunDir, sunColor: uni.uSunColor.value,
     follow(p) {
       sky.position.copy(p);
       sun.position.copy(p).addScaledVector(sunDir, 120);
@@ -179,7 +179,7 @@ export function buildScenery(scene, track, tex, quality) {
       x = track.X[i] + Math.cos(th) * off; z = track.Z[i] - Math.sin(th) * off;
     } else { x = b.minX - PAD + rng() * (b.maxX - b.minX + 2 * PAD); z = b.minZ - PAD + rng() * (b.maxZ - b.minZ + 2 * PAD); }
     const nq = track.nearest(x, z);
-    if (nq.d < HALF_W + 3.2) continue;
+    if (nq.d < HALF_W + 3.2 || track.inLake(x, z, 1.7)) continue;
     const y = H(x, z);
     const dens = (1 - smoothstep(250, 300, y)) * (0.35 + 0.65 * smoothstep(-0.2, 0.4, noise2(x / 70, z / 70)));
     if (rng() > dens) continue;
@@ -193,7 +193,7 @@ export function buildScenery(scene, track, tex, quality) {
   scene.add(pines);
 
   // ---- rocks ----
-  const rockMat = snowyMaterial({ map: tex.rock, roughness: 0.88, metalness: 0, bumpMap: tex.bump, bumpScale: 3 }, { snowLine: 160 });
+  const rockMat = snowyMaterial({ map: tex.rock, roughness: 0.86, metalness: 0, normalMap: tex.nRock, normalScale: new THREE.Vector2(1.6, 1.6) }, { snowLine: 160 });
   out.materials.push(rockMat);
   const rockGeos = [rockGeometry(1), rockGeometry(2), rockGeometry(3, 1)];
   rockGeos.forEach((g) => { const uv = new Float32Array(g.attributes.position.count * 2); const pp = g.attributes.position; for (let i = 0; i < pp.count; i++) { uv[i * 2] = pp.getX(i) * 0.6 + pp.getY(i) * 0.3; uv[i * 2 + 1] = pp.getZ(i) * 0.6 + pp.getY(i) * 0.4; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); });
@@ -227,6 +227,7 @@ export function buildScenery(scene, track, tex, quality) {
   for (let k = 0; k < (hi ? 1400 : 600); k++) {
     const x = b.minX - PAD + rng() * (b.maxX - b.minX + 2 * PAD), z = b.minZ - PAD + rng() * (b.maxZ - b.minZ + 2 * PAD);
     const nq = track.nearest(x, z); if (nq.d < HALF_W + 3) continue;
+    if (track.inLake(x, z, 0.95)) continue;
     const n = track.normalAt(x, z, 2);
     if (rng() > 0.35 + (1 - n[1]) * 3) continue;
     addRock(x, z, 0.4 + Math.pow(rng(), 2) * 3.2, 0.4, false);
@@ -253,12 +254,12 @@ export function buildScenery(scene, track, tex, quality) {
       const th = track.TH[i];
       const x = track.X[i] + Math.cos(th) * off + (rng() - 0.5) * 3, z = track.Z[i] - Math.sin(th) * off + (rng() - 0.5) * 3;
       const y = H(x, z);
-      if (y > 215 + noise2(x / 30, z / 30) * 30) continue;
+      if (y > 215 + noise2(x / 30, z / 30) * 30 || track.inLake(x, z, 1.05)) continue;
       const sc = 0.7 + rng() * 0.9;
       m4.compose(p.set(x, y - 0.05, z), q.setFromAxisAngle(V(0, 1, 0), rng() * 6.28), s.set(sc, sc * (0.8 + rng() * 0.6), sc));
       im.setMatrixAt(c++, m4);
     }
-    im.count = c; im.computeBoundingSphere(); scene.add(im);
+    im.count = c; im.computeBoundingSphere(); im.layers.set(1); scene.add(im);
   }
 
   // ---- course marker poles ----
@@ -274,6 +275,32 @@ export function buildScenery(scene, track, tex, quality) {
   const col = new THREE.Color();
   poles.forEach(([x, y, z, c], k) => { m4.makeTranslation(x, y - 0.05, z); pim.setMatrixAt(k, m4); pim.setColorAt(k, col.setHex(c)); });
   pim.castShadow = true; pim.computeBoundingSphere(); scene.add(pim);
+
+  // ---- trail lanterns (procedurally placed instances, emissive glass for bloom) ----
+  {
+    const postG = new THREE.CylinderGeometry(0.05, 0.07, 1.6, 6); postG.translate(0, 0.8, 0);
+    const armG = new THREE.BoxGeometry(0.05, 0.05, 0.42); armG.translate(0, 1.55, 0.18);
+    const capG = new THREE.ConeGeometry(0.17, 0.14, 4); capG.rotateY(Math.PI / 4); capG.translate(0, 1.52, 0.38);
+    const glassG = new THREE.BoxGeometry(0.17, 0.24, 0.17); glassG.translate(0, 1.33, 0.38);
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1d, roughness: 0.9 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1c1d20, metalness: 0.8, roughness: 0.35 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x332211, emissive: 0xffb45a, emissiveIntensity: 9, roughness: 0.3 });
+    const spots = [];
+    for (let i = 20; i < track.N - 10; i += 23) {
+      const side = (Math.floor(i / 23) % 2) ? 1 : -1, th = track.TH[i];
+      const off = side * (HALF_W + 1.15 + rng() * 0.5);
+      const x = track.X[i] + Math.cos(th) * off, z = track.Z[i] - Math.sin(th) * off;
+      spots.push([x, H(x, z) - 0.05, z, th + (side > 0 ? -Math.PI / 2 : Math.PI / 2)]);   // arm leans over the trail
+      colliders.push({ x, z, r: 0.12, kind: 'tree' });
+    }
+    const parts = [[postG, woodMat], [armG, metalMat], [capG, metalMat], [glassG, glassMat]];
+    for (const [g, m] of parts) {
+      const im = new THREE.InstancedMesh(g, m, spots.length);
+      spots.forEach(([x, y, z, rot], k) => { m4.compose(p.set(x, y, z), q.setFromAxisAngle(V(0, 1, 0), rot), s.set(1, 1, 1)); im.setMatrixAt(k, m4); });
+      im.castShadow = m !== glassMat; im.computeBoundingSphere(); scene.add(im);
+    }
+    out.lanterns = spots.length;
+  }
 
   // ---- gates ----
   const gates = [];
@@ -299,6 +326,14 @@ export function buildScenery(scene, track, tex, quality) {
     // two single-sided faces so the text reads correctly from both directions
     const ban = mkBanner(text, colA, colB, w + 0.4); ban.position.set(0, 4.1, -0.02); ban.rotation.y = Math.PI; ban.castShadow = true; g.add(ban);
     const back = new THREE.Mesh(ban.geometry, ban.material); back.position.set(0, 4.1, 0.02); g.add(back);
+    // emissive LED strips along the posts and the top edge of the banner (they bloom)
+    const led = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color(colA || '#ffffff'), emissiveIntensity: 7 });
+    for (const side of [-1, 1]) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 3.4, 0.05), led);
+      strip.position.set(side * (w / 2 - 0.13 * side), 1.9, 0); g.add(strip);
+    }
+    const top = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.06, 0.06), led); top.position.set(0, 4.1 + (w + 0.4) * 80 / 1024 + 0.04, 0); g.add(top);
+    const bot = top.clone(); bot.position.y = 4.1 - (w + 0.4) * 80 / 1024 - 0.04; g.add(bot);
     g.position.set(pt.x, pt.y - 0.1, pt.z); g.rotation.y = pt.th;
     scene.add(g); gates.push(g);
     return g;
@@ -349,7 +384,7 @@ export function createParticles(scene, quality) {
   for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() - 0.5) * 60; sp[i * 3 + 1] = Math.random() * 30; sp[i * 3 + 2] = (Math.random() - 0.5) * 60; }
   sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   const snowMat = new THREE.PointsMaterial({ map: tex, size: 0.13, transparent: true, depthWrite: false, opacity: 0.85, color: 0xffffff });
-  const snow = new THREE.Points(sg, snowMat); snow.frustumCulled = false; scene.add(snow);
+  const snow = new THREE.Points(sg, snowMat); snow.frustumCulled = false; snow.layers.set(1); scene.add(snow);
   // wheel spray (pooled)
   const PN = hi ? 700 : 320;
   const pg = new THREE.BufferGeometry();
@@ -357,7 +392,7 @@ export function createParticles(scene, quality) {
   pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
   for (let i = 0; i < PN; i++) pp[i * 3 + 1] = -9999;
   const sprayMat = new THREE.PointsMaterial({ map: tex, size: 0.22, transparent: true, depthWrite: false, vertexColors: true, opacity: 0.8 });
-  const spray = new THREE.Points(pg, sprayMat); spray.frustumCulled = false; scene.add(spray);
+  const spray = new THREE.Points(pg, sprayMat); spray.frustumCulled = false; spray.layers.set(1); scene.add(spray);
   let head = 0;
   return {
     emit(x, y, z, vx, vy, vz, color, n = 1, spread = 1) {

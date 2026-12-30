@@ -37,6 +37,34 @@ function speckle(x, size, n, colors, rmin, rmax, alpha = 1) {
   }
   x.globalAlpha = 1;
 }
+// tangent-space normal map from an albedo canvas (luminance used as height), tileable
+function normalMapFrom(srcTex, strength, blur = 1) {
+  const src = srcTex.image, size = src.width;
+  const d = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, size, size).data;
+  let H = new Float32Array(size * size);
+  for (let i = 0; i < size * size; i++) H[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255;
+  const w = (i) => (i + size) % size;
+  for (let b = 0; b < blur; b++) {
+    const T = new Float32Array(size * size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      let a = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) a += H[w(y + j) * size + w(x + i)];
+      T[y * size + x] = a / 9;
+    }
+    H = T;
+  }
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(size, size), o = img.data;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = (H[y * size + w(x + 1)] - H[y * size + w(x - 1)]) * strength;
+    const dy = (H[w(y - 1) * size + x] - H[w(y + 1) * size + x]) * strength;   // image rows run against +v
+    const l = Math.hypot(dx, dy, 1), k = (y * size + x) * 4;
+    o[k] = (-dx / l * 0.5 + 0.5) * 255; o[k + 1] = (-dy / l * 0.5 + 0.5) * 255; o[k + 2] = (1 / l * 0.5 + 0.5) * 255; o[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
 export function makeTerrainTextures(size = 512) {
   const snow = canvasTex(size, (x, s) => {
     x.fillStyle = '#e9eef5'; x.fillRect(0, 0, s, s);
@@ -75,20 +103,22 @@ export function makeTerrainTextures(size = 512) {
     noiseLayer(x, s, 6, 60, [1, 1, 1], 11);
     speckle(x, s, 1500, ['#c0c0c0', '#404040', '#a0a0a0'], 1, 3, 0.6);
   }, false);
-  return { snow, rock, dirt, grass, bump };
+  // PBR: matching normal maps for every layer
+  const nSnow = normalMapFrom(snow, 9, 2), nRock = normalMapFrom(rock, 14, 1), nDirt = normalMapFrom(dirt, 7, 0), nGrass = normalMapFrom(grass, 8, 1);
+  return { snow, rock, dirt, grass, bump, nSnow, nRock, nDirt, nGrass };
 }
 
 export function makeTerrainMaterial(tex, quality) {
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, bumpMap: tex.bump, bumpScale: 2.2 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, normalMap: tex.nDirt });
   const hi = quality === 'high';
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tSnow: { value: tex.snow }, tRock: { value: tex.rock }, tDirt: { value: tex.dirt }, tGrass: { value: tex.grass } });
+    Object.assign(sh.uniforms, { tSnow: { value: tex.snow }, tRock: { value: tex.rock }, tDirt: { value: tex.dirt }, tGrass: { value: tex.grass }, nSnow: { value: tex.nSnow }, nRock: { value: tex.nRock }, nDirt: { value: tex.nDirt }, nGrass: { value: tex.nGrass } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 splat; varying vec4 vSplat; varying vec3 vWP; varying vec3 vWN;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSplat = splat; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D tSnow, tRock, tDirt, tGrass; varying vec4 vSplat; varying vec3 vWP; varying vec3 vWN;
+        uniform sampler2D tSnow, tRock, tDirt, tGrass, nSnow, nRock, nDirt, nGrass; varying vec4 vSplat; varying vec3 vWP; varying vec3 vWN;
         vec3 tri(sampler2D t, vec3 p, vec3 n){
           vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z);
           return texture2D(t, p.zy).rgb * w.x + texture2D(t, p.xz).rgb * w.y + texture2D(t, p.xy).rgb * w.z;
@@ -119,6 +149,15 @@ export function makeTerrainMaterial(tex, quality) {
         float gl = step(0.9965, h31(floor(vWP * 38.0))) * snow * (1.0 - trk);
         totalEmissiveRadiance += vec3(gl * 0.9);
       `)
+      .replace('#include <normal_fragment_maps>', `
+        // blend the per-layer normal maps with the same weights as the albedo
+        vec3 nG = texture2D(nGrass, vWP.xz * 0.21).xyz * 2.0 - 1.0; nG.xy *= 0.9;
+        vec3 nS = texture2D(nSnow, vWP.xz * 0.13).xyz * 2.0 - 1.0;  nS.xy *= 0.6;
+        vec3 nR = texture2D(nRock, vWP.xz * 0.11 + vWP.y * 0.05).xyz * 2.0 - 1.0; nR.xy *= 1.5;
+        vec3 nD = texture2D(nDirt, vWP.xz * 0.30).xyz * 2.0 - 1.0;  nD.xy *= 1.2;
+        float wTk = trk, wRk = rk * (1.0 - trk), wSn = snow * (1.0 - rk) * (1.0 - trk), wGr = (1.0 - snow) * (1.0 - rk) * (1.0 - trk);
+        vec3 mapN = normalize(nG * wGr + nS * wSn + nR * wRk + nD * wTk + vec3(0.0, 0.0, 0.001));
+        normal = normalize(tbn * mapN);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough_out;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>');
     // emissive radiance is declared before map_fragment in three's shader; move our glitter after it
@@ -129,7 +168,7 @@ export function makeTerrainMaterial(tex, quality) {
 }
 
 // ---------- geometry ----------
-function splatAt(track, x, y, z, ny) {
+export function splatAt(track, x, y, z, ny) {
   const n = noise2(x / 23, z / 23) * 0.5 + noise2(x / 6, z / 6) * 0.25;
   // semi-snow: full snow high up, patchy in the middle band, none in the valley
   // semi-snow: patchy snow that thickens with altitude, settling only on gentle slopes

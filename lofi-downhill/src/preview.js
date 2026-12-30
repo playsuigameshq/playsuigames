@@ -62,6 +62,9 @@ function frame(dt) {
     r.mixer.update(0);
     r.bike.update(dt, 5.5, r.act.time / r.clip.duration);
   }
+  if (params.has('side')) {        // fixed side view for checking the pedal stroke
+    camera.position.set(3.2, 0.75, 0.15); camera.lookAt(0, 0.62, 0.15); renderer.render(scene, camera); return;
+  }
   const a = T * 0.35 + 0.9, rad = only ? 3.9 : 8.5;
   camera.position.set(Math.sin(a) * rad, only ? 1.45 : 2.6, Math.cos(a) * rad + (only ? 0 : -2.2));
   camera.lookAt(0, only ? 0.95 : 0.6, only ? 0 : -2.2);

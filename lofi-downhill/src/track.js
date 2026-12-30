@@ -174,8 +174,40 @@ export function buildTrack() {
     return out;
   }
 
+  // ---- alpine tarn: a flat-ish spot beside the lower course, carved into the natural ground ----
+  const lake = (() => {
+    let best = null;
+    const R = 24;
+    for (let i = 650; i < N - 140; i += 6) for (const side of [-1, 1]) for (const off of [R + 17, R + 26]) {
+      const th = TH[i], cx = X[i] + Math.cos(th) * off * side, cz = Z[i] - Math.sin(th) * off * side;
+      let md = Infinity; for (let j = 0; j < N; j += 3) md = Math.min(md, (cx - X[j]) ** 2 + (cz - Z[j]) ** 2);
+      if (Math.sqrt(md) < R + 15) continue;
+      const e = 18, gx = mountain(cx + e, cz) - mountain(cx - e, cz), gz = mountain(cx, cz + e) - mountain(cx, cz - e);
+      const slope = Math.hypot(gx, gz) / (2 * e);
+      const score = slope + Math.abs(off - R - 20) * 0.002;
+      if (!best || score < best.score) best = { x: cx, z: cz, r: R, score, s: i };
+    }
+    let lo = Infinity;
+    for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2; lo = Math.min(lo, mountain(best.x + Math.cos(t) * R, best.z + Math.sin(t) * R)); }
+    best.level = lo - 0.6;
+    return best;
+  })();
+  function lakeShape(x, z) {   // normalised radius with an irregular shoreline
+    const dx = x - lake.x, dz = z - lake.z;
+    return Math.hypot(dx, dz) / (lake.r * (1 + 0.16 * noise2(x / 17 + 3, z / 17) + 0.06 * noise2(x / 6, z / 6)));
+  }
+  function carveLake(base, x, z) {
+    const dx = x - lake.x, dz = z - lake.z;
+    if (dx * dx + dz * dz > (lake.r * 2.2) ** 2) return base;
+    const r = lakeShape(x, z);
+    const rim = lake.level + 0.45;
+    if (r < 1) return rim - 2.6 * (1 - r * r) + 0.25 * noise2(x / 4, z / 4) * (1 - r);
+    return lerp(rim, base, smoothstep(1, 1.75, r));
+  }
+  const inLake = (x, z, margin = 1) => (x - lake.x) ** 2 + (z - lake.z) ** 2 < (lake.r * 1.4 * margin) ** 2 && lakeShape(x, z) < margin;
+
   function heightAt(x, z) {
-    const base = mountain(x, z) + detail(x, z);
+    const base = carveLake(mountain(x, z) + detail(x, z), x, z);
     const q = nearest(x, z);
     if (q.d === Infinity) return base;
     const w = 1 - smoothstep(HALF_W, HALF_W + SHOULDER, q.d);
@@ -200,7 +232,7 @@ export function buildTrack() {
     N, X, Z, TH, Y, curvature: k1Arr, features, length, checkpoints,
     finish: length - 25, start: 12,
     bounds: { minX, maxX, minZ, maxZ },
-    nearest, heightAt, normalAt, trackSurface, pointAt, roughAt, bank,
+    nearest, heightAt, normalAt, trackSurface, pointAt, roughAt, bank, lake, inLake,
     curvAt: (s) => sampleArr(k1Arr, s),
   };
 }

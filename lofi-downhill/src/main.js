@@ -8,6 +8,9 @@ import { createBike } from './bike.js';
 import { ROSTER, prepareRider } from './riders.js';
 import { Rider, colliderGrid, driveAI, separate } from './physics.js';
 import { AudioEngine } from './audio.js';
+import { createLake } from './water.js';
+import { createPost } from './post.js';
+import { createScatter } from './scatter.js';
 import { clamp, lerp, smoothstep } from './noise.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,15 +28,18 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = HI ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 $('game').appendChild(renderer.domElement);
+renderer.info.autoReset = false;   // several passes per frame: count the whole frame
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(64, innerWidth / innerHeight, 0.15, 6000);
+camera.layers.enable(1);          // layer 1: small detail that the lake reflection skips
 const audio = new AudioEngine();
 
 const sky = createSky(scene, QUALITY);
 const track = buildTrack();
 const tex = makeTerrainTextures(HI ? 512 : 256);
 const terrainMat = makeTerrainMaterial(tex, QUALITY);
-let scenery, particles, colliders;
+let scenery, particles, colliders, scatter, lake;
+const post = createPost(renderer, scene, camera, sky.sunDir, QUALITY);
 const riders = [];      // { sim: Rider, def, root, tilt, bike, mixer, acts, tag }
 let player = null;
 
@@ -47,6 +53,8 @@ async function load() {
   scenery = buildScenery(scene, track, tex, QUALITY);
   colliders = colliderGrid(scenery.colliders);
   particles = createParticles(scene, QUALITY);
+  scatter = createScatter(scene, track, tex, QUALITY);
+  lake = createLake(scene, track, camera, QUALITY);
   setLoad(0.72, 'Loading riders…');
   const loader = new GLTFLoader();
   let n = 0;
@@ -183,7 +191,7 @@ function updateCamera(dt) {
 }
 
 // ---------------- rider visuals ----------------
-const surfColor = { snow: new THREE.Color(0.95, 0.97, 1.0), dirt: new THREE.Color(0.45, 0.35, 0.25), rock: new THREE.Color(0.55, 0.53, 0.5), grass: new THREE.Color(0.4, 0.45, 0.25) };
+const surfColor = { snow: new THREE.Color(0.8, 0.83, 0.88), dirt: new THREE.Color(0.36, 0.28, 0.2), rock: new THREE.Color(0.55, 0.53, 0.5), grass: new THREE.Color(0.4, 0.45, 0.25) };
 function updateVisual(r, dt) {
   const s = r.sim;
   r.root.position.copy(s.pos);
@@ -315,8 +323,8 @@ function adapt(dt) {
   if (fpsT < 2) return;
   const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT = 0;
   if (params.has('fps')) $('fps').textContent = `${fps.toFixed(0)} fps • ${renderer.info.render.calls} calls • ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
-  if (fps < 40 && pixelRatio > 0.7) { pixelRatio = Math.max(0.7, pixelRatio - 0.15); renderer.setPixelRatio(pixelRatio); }
-  else if (fps > 57 && pixelRatio < Math.min(devicePixelRatio, HI ? 2 : 1.5)) { pixelRatio = Math.min(devicePixelRatio, pixelRatio + 0.1); renderer.setPixelRatio(pixelRatio); }
+  if (fps < 40 && pixelRatio > 0.7) { pixelRatio = Math.max(0.7, pixelRatio - 0.15); renderer.setPixelRatio(pixelRatio); post.setPixelRatio(pixelRatio); }
+  else if (fps > 57 && pixelRatio < Math.min(devicePixelRatio, HI ? 2 : 1.5)) { pixelRatio = Math.min(devicePixelRatio, pixelRatio + 0.1); renderer.setPixelRatio(pixelRatio); post.setPixelRatio(pixelRatio); }
 }
 
 // ---------------- main loop ----------------
@@ -348,16 +356,19 @@ function frame(dtIn, render = true) {
     scenery.update(dt, T);
     const snowAmt = smoothstep(150, 230, camera.position.y);
     particles.update(dt, camera.position, snowAmt);
+    scatter.update(camera.position);
+    lake.update(dt, T, { dir: sky.sunDir, color: sky.sunColor }, scene.fog);
     audio.update(dt, { speed: player.speed, grounded: player.grounded, crashed: player.crashT > 0, surface: player.surface, pedaling: player.pedaling, braking: player.braking, elev: player.pos.y, rough: player.rough });
     updateHUD(dt);
   }
-  renderer.render(scene, camera);
+  renderer.info.reset();
+  post.render(T);
   adapt(dt);
 }
-window.__game = { track, riders, get player() { return player; }, camera, renderer, scene, get state() { return state; }, step: (dt) => frame(dt), sim: (dt, n) => { for (let i = 0; i < n; i++) frame(dt, false); }, start: () => { $('start').classList.add('hidden'); startCountdown(); } };
+window.__game = { render: () => post.render(T), post, track, riders, get player() { return player; }, camera, renderer, scene, get state() { return state; }, step: (dt) => frame(dt), sim: (dt, n) => { for (let i = 0; i < n; i++) frame(dt, false); }, start: () => { $('start').classList.add('hidden'); startCountdown(); } };
 if (!params.has('manual')) renderer.setAnimationLoop((t) => { frame((t - last) / 1000); last = t; });
 
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
 
 // ---------------- UI wiring ----------------
 $('play').addEventListener('click', () => {

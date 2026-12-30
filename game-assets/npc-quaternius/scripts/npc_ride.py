@@ -7,9 +7,47 @@ R = math.radians
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'glb')
 OUT = os.path.join(HERE, '..', '..', '..', 'lofi-downhill', 'assets', 'npc')
-BB = Vector((0, 0.02, 0.34)); CRANK = 0.17; GRIP = Vector((0.34, -0.40, 1.08))
+BB = Vector((0, 0.02, 0.34)); CRANK = 0.17
+GRIP = Vector((0.34, -0.40, 1.08))
 models = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['Casual_Male']
 os.makedirs(OUT, exist_ok=True)
+LEG_K = 1.45      # stretch the legs below the hip joints
+HEAD_K = 0.86     # shrink the head a little
+
+def edit_proportions(arm):
+    """Give the chibi characters longer legs and a smaller head before rigging them onto the bike."""
+    MW = arm.matrix_world
+    hip_z = (MW @ arm.data.bones['UpperLeg.L'].head_local).z
+    neck = MW @ arm.data.bones['Head'].head_local
+    def leg(v):          # world-space stretch below the hips, then lift so the feet stay on the ground
+        z = v.z
+        if z < hip_z: z = hip_z - (hip_z - z) * LEG_K
+        return Vector((v.x, v.y, z + (LEG_K - 1) * hip_z))
+    lift = (LEG_K - 1) * hip_z
+    for o in [o for o in bpy.context.scene.objects if o.type == 'MESH']:
+        OW = o.matrix_world; OI = OW.inverted()
+        gi = o.vertex_groups['Head'].index if 'Head' in o.vertex_groups else None
+        for v in o.data.vertices:
+            w = OW @ v.co
+            hw = 0.0
+            if gi is not None:
+                for g in v.groups:
+                    if g.group == gi: hw = g.weight
+            if hw > 0:
+                k = 1 - (1 - HEAD_K) * hw
+                w = neck + (w - neck) * k
+            v.co = OI @ leg(w)
+        o.data.update()
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    AI = MW.inverted()
+    for eb in arm.data.edit_bones:
+        h, t = MW @ eb.head, MW @ eb.tail
+        if eb.name in ('Head',):
+            t = neck + (t - neck) * HEAD_K
+        eb.head = AI @ leg(h); eb.tail = AI @ leg(t)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    print('proportions: hip', round(hip_z, 3), 'lift', round(lift, 3))
 
 def pedal(side, ang):
     a = ang + (0 if side == 'L' else math.pi)
@@ -23,6 +61,8 @@ for model in models:
     if arm.animation_data:
         for t in list(arm.animation_data.nla_tracks): arm.animation_data.nla_tracks.remove(t)
         arm.animation_data.action = None
+    bpy.context.view_layer.update()
+    edit_proportions(arm)
     bpy.context.view_layer.update()
     pb = arm.pose.bones; M = arm.matrix_world
     W = lambda b, end='head': M @ getattr(pb[b], end)
@@ -43,7 +83,13 @@ for model in models:
         c.chain_count = 2; c.pole_angle = R(angle); c.use_stretch = False
     ik('LowerLeg.L', 'footL', 'kneeL', -90); ik('LowerLeg.R', 'footR', 'kneeR', -90)
     ik('LowerArm.L', 'handL', 'elbL', -90); ik('LowerArm.R', 'handR', 'elbR', -90)
-    hips0 = pb['Hips'].location.copy()
+    body0 = pb['Body'].location.copy()
+    # leg chain length (hip joint -> ankle) and the hip height that lets the foot reach the bottom pedal
+    chain = (W('UpperLeg.L') - W('LowerLeg.L')).length + (W('LowerLeg.L') - W('LowerLeg.L', 'tail')).length
+    HIP_Y = BB.y + 0.09
+    low = pedal('L', -math.pi / 2) + Vector((0, 0.05, 0.06))
+    HIP_Z = low.z + math.sqrt((0.97 * chain) ** 2 - (HIP_Y - low.y) ** 2)
+    print(model, 'leg chain', round(chain, 3), 'hip z', round(HIP_Z, 3))
     FIST_LEN = pb['Fist.L'].length * arm.matrix_world.to_scale().x
     FISTDIR = {'L': Vector((-0.30, -0.80, -0.52)).normalized(), 'R': Vector((0.30, -0.80, -0.52)).normalized()}
     print(model, 'fist len', round(FIST_LEN, 3))
@@ -57,19 +103,21 @@ for model in models:
             E['knee' + side].location = (0.16 * sg, -1.0, 0.9)
             E['hand' + side].location = Vector((GRIP.x * sg, GRIP.y, GRIP.z + 0.015)) - FISTDIR[side] * FIST_LEN * 0.45
             E['elb' + side].location = (0.7 * sg, 0.6, 0.9)
-        # hips: back over the bottom bracket, raised for the pedal height
-        tgt = Vector((sway, BB.y + 0.12 + 0.03 * crouch, BB.z + 0.09 + 0.86 * leg - 0.08 * crouch + 0.04 * air + bob))
-        pb['Hips'].location = hips0
+        # pelvis: the legs hang from 'Body' (not 'Hips') in this rig, so move Body until the hip joints sit
+        # high enough that the leg still reaches the lowest pedal with a slight knee bend
+        tgt = Vector((sway, HIP_Y + 0.03 * crouch, HIP_Z - 0.06 * crouch + 0.03 * air + bob))
+        pb['Body'].location = body0
         bpy.context.view_layer.update()
-        delta_w = tgt - W('Hips')
-        delta_l = (arm.matrix_world.to_3x3() @ pb['Hips'].bone.matrix_local.to_3x3()).inverted() @ delta_w
-        pb['Hips'].location = hips0 + delta_l
+        hipmid = (W('UpperLeg.L') + W('UpperLeg.R')) * 0.5
+        delta_w = tgt - hipmid
+        delta_l = (arm.matrix_world.to_3x3() @ pb['Body'].bone.matrix_local.to_3x3()).inverted() @ delta_w
+        pb['Body'].location = body0 + delta_l
         for b in ('Abdomen', 'Torso'):
             pb[b].rotation_mode = 'XYZ'; pb[b].rotation_euler = (0, 0, 0)
         bpy.context.view_layer.update()
         # lean the upper body forward until the fists can reach the grips
         best = None
-        for L in ([LEAN[0]] if LEAN[0] is not None else range(10, 81, 2)):
+        for L in ([LEAN[0]] if LEAN[0] is not None else range(18, 81, 2)):
             for b in ('Abdomen', 'Torso'):
                 pb[b].rotation_euler = (0, 0, 0)
             bpy.context.view_layer.update()
@@ -116,6 +164,9 @@ for model in models:
             arm.animation_data.action = None
             fn(f, frames[-1])
             bpy.context.view_layer.update()
+            if os.environ.get('DBG') and name == 'Pedal' and f % 5 == 0:
+                print('DBG', f, 'tail', tuple(round(v, 3) for v in W('LowerLeg.L', 'tail')), 'tgt', tuple(round(v, 3) for v in E['footL'].location),
+                      'hip', tuple(round(v, 3) for v in W('UpperLeg.L')), 'knee', tuple(round(v, 3) for v in W('LowerLeg.L')), 'foot', tuple(round(v, 3) for v in W('Foot.L')))
             # store visual transforms (constraints applied) as local keys
             mats = {b.name: arm.convert_space(pose_bone=b, matrix=b.matrix, from_space='POSE', to_space='LOCAL') for b in bones}
             arm.animation_data.action = act

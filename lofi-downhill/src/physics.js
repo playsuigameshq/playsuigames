@@ -54,7 +54,7 @@ export class Rider {
     if (q.d !== Infinity && Math.abs(q.s - this.lastGoodS) < 40) { this.s = q.s; this.u = q.u; if (onTrack) this.lastGoodS = Math.max(this.lastGoodS, q.s); }
     const elev = this.pos.y;
     this.rough = onTrack ? T.roughAt(this.s) : 1;
-    this.surface = !onTrack ? (elev > 205 ? 'snow' : 'grass') : this.rough ? 'rock' : elev > 215 ? 'snow' : 'dirt';
+    this.surface = !onTrack ? (elev > 205 ? 'snow' : 'grass') : this.rough ? 'rock' : 'dirt';
 
     if (this.grounded) {
       const nn = T.normalAt(this.pos.x, this.pos.z, 0.6); tmpN.set(nn[0], nn[1], nn[2]);

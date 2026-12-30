@@ -85,7 +85,7 @@ const PALETTES = [
   { frame: 0x8b4cf0, accent: 0x00e0a0 },
 ];
 
-export function createBike({ palette = 0, quality = 'high' } = {}) {
+export function createBike({ palette = 0, quality = 'high' , crankLen = BIKE.crank } = {}) {
   const pal = PALETTES[palette % PALETTES.length];
   const hi = quality === 'high';
   const Std = hi ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
@@ -107,7 +107,7 @@ export function createBike({ palette = 0, quality = 'high' } = {}) {
   const htTop = V(0, 0.98, 0.49), htBot = htTop.clone().addScaledVector(axis, -0.15);
 
   // ---- frame (front triangle) ----
-  const seatTop = V(0, 0.80, -0.21);
+  const seatTop = V(0, 0.64, -0.19);   // dropper post slammed (downhill)
   const frameParts = [
     tube([BB.clone().add(V(0, 0.03, 0.02)), V(0, 0.52, 0.22), htBot.clone().add(V(0, 0.01, 0))], 0.032, 20, 12), // down tube
     tube([V(0, 0.73, -0.17), V(0, 0.86, 0.18), htTop.clone().addScaledVector(axis, -0.03)], 0.026, 20, 12),     // top tube
@@ -163,8 +163,11 @@ export function createBike({ palette = 0, quality = 'high' } = {}) {
   steer.add(new THREE.Mesh(levers, mats.alloy));
 
   // ---- seat (dropped) ----
-  const seat = merge([cyl(seatTop, V(0, 0.86, -0.235), 0.015, 0.015, 8), box(0.12, 0.04, 0.24, 0, 0.88, -0.22)]);
+  const seat = merge([cyl(seatTop, V(0, 0.70, -0.21), 0.015, 0.015, 8), box(0.12, 0.04, 0.24, 0, 0.72, -0.20)]);
   bike.add(new THREE.Mesh(seat, mats.black));
+  // rear light under the saddle (emissive, picked up by bloom)
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.02), new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a1a, emissiveIntensity: 8 }));
+  tail.position.set(0, 0.675, -0.335); bike.add(tail);
 
   // ---- wheels ----
   const rear = makeWheel(mats); rear.position.copy(RA); bike.add(rear);
@@ -184,13 +187,13 @@ export function createBike({ palette = 0, quality = 'high' } = {}) {
   const crankParts = [];
   for (const s of [1, -1]) {
     const dirz = s; // left arm points +Z at angle 0, right arm points -Z
-    crankParts.push(box(0.018, 0.024, BIKE.crank + 0.02, s * 0.085, 0, dirz * BIKE.crank / 2));
+    crankParts.push(box(0.018, 0.024, crankLen + 0.02, s * 0.085, 0, dirz * crankLen / 2));
   }
   crankParts.push(cyl(V(-0.09, 0, 0), V(0.09, 0, 0), 0.012, 0.012, 8));
   const crankMesh = new THREE.Mesh(merge(crankParts), mats.black); crankMesh.castShadow = true; crank.add(crankMesh);
   const pedals = [];
   for (const s of [1, -1]) {
-    const p = new THREE.Group(); p.position.set(s * 0.155, 0, s * BIKE.crank);
+    const p = new THREE.Group(); p.position.set(s * 0.155, 0, s * crankLen);
     const pm = new THREE.Mesh(merge([box(0.095, 0.018, 0.1, 0, 0, 0)]), mats.black); pm.castShadow = true;
     p.add(pm); crank.add(p); pedals.push(p);
   }
