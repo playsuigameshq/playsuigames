@@ -1,0 +1,15 @@
+{
+  "name": "psg-web3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/chain.js --bundle --minify --format=iife --global-name=PSGChainLib --target=es2020 --outfile=chain.js"
+  },
+  "dependencies": {
+    "@mysten/sui": "3.2.0",
+    "@mysten/wallet-standard": "0.23.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

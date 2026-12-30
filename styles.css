@@ -218,7 +218,6 @@ a.row:hover .sq { transform: rotate(-6deg) scale(1.05); }
 .btn:active { transform: scale(.97); }
 .btn.dark { background: var(--grad-warm); color: #fff; box-shadow: 0 10px 22px -10px rgba(255, 111, 97, .75); }
 .btn.dark:hover { transform: translateY(-2px); filter: saturate(1.1) brightness(1.04); }
-.btn.dark:hover { background: #34343d; }
 .btn.light { background: #fff; color: var(--ink); }
 .btn.light:hover { background: var(--lav); }
 
@@ -285,6 +284,37 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 9
 .bar i { display: block; height: 100%; border-radius: 9px; background: var(--grad); transition: width .6s var(--ease); }
 .amt { font-weight: 800; font-size: 18px; white-space: nowrap; text-align: right; }
 .amt span { display: block; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+/* Sui testnet: wallet, quests, pool, leaderboard */
+.chip.testnet { background: #e7fbf3; color: #10795a; font-weight: 700; padding: 5px 11px; }
+.chip.testnet::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1fbf8a; }
+.wallet { grid-template-columns: 1fr; align-items: start; }
+.wallet .kicker { margin-bottom: 4px; }
+.wallet h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.02em; }
+.wallet #wallet-body { display: grid; gap: 14px; margin-top: 6px; }
+.wallet .addr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; background: rgba(255, 255, 255, .16); border-radius: 10px; padding: 4px 10px; color: #fff; }
+.wallet .bal { font-size: clamp(36px, 5vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; color: #fff; }
+.wallet .bal small { font-size: .4em; letter-spacing: 0; margin-left: 6px; opacity: .85; }
+.wallet .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.wallet .btn { grid-column: auto; grid-row: auto; }
+.wallet .btn.ghost { background: rgba(255, 255, 255, .16); color: #fff; }
+.wallet .btn.ghost:hover { background: rgba(255, 255, 255, .26); }
+.wallet .btn img { width: 22px; height: 22px; border-radius: 6px; margin-right: 8px; }
+.wallet a:not(.btn) { color: #fff; text-decoration: underline; }
+.save-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.save-bar p { color: var(--ink-2); flex: 1 1 200px; }
+.btn[disabled] { opacity: .45; pointer-events: none; box-shadow: none; }
+.status { min-height: 1.4em; margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.status.ok { color: #10795a; } .status.err { color: #c2412f; }
+.status a { color: inherit; text-decoration: underline; font-weight: 700; }
+.amt.ready { color: #10795a; } .amt.got { color: var(--ink-2); }
+.pool-facts { margin: 4px 0 12px; }
+.pool-facts dd { font-size: 18px; }
+.fine { color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.chain-note { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.chain-note p { color: var(--ink-2); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.empty-note { color: var(--ink-2); text-align: center; padding: 26px 10px 10px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; }
+.you-tag { font-size: 12px; font-weight: 800; background: var(--grad); color: #fff; border-radius: 99px; padding: 2px 8px; margin-left: 8px; }
 .prizes { display: grid; gap: 10px; }
 .prizes li { display: flex; justify-content: space-between; align-items: center; border-radius: var(--r-in); padding: 15px 18px; font-weight: 700; background: var(--well); }
 .prizes li:nth-child(1) { background: var(--lav); }

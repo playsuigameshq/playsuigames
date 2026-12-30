@@ -15,22 +15,13 @@
   const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-  const PLAYERS = [
-    { id: "miko", name: "Miko", ski: 3240, snow: 1610, stack: 1180, streak: 9 },
-    { id: "tala", name: "Tala", ski: 2890, snow: 1720, stack: 940, streak: 6 },
-    { id: "juno", name: "Juno", ski: 2510, snow: 1340, stack: 1290, streak: 4 },
-    { id: "you", name: "You", ski: 1640, snow: 1280, stack: 870, streak: 3 },
-    { id: "pema", name: "Pema", ski: 1420, snow: 1450, stack: 760, streak: 5 },
-    { id: "oskar", name: "Oskar", ski: 1310, snow: 980, stack: 690, streak: 2 },
-    { id: "noor", name: "Noor", ski: 1050, snow: 890, stack: 910, streak: 1 }
-  ];
+  // Daily quests, the same rules as the psg_arcade contract on Sui testnet (contracts/psg_arcade).
   const QUESTS = [
-    { id: "runs", name: "Finish 3 downhill races", icon: "ski", goal: 3, start: 1, unit: "races", sui: 0.05 },
-    { id: "drops", name: "Collect 40 drops", icon: "drop", goal: 40, start: 26, unit: "drops", sui: 0.1 },
-    { id: "dist", name: "Ride 3,000 metres", icon: "road", goal: 3000, start: 1350, unit: "m", sui: 0.1 },
-    { id: "best", name: "Score 2,000 in one run", icon: "star", goal: 2000, start: 1640, unit: "points", sui: 0.2 }
+    { id: 0, name: "Finish 3 races", icon: "ski", goal: 3, unit: "races", sui: 0.01 },
+    { id: 1, name: "Win a Lofi Downhill race", icon: "star", goal: 1, unit: "wins", sui: 0.02 },
+    { id: 2, name: "Win a Lofi Ski race", icon: "star", goal: 1, unit: "wins", sui: 0.02 },
+    { id: 3, name: "Beat your personal best", icon: "road", goal: 1, unit: "records", sui: 0.02 }
   ];
-  const PRIZES = [["1st place", 25], ["2nd place", 15], ["3rd place", 10], ["4th to 10th", 2]];
 
   /* Drawn yeti avatars: fur, background, accessory */
   const LOOKS = {
@@ -58,38 +49,44 @@
   const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  /* Saved progress (this browser only) */
+  /* Races from the games (this browser), and what is saved on Sui testnet */
   const KEY = "playsuigames-dashboard";
-  const dayKey = () => new Date().toDateString();
-  const freshDay = () => ({ day: dayKey(), runs: 0, drops: 0, dist: 0, best: 0 });
-  let save = { best: 0, read: false, today: freshDay() };
-  try {
-    const old = JSON.parse(localStorage.getItem(KEY));
-    if (old && old.today && Number.isFinite(old.best)) save = Object.assign(save, old);
-  } catch (e) { /* storage is blocked or empty: start fresh */ }
+  let save = { read: false, syncedAt: 0 };
+  try { const old = JSON.parse(localStorage.getItem(KEY)); if (old) save = Object.assign(save, { read: !!old.read, syncedAt: +old.syncedAt || 0 }); } catch (e) { /* storage is blocked or empty */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* keep going without saving */ } };
-  function rollDay() {
-    if (save.today.day === dayKey()) return false;
-    save.today = freshDay(); store(); return true;
-  }
-  rollDay();
+  const DAY = 86400000, utcDay = (t) => Math.floor(t / DAY);
+  let runsCache = null;
+  const allRuns = () => {
+    if (runsCache) return runsCache;
+    try { const r = JSON.parse(localStorage.getItem("psgRuns") || "[]"); runsCache = Array.isArray(r) ? r.filter((x) => x && (x.g === "downhill" || x.g === "ski") && x.ms > 0) : []; }
+    catch (e) { runsCache = []; }
+    return runsCache;
+  };
+  addEventListener("storage", (e) => { if (e.key === "psgRuns") { runsCache = null; progress(); } });
+  addEventListener("focus", () => { runsCache = null; progress(); });
+  const unsaved = () => allRuns().filter((r) => r.at > save.syncedAt);
+  let dayShown = utcDay(Date.now());
+  function rollDay() { const d = utcDay(Date.now()); if (d === dayShown) return false; dayShown = d; return true; }
 
-  /* Scores */
-  const youSki = () => Math.max(PLAYERS.find((p) => p.id === "you").ski, save.best);
-  const record = (id) => Math.max(...PLAYERS.map((p) => p[id])); // so games with different scales compare fairly
-  function ranked(by) {
-    return PLAYERS.map((p) => {
-      const q = Object.assign({}, p, p.id === "you" ? { ski: youSki() } : null);
-      q.total = q.ski + q.snow + q.stack;
-      q.value = by === "total" ? q.total : q[by];
-      q.top = GAMES.slice().sort((a, b) => q[b.id] / record(b.id) - q[a.id] / record(a.id))[0].name;
-      return q;
-    }).sort((a, b) => b.value - a.value);
-  }
-  function questState(q) {
-    const got = q.id === "best" ? Math.max(q.start, save.today.best) : q.start + save.today[q.id];
-    const n = Math.min(q.goal, got);
-    return { n, pct: Math.floor((n / q.goal) * 100), done: n >= q.goal };
+  // Quest progress for today. With a wallet: the chain's numbers plus the races not saved yet (same rules as the contract).
+  // Without one: every race finished in this browser today.
+  const chainState = { lib: null, arcade: null, player: null, who: null, balance: null, wallets: [], busy: false };
+  function questStates() {
+    const L = chainState.lib, now = Date.now();
+    let quests;
+    if (L && chainState.player) quests = L.project(chainState.player, unsaved(), now).quests;
+    else {
+      const d = utcDay(now), best = { downhill: 0, ski: 0 }, t = { runs: 0, wd: 0, ws: 0, nb: 0 };
+      for (const r of allRuns()) {
+        if (r.ms < 60000) continue;
+        const today = utcDay(r.at) === d;
+        if (today) { t.runs++; if (r.won) r.g === "ski" ? t.ws++ : t.wd++; }
+        if (!best[r.g] || r.ms < best[r.g]) { if (today) t.nb++; best[r.g] = r.ms; }
+      }
+      quests = QUESTS.map((q) => { const n = [t.runs, t.wd, t.ws, t.nb][q.id]; return { id: q.id, n: Math.min(n, q.goal), done: n >= q.goal, claimed: false }; });
+    }
+    const rw = chainState.arcade && chainState.arcade.rewards;
+    return QUESTS.map((q, i) => Object.assign({}, q, quests[i], { sui: rw ? rw[i] / 1e9 : q.sui, pct: Math.floor((quests[i].n / q.goal) * 100) }));
   }
 
   /* Feature cards */
@@ -208,36 +205,153 @@
   }));
   new ResizeObserver(chart).observe(box);
 
-  /* Lists that depend on progress */
-  let boardBy = "total";
-  $("board-seg").innerHTML = [["total", "Total"], ["ski", "Downhill"], ["snow", "Ski"], ["stack", "Stack"]].map(([id, n]) => `<button type="button" data-by="${id}" aria-pressed="${id === "total"}">${n}</button>`).join("");
+  /* Sui testnet: loaded on demand from /web3/chain.js */
+  const LOOK_IDS = Object.keys(LOOKS);
+  const lookFor = (addr) => LOOK_IDS[parseInt(addr.slice(-6), 16) % LOOK_IDS.length];
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const suiAmt = (mist) => { const v = mist / 1e9; return v >= 100 ? fmt(v) : v.toFixed(v >= 1 ? 2 : 3).replace(/0+$/, "").replace(/\.$/, ""); };
+  let libPromise = null;
+  function loadChain() {
+    if (!libPromise) libPromise = new Promise((ok, fail) => {
+      const el = document.createElement("script"); el.src = "/web3/chain.js?v=20261230t"; el.async = true;
+      el.onload = () => (window.PSGChainLib ? ok(window.PSGChainLib) : fail(new Error("chain library missing")));
+      el.onerror = () => { libPromise = null; fail(new Error("Could not load the Sui library")); };
+      document.head.appendChild(el);
+    }).then((L) => {
+      chainState.lib = L;
+      chainState.wallets = L.wallets();
+      L.onWallets(() => { chainState.wallets = L.wallets(); tryReconnect(); render(); });
+      tryReconnect();
+      return L;
+    });
+    return libPromise;
+  }
+  async function refreshChain() {
+    const L = await loadChain();
+    if (!L.ready()) { chainState.arcade = null; render(); return; }
+    try {
+      chainState.arcade = await L.readArcade();
+      const c = L.connected();
+      if (c) { chainState.who = c; [chainState.player, chainState.balance] = await Promise.all([L.readPlayer(c.address), L.balance(c.address).catch(() => null)]); }
+      chainState.error = null;
+    } catch (e) { chainState.error = "Could not reach Sui testnet. Try again in a moment."; }
+    render();
+  }
+  let reconnecting = false;
+  async function tryReconnect() {
+    const L = chainState.lib, name = localStorage.getItem("psgWallet");
+    if (!L || !name || L.connected() || reconnecting) return;
+    if (!L.wallets().some((w) => w.name === name)) return;
+    reconnecting = true;
+    try { await L.connect(name, true); refreshChain(); } catch (e) { /* the wallet wants a click first */ }
+    reconnecting = false;
+  }
+
+  let boardBy = "downhill";
+  $("board-seg").innerHTML = [["downhill", "Lofi Downhill"], ["ski", "Lofi Ski"]].map(([id, n]) => `<button type="button" data-by="${id}" aria-pressed="${id === boardBy}">${n}</button>`).join("");
   $("board-seg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-by]"); if (!b) return;
     boardBy = b.dataset.by; all("[data-by]").forEach((o) => o.setAttribute("aria-pressed", o === b)); board();
   });
+  const meAddr = () => chainState.who && chainState.who.address;
+  const who = (e) => `<span class="av">${avatar(lookFor(e.player))}</span><span class="mono">${chainState.lib.short(e.player)}</span>${e.player === meAddr() ? '<span class="you-tag">You</span>' : ""}`;
   function board() {
-    const list = ranked(boardBy);
-    $("podium").innerHTML = list.slice(0, 3).map((p, i) => `<div class="pod ${["lav", "sky", "mint"][i]}"><span class="av">${avatar(p.id)}</span><div><p>${["1st", "2nd", "3rd"][i]}, ${p.name}</p><span class="big num">${fmt(p.value)}</span></div></div>`).join("");
-    $("board").innerHTML = list.map((p, i) => `<tr class="${p.id === "you" ? "me" : ""}"><td class="rank">${i + 1}</td><td><span class="who"><span class="av">${avatar(p.id)}</span>${p.name}</span></td><td class="opt">${p.top}</td><td class="opt">${p.streak} ${p.streak === 1 ? "day" : "days"}</td><td class="r"><span class="big">${fmt(p.value)}</span></td></tr>`).join("");
+    const a = chainState.arcade, list = a ? a.top[boardBy] : [];
+    $("podium").innerHTML = list.slice(0, 3).map((e, i) => `<div class="pod ${["lav", "sky", "mint"][i]}"><span class="av">${avatar(lookFor(e.player))}</span><div><p>${["1st", "2nd", "3rd"][i]}, <span class="mono">${chainState.lib.short(e.player)}</span>${e.player === meAddr() ? " (you)" : ""}</p><span class="big num">${clock(e.ms / 1000)}</span></div></div>`).join("");
+    $("podium").hidden = !list.length;
+    $("board").innerHTML = list.map((e, i) => `<tr class="${e.player === meAddr() ? "me" : ""}"><td class="rank">${i + 1}</td><td><span class="who">${who(e)}</span></td><td class="r"><span class="big num">${clock(e.ms / 1000)}</span></td></tr>`).join("");
+    const empty = !list.length;
+    $("board-empty").hidden = !empty;
+    $("board-empty").textContent = chainState.error || (!chainState.lib ? "Loading the testnet leaderboard…" : !chainState.lib.ready() ? "The testnet leaderboard opens soon." : "No races saved yet. Finish a race, then save it from the Rewards tab to take the first spot.");
+    setText($("board-sub"), a ? `${fmt(a.players)} ${a.players === 1 ? "player" : "players"}, ${fmt(a.runs)} races saved` : "");
+    // dashboard card: fastest Lofi Downhill riders
+    const top = a ? a.top.downhill.slice(0, 4) : [];
+    $("friends").innerHTML = top.length ? top.map((e, i) => `<li class="row hov ${e.player === meAddr() ? "me" : ""}"><span class="av">${avatar(lookFor(e.player))}</span><span class="txt"><b class="mono">${chainState.lib.short(e.player)}${e.player === meAddr() ? " (you)" : ""}</b><span>No. ${i + 1}, Lofi Downhill</span></span><span class="big num">${clock(e.ms / 1000)}</span></li>`).join("")
+      : `<li class="empty">${a ? "No saved races yet. Be the first on the board." : chainState.lib && !chainState.lib.ready() ? "The testnet board opens soon." : "Loading the testnet board…"}</li>`;
+  }
+
+  function walletCard() {
+    const L = chainState.lib, body = $("wallet-body"), c = L && L.connected();
+    if (!L) { $("h-wallet").textContent = "Connect a Sui wallet"; body.innerHTML = "<p>Loading…</p>"; return; }
+    if (!c) {
+      $("h-wallet").textContent = "Connect a Sui wallet";
+      const ws = chainState.wallets;
+      body.innerHTML = `<p>Save your races on Sui testnet and claim free testnet SUI for every daily quest. Set your wallet to Testnet first.</p>
+        <div class="acts">${ws.length ? ws.map((w) => `<button type="button" class="btn light" data-wallet="${esc(w.name)}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ""}Connect ${esc(w.name)}</button>`).join("")
+          : `<a class="btn light" href="https://slush.app" target="_blank" rel="noopener">Get the Slush wallet</a>`}</div>
+        ${ws.length ? "" : "<p>No Sui wallet found in this browser. Install Slush or another Sui wallet, then reload this page. On a phone, open this page in the wallet app's browser.</p>"}`;
+      return;
+    }
+    $("h-wallet").textContent = "Your testnet wallet";
+    const bal = chainState.balance;
+    body.innerHTML = `<p><span class="addr">${L.short(c.address)}</span> · ${esc(c.name)}</p>
+      <p class="bal">${bal == null ? "–" : suiAmt(bal)}<small>testnet SUI</small></p>
+      ${bal !== null && bal < 5e7 ? "<p>You need a little testnet SUI to pay gas when you save races. It is free from the faucet.</p>" : ""}
+      <div class="acts"><a class="btn light" href="${L.faucet(c.address)}" target="_blank" rel="noopener">Get free testnet SUI</a><button type="button" class="btn ghost" id="wallet-off">Disconnect</button></div>`;
   }
 
   function progress() {
-    const list = ranked("total"), rank = list.findIndex((p) => p.id === "you"), me = list[rank];
-    const rows = rank < 4 ? list.slice(0, 4) : [list[0]].concat(list.slice(rank - 2, rank + 1));
-    $("friends").innerHTML = rows.map((p) => `<li class="row hov ${p.id === "you" ? "me" : ""}"><span class="av">${avatar(p.id)}</span><span class="txt"><b>${p.name}</b><span>No. ${list.indexOf(p) + 1}, ${p.streak}-day streak</span></span><span class="big num">${fmt(p.total)}</span></li>`).join("");
+    const states = questStates();
+    $("quests").innerHTML = states.map((q) => `<li><a class="row" href="${q.done ? "#rewards" : "#games"}"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><span>${q.claimed ? "Reward claimed" : q.done ? "Done. Claim it on Rewards" : `${fmt(q.n)} of ${fmt(q.goal)} ${q.unit} today`}</span></span><span class="big num">${q.pct}<small>%</small></span></a></li>`).join("");
+    $("quest-rewards").innerHTML = states.map((q) => `<li class="row hov"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><i class="bar"><i style="width:${q.pct}%"></i></i></span><span class="amt num ${q.claimed ? "got" : q.done ? "ready" : ""}">${sui(q.sui)} SUI<span>${q.claimed ? "Claimed" : q.done ? "Ready to claim" : `${q.n} of ${q.goal}`}</span></span></li>`).join("");
 
-    const states = QUESTS.map((q) => Object.assign({}, q, questState(q)));
-    $("quests").innerHTML = states.map((q) => `<li><a class="row" href="#games"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><span>${q.done ? "Done for today" : `${fmt(q.n)} of ${fmt(q.goal)} ${q.unit}`}</span></span><span class="big num">${q.pct}<small>%</small></span></a></li>`).join("");
-    $("quest-rewards").innerHTML = states.map((q) => `<li class="row hov"><span class="sq">${icon(q.done ? "check" : q.icon)}</span><span class="txt"><b>${q.name}</b><i class="bar"><i style="width:${q.pct}%"></i></i></span><span class="amt num">${sui(q.sui)} SUI<span>${q.done ? "Earned" : q.pct + "%"}</span></span></li>`).join("");
+    const L = chainState.lib, c = L && L.connected(), pend = unsaved();
+    const plan = savePlan(states);
+    let txt;
+    if (!L || !L.ready()) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} waiting. Saving opens when the testnet contract is live.` : "Finish a race in Lofi Downhill or Lofi Ski to start.";
+    else if (!c) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} not saved yet. Connect a wallet to save them.` : "Finish a race, then connect a wallet to save it.";
+    else if (!plan.runs.length && !plan.claims.length) txt = pend.length ? "These races can't be saved (too short, or today's limit of 40 is reached)." : "All your races are saved. Finish another race to keep going.";
+    else txt = `${plan.runs.length ? `${plan.runs.length} ${plan.runs.length === 1 ? "race" : "races"} to save` : "Nothing new to save"}${plan.claims.length ? `, ${suiAmt(plan.amount)} SUI to claim` : ""}.`;
+    setText($("save-text"), txt);
+    const btn = $("save-btn");
+    btn.disabled = !(L && L.ready() && c && (plan.runs.length || plan.claims.length)) || chainState.busy;
+    btn.textContent = chainState.busy ? "Waiting for your wallet…" : plan.claims.length ? (plan.runs.length ? "Save & claim" : "Claim rewards") : "Save races";
 
-    const won = states.filter((q) => q.done), left = states.length - won.length;
-    setText($("pot"), sui(won.reduce((a, q) => a + q.sui, 0)));
-    setText($("pot-text"), left ? `${left} ${left === 1 ? "quest" : "quests"} left today, worth ${sui(states.reduce((a, q) => a + (q.done ? 0 : q.sui), 0))} SUI.` : "Every quest is done. New ones arrive at midnight.");
-    $("prizes").innerHTML = PRIZES.map(([n, v]) => `<li>${n}<b class="num">${v} SUI</b></li>`).join("");
-    setText($("prize-rank"), `You are no. ${rank + 1} now`);
-    setText($("me-total"), fmt(me.total)); setText($("me-rank"), `${rank + 1} of ${list.length}`); setText($("me-best"), fmt(me.ski));
-    board();
+    const a = chainState.arcade;
+    setText($("pool-left"), a ? `${suiAmt(a.pool)} SUI` : "–"); setText($("pool-players"), a ? fmt(a.players) : "–");
+    setText($("pool-runs"), a ? fmt(a.runs) : "–"); setText($("pool-paid"), a ? `${suiAmt(a.paid)} SUI` : "–");
+    if (L && L.ready()) $("pool-link").href = `https://suiscan.xyz/testnet/object/${L.CONFIG.arcade}`; else $("pool-link").hidden = true;
+
+    const pb = (k) => { const v = Math.min(...allRuns().filter((r) => r.g === k).map((r) => r.ms)); return Number.isFinite(v) ? clock(v / 1000) : "–"; };
+    setText($("me-wallet"), c ? L.short(c.address) : "Not connected"); setText($("me-dh"), pb("downhill")); setText($("me-ski"), pb("ski")); setText($("me-unsaved"), String(pend.length));
+    walletCard(); board();
   }
+  const render = () => progress();
+
+  // What one transaction will do: the races to record (the contract takes 40 a day) and the quests it can pay.
+  function savePlan(states) {
+    const L = chainState.lib;
+    if (!L || !chainState.player) return { runs: [], claims: [], amount: 0, last: 0 };
+    const pend = unsaved().slice(0, 20), pr = L.project(chainState.player, pend);
+    const a = chainState.arcade; let pool = a ? a.pool : 0, amount = 0;
+    const claims = [];
+    pr.quests.forEach((q, i) => { const amt = a ? a.rewards[i] : 0; if (q.done && !q.claimed && pool >= amt && amt > 0) { claims.push(i); pool -= amt; amount += amt; } });
+    return { runs: pr.accepted, claims, amount, last: pend.length ? pend[pend.length - 1].at : 0 };
+  }
+
+  document.addEventListener("click", async (e) => {
+    const w = e.target.closest("[data-wallet]");
+    if (w) {
+      try { await chainState.lib.connect(w.dataset.wallet); localStorage.setItem("psgWallet", w.dataset.wallet); status("", ""); await refreshChain(); }
+      catch (err) { status(chainState.lib.explain(err), "err"); }
+      return;
+    }
+    if (e.target.closest("#wallet-off")) { await chainState.lib.disconnect(); localStorage.removeItem("psgWallet"); chainState.player = null; chainState.who = null; chainState.balance = null; render(); }
+  });
+  const status = (t, kind) => { const el = $("save-status"); el.className = "status " + (kind || ""); el.innerHTML = t; };
+  $("save-btn").addEventListener("click", async () => {
+    const L = chainState.lib, plan = savePlan();
+    if (!plan.runs.length && !plan.claims.length) return;
+    chainState.busy = true; render(); status("Approve the transaction in your wallet…");
+    try {
+      const digest = await L.saveAndClaim(plan.runs, plan.claims);
+      if (plan.last) { save.syncedAt = Math.max(save.syncedAt, plan.last); store(); }
+      status(`Saved on Sui testnet${plan.claims.length ? `, ${suiAmt(plan.amount)} SUI claimed` : ""}. <a href="${L.explorer(digest)}" target="_blank" rel="noopener">See the transaction</a>`, "ok");
+      toast(plan.claims.length ? `Claimed ${suiAmt(plan.amount)} testnet SUI` : "Races saved on chain");
+    } catch (err) { status(L.explain(err), "err"); }
+    chainState.busy = false;
+    await refreshChain();
+  });
 
   /* Countdown and quest reset */
   all("[data-countdown]").forEach((el) => {
@@ -253,7 +367,7 @@
       live = true;
       all("[data-countdown]").forEach((el) => { el.innerHTML = `<p>The arcade is open<span>Launched 27 December 2026</span></p><a class="btn dark" href="https://playsuigames.com">Play now</a>`; });
     }
-    const d = new Date(), r = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 1000);
+    const r = Math.floor(((utcDay(now) + 1) * DAY - now) / 1000);
     const t = `${pad(Math.floor(r / 3600))}:${pad(Math.floor(r / 60) % 60)}:${pad(r % 60)}`;
     all("[data-reset]").forEach((el) => setText(el, t));
     if (rollDay()) progress();
@@ -324,11 +438,11 @@
     const open = MENUS.find(([, m]) => !$(m).hidden); if (open) { closeMenus(); $(open[0]).focus(); }
   });
   function notes() {
-    const d = Math.ceil((LAUNCH - Date.now()) / 86400000), left = QUESTS.filter((q) => !questState(q).done).length;
+    const left = questStates().filter((q) => !q.done).length;
     $("notes").innerHTML = [
-      ["#games", "Lofi Downhill is open", "Race five riders down Yeti Peak"],
-      ["#dashboard", left ? `${left} daily ${left === 1 ? "quest" : "quests"} left` : "All daily quests done", "New quests arrive at midnight"],
-      ["#rewards", d > 0 ? `Launch in ${d} ${d === 1 ? "day" : "days"}` : "The arcade is open", "27 December 2026"]
+      ["#rewards", "Rewards are live on Sui testnet", "Save races and claim free testnet SUI"],
+      ["#games", "Lofi Ski is open", "Ski Yeti Peak against five rivals"],
+      ["#dashboard", left ? `${left} daily ${left === 1 ? "quest" : "quests"} left` : "All daily quests done", "New quests at 00:00 UTC"]
     ].map(([h, t, s]) => `<li><a href="${h}"><b>${t}</b><span>${s}</span></a></li>`).join("");
   }
   $("notes").addEventListener("click", closeMenus);
@@ -337,12 +451,11 @@
   const searchBox = $("search"), help = $("help");
   const INDEX = GAMES.map((g) => ({ n: g.name, k: "Game", go() { location.hash = g.live ? "games" : "dashboard"; pickGame(g.id); } }))
     .concat(QUESTS.map((q) => ({ n: q.name, k: "Quest", go() { jumpTo = "quests-card"; if (location.hash === "#dashboard" || !location.hash) show(); else location.hash = "dashboard"; } })))
-    .concat(PLAYERS.map((p) => ({ n: p.name, k: "Player", go() { location.hash = "leaderboard"; } })))
     .concat(MERCH.map((m) => ({ n: m.name, k: "Merch", go() { location.hash = "marketplace"; } })));
   function results() {
     const q = $("search-input").value.trim().toLowerCase();
     const hits = INDEX.filter((r) => (r.n + " " + r.k).toLowerCase().includes(q)).slice(0, q ? 8 : 5);
-    $("results").innerHTML = hits.length ? hits.map((r) => `<li><a href="#" data-r="${INDEX.indexOf(r)}">${r.n}<span>${r.k}</span></a></li>`).join("") : '<li class="empty">Nothing found. Try a game or a player name.</li>';
+    $("results").innerHTML = hits.length ? hits.map((r) => `<li><a href="#" data-r="${INDEX.indexOf(r)}">${r.n}<span>${r.k}</span></a></li>`).join("") : '<li class="empty">Nothing found. Try a game, a quest or a merch item.</li>';
   }
   $("search-open").addEventListener("click", () => { closeMenus(); $("search-input").value = ""; results(); searchBox.showModal(); $("search-input").focus(); });
   $("search-input").addEventListener("input", results);
@@ -356,7 +469,7 @@
       if (e.target.closest("[data-close]") || (e.target === d && out)) d.close();
     });
   });
-  $("reset").addEventListener("click", () => { save = { best: 0, read: false, today: freshDay() }; store(); $("unread").classList.remove("read"); progress(); help.close(); toast("Your progress is cleared"); });
+  $("reset").addEventListener("click", () => { try { localStorage.setItem("psgRuns", JSON.stringify(unsaved().length ? allRuns().filter((r) => r.at <= save.syncedAt) : allRuns())); } catch (e) { /* ignore */ } runsCache = null; progress(); help.close(); toast("Races not saved yet are cleared"); });
 
   let toastTimer;
   function toast(t) { $("toast").textContent = t; $("toast").classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3200); }
@@ -364,6 +477,11 @@
   /* Go */
   all("[data-avatar]").forEach((el) => { el.innerHTML = avatar(el.dataset.avatar); });
   legend(); progress(); tick(); show();
+  // Sui testnet data: right away on Rewards / Leaderboard, otherwise once the page is idle.
+  const wantChain = () => ["#rewards", "#leaderboard"].includes(location.hash);
+  if (wantChain()) refreshChain().catch(() => {});
+  else setTimeout(() => refreshChain().catch(() => {}), 1500);
+  addEventListener("hashchange", () => { if (wantChain()) refreshChain().catch(() => {}); });
   setInterval(tick, 1000);
   if (document.fonts) document.fonts.ready.then(() => point(day));
 })();

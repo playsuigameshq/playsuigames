@@ -1,0 +1,6 @@
+[package]
+name = "psg_arcade"
+edition = "2024"
+
+[addresses]
+psg_arcade = "0x0"

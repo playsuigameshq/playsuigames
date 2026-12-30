@@ -296,12 +296,22 @@ function handleEvents(r) {
     }
   }
 }
+// Finished races wait here until the player saves them to Sui testnet from the Rewards tab of the site.
+function logRun(won) {
+  if (new URLSearchParams(location.search).has('auto')) return; // autopilot test runs are not real races
+  try {
+    const runs = JSON.parse(localStorage.getItem('psgRuns') || '[]');
+    runs.push({ g: 'downhill', ms: Math.round(player.finishTime * 1000), won, at: Date.now() });
+    localStorage.setItem('psgRuns', JSON.stringify(runs.slice(-60)));
+  } catch (e) { /* storage blocked: the race still counts locally */ }
+}
 function finishPlayer() {
   const order = standings(); const pos = order.indexOf(player) + 1;
   audio.fanfare(pos === 1);
   toast(pos === 1 ? 'YOU WIN! 🏆' : `Finished P${pos}`, 3, true);
   const best = parseFloat(localStorage.getItem('lofiDownhillBest') || '0');
   if (!best || player.finishTime < best) { localStorage.setItem('lofiDownhillBest', player.finishTime.toFixed(2)); }
+  logRun(pos === 1);
   setTimeout(showResults, 3500);
 }
 function showResults() {

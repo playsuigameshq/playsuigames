@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261230w">
+<link rel="stylesheet" href="styles.css?v=20261230r1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Sui Games">
 <meta property="og:title" content="Play Sui Games: free 3D games with Lofi the Yeti">
@@ -77,11 +77,12 @@
           <div class="menu" id="me-menu" hidden>
             <h2>Your profile</h2>
             <dl class="facts">
-              <div><dt>Total score</dt><dd id="me-total"></dd></div>
-              <div><dt>Friends rank</dt><dd id="me-rank"></dd></div>
-              <div><dt>Best downhill score</dt><dd id="me-best"></dd></div>
+              <div><dt>Wallet</dt><dd id="me-wallet">Not connected</dd></div>
+              <div><dt>Best Lofi Downhill</dt><dd id="me-dh"></dd></div>
+              <div><dt>Best Lofi Ski</dt><dd id="me-ski"></dd></div>
+              <div><dt>Races not saved yet</dt><dd id="me-unsaved"></dd></div>
             </dl>
-            <a class="btn dark" href="#leaderboard">Open leaderboard</a>
+            <a class="btn dark" href="#rewards">Open rewards</a>
           </div>
         </div>
       </div>
@@ -134,7 +135,7 @@
 
           <section class="card" id="friends-card" tabindex="-1" aria-labelledby="h-friends">
             <div class="card-head">
-              <h2 id="h-friends">Friends Score</h2>
+              <h2 id="h-friends">Fastest on testnet</h2>
               <a class="link" href="#leaderboard">See all</a>
             </div>
             <ol class="rows" id="friends"></ol>
@@ -217,16 +218,21 @@
         <div class="title-row">
           <h1 id="h-board">Leaderboard</h1>
         </div>
+        <section class="card chain-note" aria-label="About this leaderboard">
+          <p><span class="chip testnet">Sui testnet</span> Best times saved on chain from the Rewards tab. One row per wallet.</p>
+          <div class="seg" role="group" aria-label="Game" id="board-seg"></div>
+        </section>
         <div class="podium" id="podium"></div>
-        <section class="card" aria-label="All players">
+        <section class="card" aria-labelledby="h-allp">
           <div class="card-head">
-            <h2>All players</h2>
-            <div class="seg" role="group" aria-label="Rank by" id="board-seg"></div>
+            <h2 id="h-allp">Top 10</h2>
+            <p class="sub" id="board-sub"></p>
           </div>
           <table class="board">
-            <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" class="opt">Best game</th><th scope="col" class="opt">Streak</th><th scope="col" class="r">Score</th></tr></thead>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" class="r">Best time</th></tr></thead>
             <tbody id="board"></tbody>
           </table>
+          <p class="empty-note" id="board-empty" hidden></p>
         </section>
       </section>
 
@@ -260,33 +266,43 @@
           <h1 id="h-rewards">Rewards</h1>
         </div>
         <div class="rewards">
-          <section class="card pot" aria-labelledby="h-pot">
-            <h2 id="h-pot">Earned today</h2>
-            <p class="pot-num"><span id="pot"></span> SUI</p>
-            <p id="pot-text"></p>
-            <a class="btn light" href="#games">Play a run</a>
+          <section class="card pot wallet" aria-labelledby="h-wallet" id="wallet-card">
+            <p class="kicker"><span class="chip testnet">Sui testnet</span></p>
+            <h2 id="h-wallet">Connect a Sui wallet</h2>
+            <div id="wallet-body"><p>Loading…</p></div>
           </section>
           <section class="card" aria-labelledby="h-qr">
-            <div class="card-head"><h2 id="h-qr">Quest rewards</h2><p class="sub">Resets in <span data-reset class="num"></span></p></div>
+            <div class="card-head"><h2 id="h-qr">Daily quests</h2><p class="sub">Resets in <span data-reset class="num"></span> (00:00 UTC)</p></div>
             <ul class="rows" id="quest-rewards"></ul>
+            <div class="save-bar">
+              <p id="save-text"></p>
+              <button type="button" class="btn dark" id="save-btn" disabled>Save races</button>
+            </div>
+            <p class="status" id="save-status" role="status"></p>
           </section>
-          <section class="card" aria-labelledby="h-prizes">
-            <div class="card-head"><h2 id="h-prizes">Weekly prizes</h2><p class="sub" id="prize-rank"></p></div>
-            <ul class="prizes" id="prizes"></ul>
+          <section class="card" aria-labelledby="h-pool">
+            <div class="card-head"><h2 id="h-pool">Reward pool</h2><a class="link" id="pool-link" href="#" target="_blank" rel="noopener">View on Suiscan</a></div>
+            <dl class="facts pool-facts">
+              <div><dt>Left in the pool</dt><dd id="pool-left">–</dd></div>
+              <div><dt>Players</dt><dd id="pool-players">–</dd></div>
+              <div><dt>Races saved</dt><dd id="pool-runs">–</dd></div>
+              <div><dt>Paid out</dt><dd id="pool-paid">–</dd></div>
+            </dl>
+            <p class="fine">Testnet SUI has no real value. Race results are reported by the player's own browser, so the times are not checked by a server.</p>
           </section>
         </div>
       </section>
     </main>
 
-    <footer class="foot">Preview with sample players, scores and SUI amounts. No SUI is sent from this page.</footer>
+    <footer class="foot">Rewards and the leaderboard run on Sui testnet. Testnet SUI has no real value.</footer>
   </div>
 </div>
 
 <dialog id="search" aria-label="Search">
   <label class="field">
     <svg aria-hidden="true"><use href="#i-search"/></svg>
-    <span class="sr">Search games, quests and players</span>
-    <input type="search" id="search-input" placeholder="Search games, quests and players" autocomplete="off">
+    <span class="sr">Search games, quests and merch</span>
+    <input type="search" id="search-input" placeholder="Search games, quests and merch" autocomplete="off">
   </label>
   <ul class="results" id="results"></ul>
   <button type="button" class="round close" data-close aria-label="Close search"><svg><use href="#i-close"/></svg></button>
@@ -294,14 +310,15 @@
 
 <dialog id="help" aria-labelledby="h-help">
   <h2 id="h-help">How this works</h2>
-  <p>Pick a game on the dashboard to see how it performs through the week. Race Lofi Downhill to move your daily quests and your place among friends.</p>
-  <p>Your progress is saved in this browser only. The other players, their scores and the SUI amounts are samples until launch.</p>
-  <button type="button" class="btn" id="reset">Clear my progress</button>
+  <p>Race Lofi Downhill or Lofi Ski. Each finished race is kept in this browser and moves your daily quests.</p>
+  <p>Open Rewards and connect a Sui wallet set to testnet, such as Slush. One approval saves your races on chain, puts your best times on the leaderboard and claims the testnet SUI for every quest you finished. You need a little free testnet SUI for gas: the Rewards tab links to the faucet.</p>
+  <p>The activity chart on the dashboard uses sample numbers.</p>
+  <button type="button" class="btn" id="reset">Clear races not saved yet</button>
   <button type="button" class="round close" data-close aria-label="Close help"><svg><use href="#i-close"/></svg></button>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=20261230w"></script>
+<script src="app.js?v=20261230r1"></script>
 </body>
 </html>
