@@ -169,7 +169,7 @@ function updateCamera(dt) {
   const r = riders[0].sim;
   const fwd = new THREE.Vector3(Math.sin(r.heading), 0, Math.cos(r.heading));
   const v = r.speed;
-  const dist = 3.7 + Math.min(1.5, v * 0.07), height = 1.75 + Math.min(0.6, v * 0.03);
+  const dist = 3.7 + Math.min(1.5, v * 0.07), height = 2.35 + Math.min(0.6, v * 0.03);
   const target = r.pos.clone().addScaledVector(fwd, -dist); target.y = r.pos.y + height;
   const look = r.pos.clone().addScaledVector(fwd, 3 + v * 0.18); look.y = r.pos.y + 1.0;
   if (state === 'menu') {   // slow orbit on the start line
