@@ -16,9 +16,12 @@
   const LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   // Daily quests, the same rules as the psg_arcade contract on Sui testnet (contracts/psg_arcade).
+  // Shown until the quests are read from the contract (they live on chain and the admin can change them).
   const QUESTS = [
-    { id: 0, name: "Finish a Lofi Downhill race", icon: "ski", goal: 1, unit: "races", sui: 0.5 }
+    { id: 0, name: "Finish a Lofi Downhill race", game: 0, kind: 0, goal: 1, reward: 500000000 },
+    { id: 1, name: "Finish a Lofi Ski race", game: 1, kind: 0, goal: 1, reward: 500000000 }
   ];
+  const QUEST_ICON = [["ski", "ski", "ski"], ["star", "star", "star"], ["road", "road", "road"]];
 
   /* Drawn yeti avatars: fur, background, accessory */
   const LOOKS = {
@@ -70,22 +73,14 @@
   let savedAddr = ""; try { savedAddr = localStorage.getItem("psgAddress") || ""; } catch (e) { /* ignore */ }
   const chainState = { lib: null, arcade: null, player: null, who: savedAddr || null, balance: null, busy: false };
   function questStates() {
-    const L = chainState.lib, now = Date.now();
-    let quests;
-    if (L && chainState.player) quests = L.project(chainState.player, unsaved(), chainState.arcade, now).quests;
-    else {
-      const d = utcDay(now), best = { downhill: 0, ski: 0 }, t = { runs: 0, rd: 0, wd: 0, ws: 0, nb: 0 };
-      for (const r of allRuns()) {
-        if (r.ms < 60000) continue;
-        const today = utcDay(r.at) === d;
-        if (today) { t.runs++; if (r.g === "downhill") t.rd++; if (r.won) r.g === "ski" ? t.ws++ : t.wd++; }
-        if (!best[r.g] || r.ms < best[r.g]) { if (today) t.nb++; best[r.g] = r.ms; }
-      }
-      quests = QUESTS.map((q) => { const n = [t.rd][q.id]; return { id: q.id, n: Math.min(n, q.goal), done: n >= q.goal, claimed: false }; });
-    }
-    const rw = chainState.arcade && chainState.arcade.rewards;
-    return QUESTS.map((q, i) => Object.assign({}, q, quests[i], { sui: rw ? rw[i] / 1e9 : q.sui, pct: Math.floor((quests[i].n / q.goal) * 100) }));
+    const L = chainState.lib, now = Date.now(), d = utcDay(now);
+    const todays = allRuns().filter((r) => utcDay(r.at) === d);
+    let list;
+    if (L) list = L.project(chainState.player, chainState.player ? unsaved() : todays, chainState.arcade, now).quests;
+    else list = QUESTS.map((q) => { const n = todays.filter((r) => r.g === (q.game ? "ski" : "downhill") && r.ms >= 60000).length; return Object.assign({}, q, { n: Math.min(n, q.goal), done: n >= q.goal, claimed: false }); });
+    return list.map((q) => Object.assign({}, q, { icon: QUEST_ICON[q.kind][q.game] || "star", unit: q.kind === 1 ? "wins" : q.kind === 2 ? "records" : "races", sui: q.reward / 1e9, pct: Math.floor((q.n / q.goal) * 100) }));
   }
+
 
   /* Feature cards */
   let game = "ski", metric = "score", hidden = new Set(), day = new Date().getDay();
@@ -211,7 +206,7 @@
   let libPromise = null;
   function loadChain() {
     if (!libPromise) libPromise = new Promise((ok, fail) => {
-      const el = document.createElement("script"); el.src = "/web3/chain.js?v=20261230w"; el.async = true;
+      const el = document.createElement("script"); el.src = "/web3/chain.js?v=20261230x"; el.async = true;
       el.onload = () => (window.PSGChainLib ? ok(window.PSGChainLib) : fail(new Error("chain library missing")));
       el.onerror = () => { libPromise = null; fail(new Error("Could not load the Sui library")); };
       document.head.appendChild(el);
@@ -285,7 +280,7 @@
     let txt;
     if (!L || !L.ready()) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} waiting. Sending opens when the testnet contract is live.` : "Finish a race in Lofi Downhill or Lofi Ski to start.";
     else if (!c) txt = pend.length ? `${pend.length} ${pend.length === 1 ? "race" : "races"} not sent yet. Paste your address above to send them.` : "Finish a race, then paste your address to get paid.";
-    else if (!plan.runs.length) txt = allRuns().length ? "All your races are sent. Finish another race to keep going." : "Finish a Lofi Downhill race first, then come back here to get paid.";
+    else if (!plan.runs.length) txt = allRuns().length ? "All your races are sent. Finish another race to keep going." : "Finish a race first, then come back here to get paid.";
     else txt = `${plan.runs.length} ${plan.runs.length === 1 ? "race" : "races"} to send${plan.pay ? `, ${suiAmt(plan.pay)} SUI to you` : ""}.`;
     setText($("save-text"), txt);
     const btn = $("save-btn");

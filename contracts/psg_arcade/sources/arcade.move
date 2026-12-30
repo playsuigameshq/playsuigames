@@ -4,6 +4,8 @@
 /// for that address and, in the same call, sends the testnet SUI of every daily quest the address finished.
 /// The relayer key lives in the public site, so it can do nothing but this: payouts are capped per address and
 /// per day, and the admin can swap the relayer at any time. Testnet only: results are not checked by a server.
+///
+/// The quests are data, not code: the admin can change them with `set_quests` without publishing again.
 module psg_arcade::arcade;
 
 use sui::balance::{Self, Balance};
@@ -13,15 +15,20 @@ use sui::event;
 use sui::sui::SUI;
 use sui::table::{Self, Table};
 
-// ---- games and quests ----
+// ---- games ----
 const GAME_DOWNHILL: u8 = 0;
 const GAME_SKI: u8 = 1;
-const QUEST_COUNT: u64 = 1;
-// quest 0: finish a Lofi Downhill race today
+const GAME_ANY: u8 = 2;     // quests only
+// ---- quest kinds ----
+const KIND_FINISH: u8 = 0;  // finish `goal` races
+const KIND_WIN: u8 = 1;     // win `goal` races
+const KIND_BEST: u8 = 2;    // beat your personal best `goal` times
+
 const MIN_RACE_MS: u64 = 60_000;        // a full run cannot be faster than this
 const MAX_RACE_MS: u64 = 900_000;
 const MAX_RUNS_PER_DAY: u64 = 40;
 const MAX_RUNS_PER_CALL: u64 = 20;
+const MAX_QUESTS: u64 = 16;
 const TOP_N: u64 = 10;
 const DAY_MS: u64 = 86_400_000;
 const REFUEL_AMOUNT: u64 = 100_000_000;     // 0.1 SUI of gas for the relayer
@@ -37,13 +44,16 @@ public struct AdminCap has key, store { id: UID }
 
 public struct Entry has copy, drop, store { player: address, time_ms: u64 }
 
+public struct Quest has copy, drop, store { game: u8, kind: u8, goal: u64, reward: u64 }
+
 public struct Day has copy, drop, store {
     day: u64,
-    runs: u64,
     runs_downhill: u64,
+    runs_ski: u64,
     wins_downhill: u64,
     wins_ski: u64,
-    new_bests: u64,
+    bests_downhill: u64,
+    bests_ski: u64,
     claimed: u64,        // bit mask of quests paid today
 }
 
@@ -59,7 +69,7 @@ public struct Player has copy, drop, store {
 public struct Arcade has key {
     id: UID,
     pool: Balance<SUI>,
-    rewards: vector<u64>,           // MIST per quest
+    quests: vector<Quest>,
     relayer: address,
     daily_cap: u64,                 // MIST paid out per UTC day at most (quests and relayer gas)
     day: u64,
@@ -80,10 +90,13 @@ fun init(ctx: &mut TxContext) {
     let arcade = Arcade {
         id: object::new(ctx),
         pool: balance::zero(),
-        // 0.5 SUI for finishing a Lofi Downhill race (testnet trial)
-        rewards: vector[500_000_000],
+        // testnet trial: 0.5 SUI for finishing each game once a day
+        quests: vector[
+            Quest { game: GAME_DOWNHILL, kind: KIND_FINISH, goal: 1, reward: 500_000_000 },
+            Quest { game: GAME_SKI, kind: KIND_FINISH, goal: 1, reward: 500_000_000 },
+        ],
         relayer: ctx.sender(),
-        daily_cap: 3_000_000_000,
+        daily_cap: 5_000_000_000,
         day: 0,
         paid_today: 0,
         refuels_today: 0,
@@ -98,7 +111,9 @@ fun init(ctx: &mut TxContext) {
     transfer::transfer(AdminCap { id: object::new(ctx) }, ctx.sender());
 }
 
-fun empty_day(day: u64): Day { Day { day, runs: 0, runs_downhill: 0, wins_downhill: 0, wins_ski: 0, new_bests: 0, claimed: 0 } }
+fun empty_day(day: u64): Day {
+    Day { day, runs_downhill: 0, runs_ski: 0, wins_downhill: 0, wins_ski: 0, bests_downhill: 0, bests_ski: 0, claimed: 0 }
+}
 
 fun roll(a: &mut Arcade, day: u64) {
     if (a.day != day) { a.day = day; a.paid_today = 0; a.refuels_today = 0; };
@@ -126,8 +141,11 @@ fun place(list: &mut vector<Entry>, who: address, t: u64) {
     if (list.length() > TOP_N) { list.pop_back(); };
 }
 
-fun quest_done(d: &Day, quest: u64): bool {
-    quest == 0 && d.runs_downhill >= 1
+fun count(d: &Day, game: u8, kind: u8): u64 {
+    let (dh, ski) = if (kind == KIND_FINISH) (d.runs_downhill, d.runs_ski)
+        else if (kind == KIND_WIN) (d.wins_downhill, d.wins_ski)
+        else (d.bests_downhill, d.bests_ski);
+    if (game == GAME_DOWNHILL) dh else if (game == GAME_SKI) ski else dh + ski
 }
 
 /// Save races for `player` (game 0 = Lofi Downhill, 1 = Lofi Ski) and send the rewards of every quest it finished
@@ -163,23 +181,21 @@ public fun submit(
             let g = games[i];
             let t = times[i];
             let won = wins[i];
-            if ((g == GAME_DOWNHILL || g == GAME_SKI) && t >= MIN_RACE_MS && t <= MAX_RACE_MS && p.today.runs < MAX_RUNS_PER_DAY) {
+            let today_runs = p.today.runs_downhill + p.today.runs_ski;
+            if ((g == GAME_DOWNHILL || g == GAME_SKI) && t >= MIN_RACE_MS && t <= MAX_RACE_MS && today_runs < MAX_RUNS_PER_DAY) {
                 saved = saved + 1;
-                p.today.runs = p.today.runs + 1;
                 p.total_runs = p.total_runs + 1;
-                if (g == GAME_DOWNHILL) p.today.runs_downhill = p.today.runs_downhill + 1;
-                if (won) {
-                    p.total_wins = p.total_wins + 1;
-                    if (g == GAME_SKI) p.today.wins_ski = p.today.wins_ski + 1
-                    else p.today.wins_downhill = p.today.wins_downhill + 1;
-                };
+                if (won) p.total_wins = p.total_wins + 1;
                 let mut best = false;
                 if (g == GAME_SKI) {
-                    if (better(p.best_ski, t)) { p.best_ski = t; best = true; new_ski = t; };
+                    p.today.runs_ski = p.today.runs_ski + 1;
+                    if (won) p.today.wins_ski = p.today.wins_ski + 1;
+                    if (better(p.best_ski, t)) { p.best_ski = t; best = true; new_ski = t; p.today.bests_ski = p.today.bests_ski + 1; };
                 } else {
-                    if (better(p.best_downhill, t)) { p.best_downhill = t; best = true; new_dh = t; };
+                    p.today.runs_downhill = p.today.runs_downhill + 1;
+                    if (won) p.today.wins_downhill = p.today.wins_downhill + 1;
+                    if (better(p.best_downhill, t)) { p.best_downhill = t; best = true; new_dh = t; p.today.bests_downhill = p.today.bests_downhill + 1; };
                 };
-                if (best) p.today.new_bests = p.today.new_bests + 1;
                 event::emit(RunRecorded { player, game: g, time_ms: t, won, best });
             };
             i = i + 1;
@@ -192,18 +208,19 @@ public fun submit(
     // pay every finished quest that is still unpaid today, while the pool and the daily cap allow
     let mut pay = 0;
     let mut q = 0;
-    while (q < QUEST_COUNT) {
-        let amount = a.rewards[q];
+    let nq = a.quests.length();
+    while (q < nq) {
+        let quest = a.quests[q];
         let bit = 1u64 << (q as u8);
         let p = a.players.borrow(player);
-        if (quest_done(&p.today, q) && p.today.claimed & bit == 0
-            && a.pool.value() >= pay + amount && a.paid_today + amount <= a.daily_cap) {
+        if (count(&p.today, quest.game, quest.kind) >= quest.goal && p.today.claimed & bit == 0
+            && a.pool.value() >= pay + quest.reward && a.paid_today + quest.reward <= a.daily_cap) {
             let p = a.players.borrow_mut(player);
             p.today.claimed = p.today.claimed | bit;
-            p.total_claimed = p.total_claimed + amount;
-            a.paid_today = a.paid_today + amount;
-            pay = pay + amount;
-            event::emit(QuestPaid { player, quest: q as u8, amount });
+            p.total_claimed = p.total_claimed + quest.reward;
+            a.paid_today = a.paid_today + quest.reward;
+            pay = pay + quest.reward;
+            event::emit(QuestPaid { player, quest: q as u8, amount: quest.reward });
         };
         q = q + 1;
     };
@@ -227,12 +244,21 @@ public fun refuel(a: &mut Arcade, clock: &Clock, ctx: &TxContext) {
 public fun deposit(a: &mut Arcade, c: Coin<SUI>) { a.pool.join(c.into_balance()); }
 
 // ---- admin ----
+/// Replace the daily quests. games: 0 Lofi Downhill, 1 Lofi Ski, 2 either. kinds: 0 finish, 1 win, 2 personal best.
+public fun set_quests(_: &AdminCap, a: &mut Arcade, games: vector<u8>, kinds: vector<u8>, goals: vector<u64>, rewards: vector<u64>) {
+    let n = games.length();
+    assert!(n == kinds.length() && n == goals.length() && n == rewards.length() && n <= MAX_QUESTS, EBadQuest);
+    let mut list = vector[];
+    let mut i = 0;
+    while (i < n) {
+        assert!(games[i] <= GAME_ANY && kinds[i] <= KIND_BEST && goals[i] >= 1, EBadQuest);
+        list.push_back(Quest { game: games[i], kind: kinds[i], goal: goals[i], reward: rewards[i] });
+        i = i + 1;
+    };
+    a.quests = list;
+}
 public fun set_relayer(_: &AdminCap, a: &mut Arcade, relayer: address) { a.relayer = relayer; }
 public fun set_daily_cap(_: &AdminCap, a: &mut Arcade, cap: u64) { a.daily_cap = cap; }
-public fun set_rewards(_: &AdminCap, a: &mut Arcade, rewards: vector<u64>) {
-    assert!(rewards.length() == QUEST_COUNT, EBadQuest);
-    a.rewards = rewards;
-}
 public fun withdraw(_: &AdminCap, a: &mut Arcade, amount: u64, ctx: &mut TxContext): Coin<SUI> {
     coin::take(&mut a.pool, amount, ctx)
 }
