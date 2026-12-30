@@ -7,7 +7,7 @@
   const GAMES = [
     { id: "ski", live: true, name: "Lofi Downhill", tint: "lav", line: "#8371e6", text: "Race Lofi down a snowy mountain trail against five riders.", date: "27 Dec 2026", crew: ["miko", "tala", "juno"],
       score: [2140, 1480, 1620, 1390, 1910, 2320, 2610], runs: [21, 12, 14, 11, 17, 24, 28] },
-    { id: "snow", live: true, name: "Lofi Snowball Fight", tint: "sky", line: "#3f9de6", text: "Team up with Lofi for a 3 vs 3 snowball battle.", date: "31 Dec 2026", crew: ["pema", "oskar", "noor"],
+    { id: "snow", live: true, name: "Lofi Ski", tint: "sky", line: "#3f9de6", text: "Ski Lofi down Yeti Peak against five rival skiers.", date: "31 Dec 2026", crew: ["pema", "oskar", "noor"],
       score: [1240, 1110, 870, 1290, 1180, 1420, 1760], runs: [14, 11, 8, 13, 12, 16, 20] },
     { id: "stack", name: "Glacier Stack", tint: "mint", line: "#2fb286", text: "Drop each ice block and build the tallest glacier.", date: "27 Dec 2026", crew: ["juno", "noor", "miko"],
       score: [690, 520, 740, 610, 480, 830, 1020], runs: [8, 5, 9, 7, 5, 10, 13] }
@@ -205,7 +205,7 @@
 
   /* Lists that depend on progress */
   let boardBy = "total";
-  $("board-seg").innerHTML = [["total", "Total"], ["ski", "Downhill"], ["snow", "Snowball"], ["stack", "Stack"]].map(([id, n]) => `<button type="button" data-by="${id}" aria-pressed="${id === "total"}">${n}</button>`).join("");
+  $("board-seg").innerHTML = [["total", "Total"], ["ski", "Downhill"], ["snow", "Ski"], ["stack", "Stack"]].map(([id, n]) => `<button type="button" data-by="${id}" aria-pressed="${id === "total"}">${n}</button>`).join("");
   $("board-seg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-by]"); if (!b) return;
     boardBy = b.dataset.by; all("[data-by]").forEach((o) => o.setAttribute("aria-pressed", o === b)); board();

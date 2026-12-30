@@ -1,6 +1,7 @@
 {
-  "name": "lofi-snowball",
+  "name": "lofi-downhill",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --alias:three/addons=three/examples/jsm --outfile=game.js",
     "dev": "esbuild src/main.js --bundle --format=iife --target=es2019 --alias:three/addons=three/examples/jsm --outfile=game.js --watch"
