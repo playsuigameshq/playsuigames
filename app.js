@@ -288,8 +288,9 @@
     btn.textContent = chainState.busy ? "Sending…" : plan.pay ? `Send me ${suiAmt(plan.pay)} SUI` : "Save my races";
 
     const a = chainState.arcade;
-    setText($("pool-left"), a ? `${suiAmt(a.pool)} SUI` : "–"); setText($("pool-players"), a ? fmt(a.players) : "–");
+    poolCount(a ? a.pool / 1e9 : null); setText($("pool-players"), a ? fmt(a.players) : "–");
     setText($("pool-runs"), a ? fmt(a.runs) : "–"); setText($("pool-paid"), a ? `${suiAmt(a.paid)} SUI` : "–");
+    if (a) { const per = a.quests.reduce((t, q) => t + q.reward, 0); setText($("pool-sub"), `Finish a race, paste your address, get paid. Up to ${suiAmt(per)} SUI per player every day.`); }
     if (L && L.ready()) $("pool-link").href = `https://suiscan.xyz/testnet/object/${L.CONFIG.arcade}`; else $("pool-link").hidden = true;
 
     const pb = (k) => { const v = Math.min(...allRuns().filter((r) => r.g === k).map((r) => r.ms)); return Number.isFinite(v) ? clock(v / 1000) : "–"; };
@@ -297,6 +298,19 @@
     walletCard(); board();
   }
   const render = () => progress();
+  // the pool number counts up the first time it appears
+  let poolShown = null;
+  function poolCount(v) {
+    const el = $("pool-left");
+    if (v == null) { setText(el, "–"); return; }
+    const show = (x) => setText(el, x >= 100 ? fmt(x) : x.toFixed(2));
+    if (poolShown === v) return;
+    const from = poolShown == null ? 0 : poolShown; poolShown = v;
+    if (calm.matches) { show(v); return; }
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); show(from + (v - from) * e); if (k < 1 && poolShown === v) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
 
   // What the next send will do: the races to save (20 per send) and the SUI the contract will pay.
   function savePlan() {

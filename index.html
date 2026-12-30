@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261230r1">
+<link rel="stylesheet" href="styles.css?v=20261230p1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Play Sui Games">
 <meta property="og:title" content="Play Sui Games: free 3D games with Lofi the Yeti">
@@ -266,8 +266,23 @@
           <h1 id="h-rewards">Rewards</h1>
         </div>
         <div class="rewards">
+          <section class="card pool-hero" aria-labelledby="h-pool">
+            <div class="pool-main">
+              <p class="kicker"><span class="chip testnet">Sui testnet</span><span class="live-pill"><i class="live-dot"></i>Live</span></p>
+              <h2 id="h-pool">Reward pool</h2>
+              <p class="pool-big"><span id="pool-left" class="num">–</span><small>SUI</small></p>
+              <p class="pool-sub" id="pool-sub">Finish a race, paste your address, get paid in testnet SUI.</p>
+            </div>
+            <div class="pool-side">
+              <dl class="pool-stats">
+                <div><dt>Players</dt><dd id="pool-players" class="num">–</dd></div>
+                <div><dt>Races saved</dt><dd id="pool-runs" class="num">–</dd></div>
+                <div><dt>Paid out</dt><dd id="pool-paid" class="num">–</dd></div>
+              </dl>
+              <div class="pool-acts"><a class="btn light" href="#games">Play to earn</a><a class="btn ghost" id="pool-link" href="#" target="_blank" rel="noopener">View on Suiscan</a></div>
+            </div>
+          </section>
           <section class="card pot wallet" aria-labelledby="h-wallet" id="wallet-card">
-            <p class="kicker"><span class="chip testnet">Sui testnet</span></p>
             <h2 id="h-wallet">Where should we send your SUI?</h2>
             <div id="wallet-body"><p>Loading…</p></div>
           </section>
@@ -279,15 +294,6 @@
               <button type="button" class="btn dark" id="save-btn" disabled>Save my races</button>
             </div>
             <p class="status" id="save-status" role="status"></p>
-          </section>
-          <section class="card" aria-labelledby="h-pool">
-            <div class="card-head"><h2 id="h-pool">Reward pool</h2><a class="link" id="pool-link" href="#" target="_blank" rel="noopener">View on Suiscan</a></div>
-            <dl class="facts pool-facts">
-              <div><dt>Left in the pool</dt><dd id="pool-left">–</dd></div>
-              <div><dt>Players</dt><dd id="pool-players">–</dd></div>
-              <div><dt>Races saved</dt><dd id="pool-runs">–</dd></div>
-              <div><dt>Paid out</dt><dd id="pool-paid">–</dd></div>
-            </dl>
             <p class="fine">Testnet SUI has no real value. Race results are reported by the player's own browser, so the times are not checked by a server.</p>
           </section>
         </div>
@@ -319,6 +325,6 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="app.js?v=20261230r1"></script>
+<script src="app.js?v=20261230p1"></script>
 </body>
 </html>
